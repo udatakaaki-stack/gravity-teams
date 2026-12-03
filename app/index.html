@@ -216,7 +216,9 @@ renderRecs();
 $('clr').addEventListener('click',()=>$('confirm').hidden=false);
 $('cno').addEventListener('click',()=>$('confirm').hidden=true);
 $('cyes').addEventListener('click',()=>{recs=[];store.set('sv-recs',recs);renderRecs();$('confirm').hidden=true});
-function dl(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('iomsg').textContent=name+' を書き出しました。'}catch(e){$('iomsg').textContent='この画面では書き出せません。PCでファイルを直接開いて使ってください。'}}
+let DLNS=null,inViewer=false;try{if(window.claude&&typeof window.claude.use==='function'){inViewer=true;window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{})}}catch(e){}
+function dl(name,text,type){if(inViewer){if(!DLNS){$('iomsg').textContent='この画面では書き出せません。PCでファイルを直接開いて使ってください。';return}DLNS.save({filename:name,data:text}).then(()=>{$('iomsg').textContent=name+' を保存しました。'}).catch(e=>{$('iomsg').textContent=e&&e.code==='declined'?'保存をやめました。':'保存できませんでした。PCでファイルを直接開いて使ってください。'});return}
+try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('iomsg').textContent=name+' を書き出しました。'}catch(e){$('iomsg').textContent='この画面では書き出せません。PCでファイルを直接開いて使ってください。'}}
 const stamp=()=>new Date().toISOString().slice(0,10).replace(/-/g,'');
 $('exj').addEventListener('click',()=>dl(`vision-records-${stamp()}.json`,JSON.stringify({app:'sports-vision-training',v:1,recs}),'application/json'));
 $('exc').addEventListener('click',()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const head=['日付','選手名','測定環境','トレーニング','記録','単位','独自スコア','詳細'];
