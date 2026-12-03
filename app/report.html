@@ -197,8 +197,9 @@ const join=a=>a.length<2?(a[0]||''):a.slice(0,-1).join('、')+'と'+a[a.length-1
 function analyse(d){const sp=SPORTS[d.sport]||SPORTS['その他'];
 const rows=ITEMS.map((it,i)=>{const val=d.v[it.id]===''?null:parseFloat(d.v[it.id]);return{it,i,val,lv:level(it,val),w:sp.w[it.id],scene:sp.s[it.id]}});
 const done=rows.filter(r=>r.lv);
-const str=[...done].sort((a,b)=>b.lv-a.lv||b.w-a.w||a.i-b.i).slice(0,3);
-const weak=[...done].sort((a,b)=>a.lv-b.lv||b.w-a.w||a.i-b.i).slice(0,3);
+const rank=[...done].sort((a,b)=>b.lv-a.lv||a.i-b.i);
+const str=rank.slice(0,3);
+const weak=rank.slice().reverse().slice(0,3);
 done.forEach(r=>r.p=(6-r.lv)*r.w);
 return{sp,rows,done,str,weak}}
 
