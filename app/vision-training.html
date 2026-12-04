@@ -137,7 +137,8 @@ aside h3{margin:0 0 10px;font-size:20px}
       <label for="pname">選手名<input id="pname" maxlength="16" placeholder="名前を入力" autocomplete="off"></label>
       <label>的の大きさ<div class="seg" id="size"><button data-v="0.075">小</button><button data-v="0.11">中</button><button data-v="0.15">大</button></div></label>
       <label for="dur">時間<select id="dur"><option value="30">30秒</option><option value="60">60秒</option><option value="90">90秒</option></select></label>
-      <label for="env">測定環境<select id="env"><option>施設（50インチ）</option><option>移動（23.8インチ）</option><option>iPad</option><option>その他</option></select></label>
+      <label for="envd">測定機器<select id="envd"><option>モニター</option><option>PC</option><option>タブレット</option><option>その他</option></select></label>
+      <label for="envs">画面サイズ<select id="envs"><option value="11">11インチ</option><option value="12.9">12.9インチ</option><option value="13">13インチ</option><option value="15.6">15.6インチ</option><option value="21.5">21.5インチ</option><option value="23.8">23.8インチ</option><option value="27">27インチ</option><option value="32">32インチ</option><option value="43">43インチ</option><option value="50">50インチ</option><option value="55">55インチ</option><option value="65">65インチ</option><option value="75">75インチ</option></select></label>
       <label>音<div class="seg" id="snd"><button data-v="1">あり</button><button data-v="0">なし</button></div></label>
       <label>&nbsp;<button class="btn" id="fs">全画面</button></label>
     </div>
@@ -188,19 +189,21 @@ const MODES=[
 {id:'sequence',name:'順番タッチ',skill:'視覚探索・眼球運動',desc:'バラバラに並んだ1から25を順番にタッチ。クリアタイムを競います。',meta:'25個',lower:true,unit:'秒'},
 {id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({name:'',size:'0.11',dur:'60',snd:'1',env:'施設（50インチ）'},store.get('sv-cfg',{}));
+const cfg=Object.assign({name:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ'},store.get('sv-cfg',{}));
+const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
+if(ENVMAP[cfg.env])cfg.env=ENVMAP[cfg.env];if(!/^\S+ [\d.]+インチ$/.test(cfg.env))cfg.env='モニター 50インチ';
 let recs=store.get('sv-recs',[]);
 const saveCfg=()=>store.set('sv-cfg',cfg);
 function seg(id,key){const el=$(id);const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg[key]));el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=b.dataset.v;saveCfg();sync()});sync()}
 seg('size','size');seg('snd','snd');
 $('pname').value=cfg.name;$('pname').addEventListener('input',e=>{cfg.name=e.target.value.trim();saveCfg();renderRecs()});
-$('env').value=cfg.env;$('env').addEventListener('change',e=>{cfg.env=e.target.value;saveCfg();renderRecs()});
+{const [dv,sz]=cfg.env.split(' ');$('envd').value=dv;$('envs').value=sz.replace('インチ','');const upd=()=>{cfg.env=$('envd').value+' '+$('envs').value+'インチ';saveCfg();renderRecs()};$('envd').addEventListener('change',upd);$('envs').addEventListener('change',upd)}
 $('dur').value=cfg.dur;$('dur').addEventListener('change',e=>{cfg.dur=e.target.value;saveCfg()});
 $('fs').addEventListener('click',()=>{try{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}});
 $('modes').innerHTML=MODES.map(m=>`<button class="tile" data-m="${m.id}">${IC[m.id]}<div class="tx"><h2>${m.name}</h2><p>${m.desc}</p></div><div class="go"><span>${m.skill}・${m.meta}</span><b>スタート</b></div></button>`).join('');
 $('modes').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)begin(t.dataset.m)});
 const fmt=(m,v)=>m.id==='sequence'?v.toFixed(1):Math.round(v);
-const envOf=x=>x.env||'施設（50インチ）';
+const envOf=x=>{const e=x.env||'施設（50インチ）';return ENVMAP[e]||e};
 function bestOf(mode,name){const m=MODES.find(x=>x.id===mode);const r=recs.filter(x=>x.mode===mode&&x.name===name&&envOf(x)===cfg.env);if(!r.length)return null;return r.reduce((a,b)=>(m.lower?b.value<a.value:b.value>a.value)?b:a)}
 function renderRecs(){const who=cfg.name||'ゲスト';$('rhead').textContent=who+' の記録（'+cfg.env+'）';
 $('best').innerHTML=MODES.map(m=>{const b=bestOf(m.id,who);return `<tr><td>${m.name}</td><td>${b?`<span class="num">${fmt(m,b.value)}</span> ${m.unit}`:'<span style="color:var(--dim)">まだなし</span>'}</td></tr>`}).join('');
