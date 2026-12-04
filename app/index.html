@@ -173,6 +173,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .vt.my{width:100%}
 .myblk>div:last-child,.myblk .vt.my{overflow-x:auto;display:block}
 @media(max-width:700px){.myblk{grid-template-columns:minmax(0,1fr)}}
+.spbox{position:absolute;inset:2%;background:var(--turf);border-radius:12px;padding:1%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:3%;align-items:center;z-index:3}
+.spbox p{margin:0 0 8px;font-size:clamp(15px,1.6vw,24px);text-align:center}
+.spbox svg{width:100%;max-height:72vh;display:block}
+.spc{cursor:pointer}
+@media(max-aspect-ratio:1/1){.spbox{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}}
 @media(prefers-reduced-motion:reduce){.tgt,.fx{animation:none}}
 </style>
 
@@ -278,6 +283,7 @@ sequence:'<svg viewBox="0 0 300 150">'+[17,4,22,9,1,12,25,6,14,3,20,8,11].map((n
 IC.fieldmap='<svg viewBox="0 0 300 150"><g fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"><circle cx="150" cy="75" r="22"/><circle cx="150" cy="75" r="44"/><circle cx="150" cy="75" r="66"/></g><g stroke="rgba(255,255,255,.18)" stroke-width="2">'+[0,1,2,3,4,5,6,7].map(d=>{const a=-d*Math.PI/4;return `<line x1="150" y1="75" x2="${150+70*Math.cos(a)}" y2="${75+70*Math.sin(a)}"/>`}).join('')+'</g><path d="M150 66v18M141 75h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="196" cy="29" r="10" fill="#d4ff3f"/><circle cx="104" cy="121" r="10" fill="#ff6b5a"/><circle cx="84" cy="75" r="10" fill="#ffb347"/><text x="232" y="38" fill="#6fd3ff" font-size="20" font-family="Barlow Condensed" font-weight="800">82点</text></svg>';
 IC.coord='<svg viewBox="0 0 300 150"><rect x="20" y="15" width="260" height="120" rx="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/><path d="M150 15v120M20 75h260" stroke="rgba(255,255,255,.25)" stroke-width="2"/><g font-family="Barlow Condensed" font-weight="800" font-size="20"><text x="60" y="50" fill="#d4ff3f">1</text><text x="110" y="62" fill="#9fd13a">2</text><text x="200" y="45" fill="#d4ff3f">1</text><text x="245" y="60" fill="#fff">3</text><text x="70" y="110" fill="#ffb347">4</text><text x="120" y="100" fill="#9fd13a">2</text><text x="190" y="115" fill="#fff">3</text><text x="250" y="105" fill="#d4ff3f">1</text></g><circle cx="225" cy="95" r="13" fill="#d4ff3f"/></svg>';
 IC.saccade='<svg viewBox="0 0 300 150"><circle cx="45" cy="75" r="20" fill="#d4ff3f"/><circle cx="255" cy="75" r="20" fill="#d4ff3f" opacity=".45"/><path d="M80 75h140" stroke="#6fd3ff" stroke-width="4" stroke-dasharray="8 8"/><path d="M208 63l14 12-14 12M92 63l-14 12 14 12" fill="none" stroke="#6fd3ff" stroke-width="4"/><ellipse cx="150" cy="75" rx="26" ry="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="160" cy="75" r="7" fill="#fff"/></svg>';
+IC.spatial='<svg viewBox="0 0 300 150"><rect x="25" y="25" width="90" height="90" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M55 25v90M85 25v90M25 55h90M25 85h90" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><path d="M100 32l9 16h-18z" fill="#ff9a3c"/><path d="M40 62l9 16h-18z" fill="#6fd3ff"/><circle cx="70" cy="128" r="7" fill="#d4ff3f"/><polygon points="150,128 290,128 262,40 178,40" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M197 40l-15 88M243 40l15 88M171 70h98M163 98h114" stroke="rgba(255,255,255,.5)"/><polygon points="243,40 262,40 269,70 248,70" fill="#ff9a3c"/></svg>';
 const MODES=[
 {id:'reaction',name:'瞬間反応',skill:'反応速度',desc:'どこかに光る的を、出た瞬間にタッチ。15回の平均反応時間を測ります。',meta:'15回',lower:true,unit:'ms'},
 {id:'peripheral',name:'周辺視野',skill:'周辺視・眼と手の協応',desc:'中央の＋を見たまま、周りに出る光をタッチ。制限時間内のヒット数で競います。',meta:'時間制',unit:'ヒット'},
@@ -286,9 +292,10 @@ const MODES=[
 {id:'sequence',name:'順番タッチ',skill:'視覚探索・眼球運動',desc:'バラバラに並んだ1から25を順番にタッチ。クリアタイムを競います。',meta:'25個',lower:true,unit:'秒'},
 {id:'coord',name:'眼と手の協応',skill:'眼と手の協応・反応速度',desc:'次々に出る的を、できるだけ速くタッチ。10個×3回の合計タイムと、画面の4エリアごとの速さを測ります。',meta:'10個×3回',lower:true,unit:'秒'},
 {id:'saccade',name:'眼球運動',skill:'視線の素早い移動',desc:'画面の左右の端に交互に出る的を、目で追ってタッチ。3回×3セットのタイムを測ります。',meta:'3回×3セット',lower:true,unit:'秒'},
+{id:'spatial',name:'空間認識',skill:'空間認識・位置の予測',desc:'上から見た図のオレンジのコーンが、選手の目線ではどこに見えるかを予測してタッチ。3問×3回。',meta:'3問×3回',unit:'問'},
 {id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const APP_VER='1.2.0',RULE_VER='v1';
+const APP_VER='1.3.0',RULE_VER='v1';
 const cfg=Object.assign({name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
 const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
 const envOf=x=>{const e=x.env||'施設（50インチ）';return ENVMAP[e]||e};
@@ -451,6 +458,7 @@ else if(m.id==='gonogo')a=`${S.hit+S.ok}<small>正解</small>`;
 else if(m.id==='flash')a=`${S.round}/10<small>${S.digits}桁</small>`;
 else if(m.id==='fieldmap')a=`${S.idx}/${S.tri.length}`;
 else if(m.id==='coord')a=`${S.hit}/30<small>${Math.min(S.round+1,3)}回目</small>`;
+else if(m.id==='spatial')a=`${Math.min(S.round+1,3)}/3<small>${Math.min(S.q+1,3)}問目</small>`;
 else if(m.id==='saccade')a=`${Math.min(S.round+1,3)}/3<small>セット</small>`;
 else a=`${Math.min(S.next,25)}<small>次の数字</small>`;
 $('hA').innerHTML=a}
@@ -468,10 +476,10 @@ let n=3;const cd=()=>{arena.innerHTML='';if(n>0){msg(String(n),'big',0);beep(520
 function go(){S.live=true;S.t0=now();const m=S.m.id;
 if(m==='peripheral'||m==='gonogo')S.endAt=now()+parseInt(cfg.dur)*1000;
 if(m==='peripheral'||m==='fieldmap'){const f=document.createElement('div');f.className='fix';arena.appendChild(f)}
-({reaction:rNext,peripheral:pNext,gonogo:gNext,flash:fRound,sequence:qStart,fieldmap:fmNext,coord:coStart,saccade:saStart})[m]();
+({reaction:rNext,peripheral:pNext,gonogo:gNext,flash:fRound,sequence:qStart,fieldmap:fmNext,coord:coStart,saccade:saStart,spatial:spStart})[m]();
 cancelAnimationFrame(raf);tick()}
 arena.addEventListener('pointerdown',e=>{if(!S||!S.live)return;const m=S.m.id;const a=arena.getBoundingClientRect();const P=pos(e.clientX-a.left,e.clientY-a.top);
-if(m!=='sequence'&&m!=='flash')tr('false',Object.assign(P,{ok:0,x:m==='reaction'?(S.cur?'的の外':'光る前'):''}));
+if(m!=='sequence'&&m!=='flash'&&m!=='spatial')tr('false',Object.assign(P,{ok:0,x:m==='reaction'?(S.cur?'的の外':'光る前'):''}));
 if(m==='reaction'){S.miss++;if(!S.cur){timers.forEach(clearTimeout);timers=[];msg('フライング');beep(180,0.2,'square',0.08);after(700,rNext)}}
 else if(m==='peripheral'||m==='gonogo'){S.miss++;beep(180,0.1,'square',0.05)}
 else if(m==='fieldmap'||m==='coord'||m==='saccade'){S.err++}});
@@ -507,10 +515,11 @@ const nums=[...Array(25)].map((_,i)=>i+1).sort(()=>Math.random()-0.5);g.innerHTM
 g.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S.live)return;e.preventDefault();const n=+b.dataset.n;
 if(n===S.next){b.classList.add('done');{const r=b.getBoundingClientRect(),a=arena.getBoundingClientRect(),el=now()-S.t0;tr('hit',Object.assign(pos(r.left+r.width/2-a.left,r.top+r.height/2-a.top),{rt:el-(S.times.length?S.times[S.times.length-1]:0),ok:1,x:n}));S.log.push({dx:(r.left+r.width/2-a.left)/a.width-.5,dy:(r.top+r.height/2-a.top)/a.height-.5,rt:el-(S.times.length?S.times[S.times.length-1]:0)})}S.times.push(now()-S.t0);S.next++;beep(700+n*12,0.05);hud();if(S.next>25)finish()}
 else if(n>S.next){S.miss++;{const r=b.getBoundingClientRect(),a=arena.getBoundingClientRect();tr('wrong',Object.assign(pos(r.left+r.width/2-a.left,r.top+r.height/2-a.top),{ok:0,x:n}))}beep(180,0.12,'square',0.06);g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}})}
-function finish(){if(!S||S.fin||!S.live&&!['flash','coord','saccade'].includes(S.m.id))return;S.fin=true;S.live=false;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];
+function finish(){if(!S||S.fin||!S.live&&!['flash','coord','saccade','spatial'].includes(S.m.id))return;S.fin=true;S.live=false;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];
 if(S.m.id==='fieldmap'){fmFinish();return}
 if(S.m.id==='coord'){coFinish();return}
 if(S.m.id==='saccade'){saFinish();return}
+if(S.m.id==='spatial'){spFinish();return}
 const m=S.m,t=S.times,avg=t.length?t.reduce((a,b)=>a+b,0)/t.length:0,best=t.length?Math.min(...t):0;let value,stats,cap='';
 if(m.id==='reaction'){value=avg;stats=[['平均',Math.round(avg)+' ms'],['最速',Math.round(best)+' ms'],['フライング等',S.miss+' 回']];cap='15回の反応時間（左から順に）。緑が最速です。'}
 else if(m.id==='peripheral'){value=S.hit;stats=[['ヒット',S.hit],['見逃し・空振り',S.miss],['平均反応',t.length?Math.round(avg)+' ms':'なし']];cap='ヒットごとの反応時間。緑が最速です。'}
@@ -702,6 +711,63 @@ return{html:`<div class="vtw"><svg viewBox="0 0 160 120" class="amap" role="img"
 <table class="vt"><thead><tr><th>エリア</th><th>平均反応時間</th><th>反応数</th></tr></thead><tbody>${A.map((a,i)=>`<tr><th>${nm[i]}</th><td>${a.h?(a.rt/a.h/1000).toFixed(2)+'秒':'-'}</td><td>${a.h}/${a.n}</td></tr>`).join('')}</tbody></table>
 <table class="vt"><tbody><tr><th>正答率</th><td>${n?Math.round(hits/n*100):0}%</td></tr><tr><th>クリア数</th><td>${hits}</td></tr><tr><th>ミスタッチ数</th><td>${mis}</td></tr><tr><th>反応時間の合計</th><td>${(sum/1000).toFixed(2)}秒</td></tr></tbody></table></div>
 <p class="fine">エリアは画面の左端の列（A〜D、上から順）と右端の列（E〜H）です。中央寄りに出た光は、近いほうの列に数えています。</p>`,slow:slow?nm[slow.i]:null}}
+/* ---------- spatial: top-down map -> where does the cone appear from the player's eye ---------- */
+const SP_Q=3,SP_R=3,SPV=['下','左','上','右'];
+const SPCFG={'1':{n:3,dis:0,rot:false},'2':{n:4,dis:2,rot:false},'3':{n:4,dis:3,rot:true}};
+/* top cell (r,c) -> viewer frame [depth from viewer, lateral from viewer's left] */
+const toView=(r,c,n,v)=>v===0?[n-1-r,c]:v===1?[c,r]:v===2?[r,n-1-c]:[n-1-c,n-1-r];
+function spStart(){S.round=0;S.rres=[];spRound()}
+function spRound(){S.live=false;if(S.round>=SP_R){finish();return}S.q=0;S.cur={ok:0,t:0};const mm=msg((S.round+1)+'回目','',0);after(900,()=>{mm.remove();spQ()})}
+function cone(x,y,s,fill){return `<path d="M${x} ${y-s}L${x+s*0.8} ${y+s*0.7}H${x-s*0.8}Z" fill="${fill}" stroke="#10301f" stroke-width="2"/>`}
+function spQ(){clearArena();S.live=true;const C=SPCFG[cfg.lv],n=C.n;const view=C.rot?Math.floor(Math.random()*4):0;
+const cells=[...Array(n*n)].map((_,i)=>i).sort(()=>Math.random()-0.5);const tgt=cells[0],dis=cells.slice(1,1+C.dis);const tr_=Math.floor(tgt/n),tc=tgt%n;
+const [ad,al]=toView(tr_,tc,n,view);S.ans=ad*n+al;S.qv={n,view,dis:C.dis};
+const G=60,M=34,T=n*G;let top=`<rect x="${M}" y="${M}" width="${T}" height="${T}" rx="6" fill="#185c45" stroke="#fff" stroke-width="3"/>`;
+for(let i=1;i<n;i++)top+=`<path d="M${M+i*G} ${M}v${T}M${M} ${M+i*G}h${T}" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="5 5"/>`;
+const DC=['#6fd3ff','#c58cff','#ffffff'];dis.forEach((k,i)=>{top+=cone(M+(k%n)*G+G/2,M+Math.floor(k/n)*G+G/2+4,17,DC[i%3])});
+top+=cone(M+tc*G+G/2,M+tr_*G+G/2+4,17,'#ff9a3c');
+const pc=[[M+T/2,M+T+20],[M-20,M+T/2],[M+T/2,M-20],[M+T+20,M+T/2]][view];const ang=[-90,0,90,180][view];
+top+=`<g transform="translate(${pc[0]} ${pc[1]}) rotate(${ang})"><circle r="13" fill="#d4ff3f"/><path d="M6 -7L18 0L6 7Z" fill="#d4ff3f"/></g>`;
+const TS=T+M*2;
+/* eye-level view: cells as trapezoids */
+const PW=520,PH=300,hz=40,cx=PW/2,Wb=PW*0.94,depth=v=>1+1.6*v;const P=(u,v)=>[cx+(u-.5)*Wb/depth(v),hz+(PH-hz)/depth(v)];
+let eye=`<rect x="0" y="0" width="${PW}" height="${hz+6}" fill="rgba(111,211,255,.12)"/>`;
+for(let d=0;d<n;d++)for(let l=0;l<n;l++){const v0=d/n,v1=(d+1)/n,u0=l/n,u1=(l+1)/n;const pts=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)].map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ');
+eye+=`<polygon class="spc" data-k="${d*n+l}" points="${pts}" fill="#185c45" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`}
+eye+=`<g transform="translate(${cx} ${PH+18})"><circle r="13" fill="#d4ff3f"/><path d="M-7 -6L0 -18L7 -6Z" fill="#d4ff3f"/></g>`;
+const box=document.createElement('div');box.className='spbox';
+box.innerHTML=`<div><p>上から見た図（<b style="color:#d4ff3f">●</b>が選手、${SPV[view]}側から見ています）</p><svg viewBox="0 0 ${TS} ${TS}">${top}</svg></div><div><p><b style="color:#ff9a3c">オレンジのコーン</b>は、選手の目線ではどこ？ マスをタッチ</p><svg viewBox="0 0 ${PW} ${PH+36}" class="speye">${eye}</svg></div>`;
+arena.appendChild(box);const shown=now();let done=false;
+const answer=k=>{if(done||!S.live)return;done=true;const rt=now()-shown;const ok=k===S.ans;S.cur.t+=rt;if(ok)S.cur.ok++;S.times.push(rt);if(ok)S.hit++;else S.miss++;
+tr(ok?'correct':'wrong',{rt,ok:ok?1:0,x:`${n}x${n}・${SPV[view]}から・惑わし${C.dis}`});
+const cs=box.querySelectorAll('.spc');cs.forEach(p=>{if(+p.dataset.k===S.ans)p.setAttribute('fill','#ff9a3c');else if(+p.dataset.k===k)p.setAttribute('fill','#ff6b5a')});
+ok?beep(988,0.12):beep(200,0.25,'square',0.08);S.q++;hud();S.live=false;
+after(ok?700:1300,()=>{if(S.q>=SP_Q){S.rres.push(S.cur);S.round++;hud();spRound()}else spQ()})};
+box.addEventListener('pointerdown',e=>{e.stopPropagation();const p=e.target.closest('.spc');if(p){e.preventDefault();answer(+p.dataset.k)}});
+after(15000,()=>answer(-1))}
+function spFinish(){const who=athName(cfg.aid);const done=!S.stopped&&S.rres.length>=SP_R;const m=S.m;const R=S.rres;
+const tot=R.reduce((s,r)=>s+r.ok,0),n=R.length*SP_Q,rate=n?tot/n:0,tsum=R.reduce((s,r)=>s+r.t,0)/1000,avgQ=S.times.length?S.times.reduce((a,b)=>a+b,0)/S.times.length:0;
+const best=R.length?[...R].sort((a,b)=>b.ok-a.ok||a.t-b.t)[0]:null;const score=clamp(70*rate+30*Math.max(0,Math.min(1,(6000-avgQ)/4500)));
+const prev=bestOf('spatial',cfg.aid);const lastR=recs.filter(x=>x.mode==='spatial'&&x.aid===cfg.aid&&envOf(x)===cfg.env&&lvOf(x)===cfg.lv).pop();let pb=false,warn='';
+if(done){pb=!prev||tot>prev.value;warn=addResult({mode:'spatial',value:tot,score,sum:{hit:S.hit,miss:S.miss,err:0,med:med(S.times),sd:stdev(S.times)},detail:{rounds:R.map(r=>({ok:r.ok,t:Math.round(r.t)/1000})),total:Math.round(tsum*100)/100}},S.tr).warn}
+const L=[],G=[];L.push(`${n}問中${tot}問正解（正答率${Math.round(rate*100)}%）、1問あたり平均${(avgQ/1000).toFixed(2)}秒で、独自スコアは${score}点です。`);
+if(rate>=0.8&&avgQ>4000)L.push('正確に答えられていますが、時間がかかっています。頭の中で図を回す処理を速くするのが次の課題です。');
+if(rate<0.6&&avgQ<2000)L.push('答えるのは速いものの、間違いが多めです。手前と奥、左右の対応を確かめてから答えましょう。');
+if(R.length===3&&R[2].ok>R[0].ok)L.push('回を重ねるごとに正解が増えており、コツをつかむのが早いタイプです。');
+const wrongs=S.tr.filter(r=>r[2]==='wrong');if(cfg.lv==='3'&&wrongs.length){const side=wrongs.filter(r=>!/下から/.test(r[9]||'')).length;if(side>=2)L.push('下以外の方向から見た問題での間違いが目立ちます。視点を切り替えて考える練習が効果的です。')}
+if(rate<0.7)G.push('コートの図に自分の立ち位置を書き込み、「ここから見るとコーンは右奥」のように声に出して確かめる練習。');
+G.push('実際のコートにコーンを置き、上から見た図を見てから目線の高さで位置を当てる練習。慣れたら見る位置を変えます。');
+if(rate>=0.8&&cfg.lv!=='3')G.push('レベルを1つ上げて、惑わしのコーンや見る方向の変化に挑戦しましょう。');
+$('rbox').classList.remove('wide');
+$('rbox').innerHTML=`<h2>${m.name}　${esc(who)}</h2><p class="fine" style="margin-top:4px">${LVN[cfg.lv]}・${esc(cfg.env)}</p>
+<div class="hero"><span class="num">${done?tot:'途中終了'}</span><span>${done?'/ '+n+' 問正解':''}</span>${pb&&done?'<span class="pb">自己ベスト更新</span>':(prev&&done?`<span>自己ベスト ${prev.value} 問</span>`:'')}</div>
+<div class="stats"><div><small>独自スコア</small><span class="num">${score}点</span>${lastR&&done&&lastR.score!=null?`<span class="diff"> 前回比 ${score-lastR.score>=0?'+':''}${score-lastR.score}</span>`:''}</div></div>
+<table class="vt"><thead><tr><th></th><th>正答数</th><th>正答率</th><th>反応時間</th></tr></thead><tbody>${R.map((r,i)=>`<tr><th>${i+1}回目</th><td>${r.ok}/${SP_Q}</td><td>${Math.round(r.ok/SP_Q*100)}%</td><td>${(r.t/1000).toFixed(2)}秒</td></tr>`).join('')}</tbody>
+<tfoot><tr><th>3回・合計</th><td>${tot}/${n}</td><td>${Math.round(rate*100)}%</td><td>${tsum.toFixed(2)}秒</td></tr>${best?`<tr><th>3回・ベスト</th><td>${best.ok}/${SP_Q}</td><td>${Math.round(best.ok/SP_Q*100)}%</td><td>${(best.t/1000).toFixed(2)}秒</td></tr>`:''}</tfoot></table>
+<div class="adv" style="margin-top:14px"><h3>結果の見方</h3><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><h3>おすすめのトレーニング</h3><ul>${G.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<p class="fine">独自スコアは仮の換算です（正答率70点＋答える速さ30点。1問1.5秒以下で満点、6秒以上で0点）。15秒たっても答えないと不正解になります。</p>
+${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts"><button class="btn pri" id="again">もう一度</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
+$('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);$('again').onclick=()=>begin('spatial');$('back').onclick=home;$('mdgo').onclick=()=>openMy('spatial')}
 /* ---------- my data ---------- */
 const ageBand=a=>a===''||a==null?null:a<12?'12歳未満':a<15?'12〜14歳':a<18?'15〜17歳':a<23?'18〜22歳':a<30?'20代後半':a<40?'30代':a<50?'40代':a<60?'50代':'60歳以上';
 let myMode='coord';
