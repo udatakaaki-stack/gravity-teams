@@ -2,6 +2,8 @@
 
 MINISFORUM NAB5R と Elo ET5054L（タッチモニター）の組み合わせで使う、ブラウザだけで動くタッチトレーニングアプリです。
 
+今の版はメニューの見出しの横（ver.〇〇）で確かめられます。これまでの版は `versions` フォルダに1つずつ保管してあり、変更の一覧は `versions/README.md` にあります。
+
 ## 使い方
 1. `index.html` をPCにコピーし、Microsoft Edge か Google Chrome で開きます。
 2. 「全画面」ボタンか F11 キーで全画面表示にします。

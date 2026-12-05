@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<script>(function(){var P="archive-training-1.3.0:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}})();</script>
+<div style="position:fixed;left:8px;bottom:8px;z-index:99999;pointer-events:none;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:12px/1.4 sans-serif">保管用 トレーニングアプリ ver.1.3.0（記録は本番と別に保存）</div>
+<title>スポーツビジョン トレーニング</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a training game used standing in front of a 50-inch touch screen
+   IDEA a sports ground at night: turf green field, white court lines, lime signal lights
+   PICTURE each drill drawn as its own little field diagram; in play the whole screen is the arena
+   COLOUR turf #0d3b2c ground, white ink, lime #d4ff3f go, coral #ff6b5a no-go, sky #6fd3ff info
+   TYPE Barlow Condensed for scoreboard numbers + Noto Sans JP
+   LAYOUT laptop/50in: title and settings across the top, five drill tiles left, records right; phone: stacked */
+:root{color-scheme:dark;--turf:#0d3b2c;--turf2:#124a38;--turf3:#185c45;--line:rgba(255,255,255,.18);--ink:#f4f7f2;--dim:#b4ccbf;--lime:#d4ff3f;--coral:#ff6b5a;--sky:#6fd3ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--turf);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:"Barlow Condensed","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+#home{min-height:100%;padding-block:clamp(20px,3vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));background:radial-gradient(120% 80% at 50% -10%,var(--turf3),var(--turf) 60%)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;max-width:1600px;margin:0 auto 24px}
+h1{margin:0;font-size:clamp(32px,3.6vw,56px);line-height:1.05;letter-spacing:-.02em;font-weight:900}
+.sub{margin:6px 0 0;color:var(--dim)}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.set input,.set select{min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:17px}
+.set input{width:11em}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:48px;min-width:52px;border:0;background:rgba(0,0,0,.25);cursor:pointer;font-size:17px}
+.seg button[aria-pressed=true]{background:var(--lime);color:#10301f;font-weight:700}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);cursor:pointer;font-size:16px}
+.btn:active{transform:scale(.97)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:24px;max-width:1600px;margin:0 auto}
+#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;align-content:start}
+.tile{display:grid;grid-template-rows:auto 1fr auto;text-align:left;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,var(--turf3),var(--turf2));padding:0;overflow:hidden;cursor:pointer;min-height:300px;transition:transform .12s}
+.tile:active{transform:scale(.98)}
+.tile:focus-visible,.btn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.tile svg{display:block;width:100%;height:150px;background:rgba(0,0,0,.18);border-bottom:1px solid var(--line)}
+.tile .tx{padding:14px 18px 6px}
+.tile h2{margin:0;font-size:26px;line-height:1.1;font-weight:900}
+.tile p{margin:6px 0 0;color:var(--dim);font-size:15px;line-height:1.5}
+.tile .go{margin:10px 18px 18px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--lime)}
+.tile .go b{background:var(--lime);color:#10301f;border-radius:999px;padding:10px 16px;font-size:17px;text-align:center;white-space:nowrap}
+@media(min-width:1400px){#modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+aside{border:1px solid var(--line);border-radius:18px;background:rgba(0,0,0,.22);padding:18px 20px;align-self:start}
+aside h3{margin:0 0 10px;font-size:20px}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt td,.rt th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.rt th{color:var(--dim);font-size:13px}
+.rt td:last-child,.rt th:last-child{text-align:right;white-space:nowrap}
+.rt .num{font-size:20px}
+.recent{list-style:none;margin:0;padding:0;font-size:14px;color:var(--dim)}
+.recent li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.recent b{color:var(--ink);font-weight:700;white-space:nowrap}
+.note{font-size:13px;color:var(--dim);margin:12px 0 0}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--turf);z-index:5}
+.hud{display:flex;align-items:center;gap:16px;padding:10px max(2vw,16px);padding-top:max(10px,env(safe-area-inset-top,0px));background:rgba(0,0,0,.35);border-bottom:1px solid var(--line)}
+.hud .nm{font-weight:900;font-size:clamp(18px,2vw,28px);flex:1}
+.hud .num{font-size:clamp(26px,3vw,44px);line-height:1;white-space:nowrap}
+.hud small{display:block;font:12px "Noto Sans JP",sans-serif;color:var(--dim)}
+#arena{position:relative;flex:1;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,var(--turf2),var(--turf) 70%)}
+#arena::before{content:"";position:absolute;inset:4%;border:2px solid var(--line);border-radius:12px;pointer-events:none}
+#arena::after{content:"";position:absolute;left:50%;top:4%;bottom:4%;border-left:2px solid var(--line);pointer-events:none}
+.tgt{position:absolute;border-radius:50%;cursor:pointer;z-index:2;animation:pop .12s ease-out}
+.tgt.go{background:radial-gradient(circle at 35% 30%,#f4ffc4,var(--lime) 45%,#8fbf00);box-shadow:0 0 0 6px rgba(212,255,63,.25),0 0 40px rgba(212,255,63,.6)}
+.tgt.no{background:radial-gradient(circle at 35% 30%,#ffd0c9,var(--coral) 50%,#c2392a);box-shadow:0 0 0 6px rgba(255,107,90,.25)}
+.tgt.no::before,.tgt.no::after{content:"";position:absolute;left:18%;right:18%;top:46%;height:8%;background:#fff;border-radius:4px;transform:rotate(45deg)}
+.tgt.no::after{transform:rotate(-45deg)}
+@keyframes pop{from{transform:scale(.4);opacity:.3}to{transform:scale(1);opacity:1}}
+.fx{position:absolute;pointer-events:none;border:4px solid var(--lime);border-radius:50%;animation:ring .35s ease-out forwards;z-index:1}
+@keyframes ring{to{transform:scale(1.8);opacity:0}}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(28px,5vw,80px);text-align:center;pointer-events:none;z-index:4;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.msg.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(120px,22vw,320px);color:var(--lime)}
+.fix{position:absolute;left:50%;top:50%;width:60px;height:60px;transform:translate(-50%,-50%);pointer-events:none}
+.fix::before,.fix::after{content:"";position:absolute;background:#fff;border-radius:3px}
+.fix::before{left:45%;width:10%;height:100%}.fix::after{top:45%;height:10%;width:100%}
+.card{position:absolute;padding:.15em .4em;background:#fff;color:#10301f;border-radius:14px;font:800 clamp(56px,9vw,150px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;z-index:3}
+#grid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(5,1fr);gap:1.2%;z-index:2}
+#grid button{border:0;border-radius:12px;background:#fff;color:#10301f;font:800 clamp(28px,5vmin,90px)/1 "Barlow Condensed",sans-serif;cursor:pointer;aspect-ratio:1}
+#grid button.done{background:rgba(255,255,255,.12);color:rgba(255,255,255,.35)}
+.shake{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#grid.shake{animation:gshake .25s}
+@keyframes gshake{25%{transform:translate(calc(-50% - 8px),-50%)}75%{transform:translate(calc(-50% + 8px),-50%)}}
+#pad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;background:rgba(5,25,18,.75)}
+.padbox{width:min(560px,92vw);background:var(--turf2);border:1px solid var(--line);border-radius:20px;padding:20px}
+.padbox .q{margin:0 0 10px;color:var(--dim);text-align:center}
+#padv{min-height:84px;background:#fff;color:#10301f;border-radius:12px;text-align:center;font:800 64px/84px "Barlow Condensed",sans-serif;letter-spacing:.1em;margin-bottom:14px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keys button{min-height:clamp(64px,9vh,96px);border:0;border-radius:12px;background:rgba(255,255,255,.12);font:800 40px "Barlow Condensed",sans-serif;cursor:pointer}
+.keys button:active{background:rgba(255,255,255,.3)}
+.keys .ok{background:var(--lime);color:#10301f}
+#result,#confirm{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(5,25,18,.82);padding:16px}
+.rbox{width:min(760px,100%);max-height:100%;overflow:auto;background:var(--turf2);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,36px)}
+.rbox h2{margin:0;font-size:clamp(26px,3vw,40px);line-height:1.1}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:14px 0 6px}
+.hero .num{font-size:clamp(72px,10vw,128px);line-height:.9;color:var(--lime)}
+.hero span{color:var(--dim)}
+.hero .pb{color:#10301f}
+.pb{display:inline-block;background:var(--lime);color:#10301f;font-weight:900;border-radius:999px;padding:4px 14px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:14px 0}
+.stats div{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 14px}
+.stats small{display:block;color:var(--dim);font-size:13px}
+.stats .num{font-size:32px;line-height:1.1}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;background:var(--sky);border-radius:3px 3px 0 0;min-height:2px}
+.bars i.best{background:var(--lime)}
+.cap{font-size:13px;color:var(--dim);margin:6px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acts .pri{background:var(--lime);color:#10301f;border:0;font-weight:900}
+@media(min-width:1000px) and (max-height:900px){#modes{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:0}.tile svg{height:84px}.tile p{display:none}.tile .go{margin-top:6px}.top{margin-bottom:16px}}
+.io{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.io .btn{min-height:40px;font-size:14px;display:inline-flex;align-items:center;cursor:pointer}
+.rbox.wide{width:min(1120px,100%)}
+.fmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start;margin-top:10px}
+.fmgrid svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.adv h3{margin:12px 0 4px;font-size:18px}
+.adv h3:first-child{margin-top:0}
+.adv ul{margin:0;padding-left:1.2em}
+.adv li{margin:4px 0;line-height:1.55}
+.diff{font-size:13px;color:var(--sky)}
+.fine{font-size:13px;color:var(--dim);margin:12px 0 0;line-height:1.6}
+@media(max-width:760px){.fmgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.set input{width:100%}.set label{flex:1 1 40%}.tile{min-height:0}.tile svg{height:120px}}
+input,textarea{-webkit-user-select:text;user-select:text}
+.set select#ath{min-width:10em;max-width:16em}
+#athbox{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(5,25,18,.82);padding:16px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px 14px;margin:12px 0}
+.fgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.fgrid input,.fgrid select,.sinfo input,.sinfo select,.io select{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:16px;width:100%}
+.fgrid .wide2{grid-column:1/-1}
+.alist{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.alist td,.alist th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.alist th{color:var(--dim);font-size:12px}
+.alist .btn{min-height:36px;padding:0 12px;font-size:14px}
+.alist tr.sel td{background:rgba(212,255,63,.08)}
+.sinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:6px 0 4px}
+.sinfo label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--dim)}
+.io{align-items:center}
+.io select{width:auto;flex:1 1 12em}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);margin-top:8px}
+.chk input{width:22px;height:22px}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--sky)}
+.meter.warn i{background:var(--coral)}
+.warnmsg{color:var(--coral)}
+#mydata{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(5,25,18,.86);padding:16px}
+#mytabs{flex-wrap:wrap;margin-top:12px}
+#mytabs button{min-height:42px;font-size:15px;padding:0 12px}
+.vt{border-collapse:collapse;font-size:15px;background:rgba(0,0,0,.18);border-radius:10px;overflow:hidden}
+.vt th,.vt td{padding:7px 10px;border:1px solid var(--line);text-align:center;font-weight:400;white-space:nowrap}
+.vt thead th,.vt tbody th,.vt tfoot th{color:var(--dim);font-size:13px}
+.vt td{font-family:"Barlow Condensed","Noto Sans JP",sans-serif;font-size:19px;font-variant-numeric:tabular-nums}
+.vt tfoot td{color:var(--lime)}
+.vt .dim,.vt td.dim{color:var(--dim);font:13px "Noto Sans JP",sans-serif}
+.vtw{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:12px}
+.amap{width:150px;height:auto}
+.myblk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.myrank{display:flex;flex-direction:column;gap:2px}
+.myrank h3{margin:0 0 6px;font-size:22px}
+.myrank small{color:var(--dim);font-size:12px;margin-top:6px}
+.myrank b{font-size:34px;line-height:1;color:var(--lime)}
+.myrank span{font-size:12px;color:var(--dim)}
+.vt.my{width:100%}
+.myblk>div:last-child,.myblk .vt.my{overflow-x:auto;display:block}
+@media(max-width:700px){.myblk{grid-template-columns:minmax(0,1fr)}}
+.spbox{position:absolute;inset:2%;background:var(--turf);border-radius:12px;padding:1%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:3%;align-items:center;z-index:3}
+.spbox p{margin:0 0 8px;font-size:clamp(15px,1.6vw,24px);text-align:center}
+.spbox svg{width:100%;max-height:72vh;display:block}
+.spc{cursor:pointer}
+@media(max-aspect-ratio:1/1){.spbox{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}}
+@media(prefers-reduced-motion:reduce){.tgt,.fx{animation:none}}
+</style>
+
+<div id="home">
+  <div class="top">
+    <div>
+      <h1>スポーツビジョン トレーニング</h1>
+      <p class="sub">画面の光や数字をタッチして、見る力と反応する力を鍛えます。</p>
+    </div>
+    <div class="set">
+      <label for="ath">選手<select id="ath"></select></label>
+      <label>&nbsp;<button class="btn" id="athm">選手の登録・編集</button></label>
+      <label>&nbsp;<button class="btn" id="mybtn">マイデータ</button></label>
+      <label>レベル<div class="seg" id="lvl"><button data-v="1">初級</button><button data-v="2">中級</button><button data-v="3">上級</button></div></label>
+      <label for="dur">時間<select id="dur"><option value="30">30秒</option><option value="60">60秒</option><option value="90">90秒</option></select></label>
+      <label for="envd">測定機器<select id="envd"><option>モニター</option><option>PC</option><option>タブレット</option><option>その他</option></select></label>
+      <label for="envs">画面サイズ<select id="envs"><option value="11">11インチ</option><option value="12.9">12.9インチ</option><option value="13">13インチ</option><option value="15.6">15.6インチ</option><option value="21.5">21.5インチ</option><option value="23.8">23.8インチ</option><option value="27">27インチ</option><option value="32">32インチ</option><option value="43">43インチ</option><option value="50">50インチ</option><option value="55">55インチ</option><option value="65">65インチ</option><option value="75">75インチ</option></select></label>
+      <label>音<div class="seg" id="snd"><button data-v="1">あり</button><button data-v="0">なし</button></div></label>
+      <label>&nbsp;<button class="btn" id="fs">全画面</button></label>
+    </div>
+  </div>
+  <div class="main">
+    <div id="modes"></div>
+    <aside>
+      <h3 id="rhead">記録</h3>
+      <table class="rt"><thead><tr><th>トレーニング</th><th>自己ベスト</th></tr></thead><tbody id="best"></tbody></table>
+      <h3 style="margin-top:18px">最近の記録</h3>
+      <ul class="recent" id="recent"></ul>
+      <h3 style="margin-top:18px">今回の測定の情報</h3>
+      <div class="sinfo">
+        <label for="splace">場所<input id="splace" maxlength="30" placeholder="例：施設、〇〇体育館" autocomplete="off"></label>
+        <label for="strainer">測定者<input id="strainer" maxlength="20" placeholder="例：トレーナーB" autocomplete="off"></label>
+        <label for="ssleep">睡眠・体調<select id="ssleep"><option>未記入</option><option>よい</option><option>ふつう</option><option>不足・不調</option></select></label>
+        <label for="stiming">タイミング<select id="stiming"><option>未記入</option><option>練習前</option><option>練習後</option><option>練習なしの日</option></select></label>
+      </div>
+      <p class="note" style="margin-top:4px">同じ日に同じ選手・同じ条件で測った記録は、1回の「測定回」にまとまります。</p>
+      <h3 style="margin-top:18px">データの書き出し・読み込み</h3>
+      <div class="io"><select id="exk" aria-label="書き出す内容">
+        <option value="json">統合用まとめ（JSON・施設PCで読み込む用）</option>
+        <option value="ath">選手表（CSV・名前なし）</option>
+        <option value="roster">名簿（CSV・名前あり・個人情報）</option>
+        <option value="ses">測定回（CSV）</option>
+        <option value="res">結果（CSV）</option>
+        <option value="tri">試行ごとの記録（CSV）</option>
+      </select><button class="btn" id="exg">書き出す</button></div>
+      <label class="chk"><input type="checkbox" id="pubonly">発表に同意した選手だけを書き出す（名前は含めません）</label>
+      <div class="io"><label class="btn" for="imp">読み込み</label><input type="file" id="imp" accept=".json,application/json" hidden><button class="btn" id="clr">記録を消去</button></div>
+      <p class="note" id="cap"></p><div class="meter" id="capm"><i></i></div>
+      <p class="note">記録はこの端末のブラウザ内だけに保存されます。移動先で測った記録は「統合用まとめ」で書き出し、施設のPCで読み込むと1か所にまとまります。</p>
+      <p class="note" id="iomsg" role="status"></p>
+    </aside>
+  </div>
+</div>
+
+<div id="play" hidden>
+  <div class="hud">
+    <div class="nm" id="hname"></div>
+    <div class="num" id="hA"></div>
+    <div class="num" id="hT"></div>
+    <button class="btn" id="stop">やめる</button>
+  </div>
+  <div id="arena"></div>
+</div>
+
+<div id="result" hidden><div class="rbox" id="rbox"></div></div>
+<div id="confirm" hidden><div class="rbox"><h2>記録を消去しますか</h2><p class="sub">この操作は元に戻せません。先に「統合用まとめ」を書き出しておくと安心です。</p><div class="acts"><button class="btn" id="ctri">試行ごとの記録だけ消す</button><button class="btn pri" id="cyes">選手以外の記録をすべて消す</button><button class="btn" id="cno">やめる</button></div></div></div>
+
+<div id="mydata" hidden><div class="rbox wide"><h2>マイデータ</h2><div class="seg" id="mytabs"></div><div id="mybody"></div><div class="acts"><button class="btn pri" id="myclose">閉じる</button></div></div></div>
+
+<div id="athbox" hidden><div class="rbox wide">
+  <h2>選手の登録・編集</h2>
+  <p class="fine" style="margin-top:6px">名前は「名簿」以外の書き出しには入りません。分析や発表には選手IDを使います。</p>
+  <div class="fgrid">
+    <label for="f_id">選手ID<input id="f_id" maxlength="20" autocomplete="off"></label>
+    <label for="f_name">名前（仮名でも可）<input id="f_name" maxlength="20" autocomplete="off"></label>
+    <label for="f_by">生まれた年月<input id="f_by" type="month"></label>
+    <label for="f_sex">性別<select id="f_sex"><option>未記入</option><option>男</option><option>女</option><option>回答しない</option></select></label>
+    <label for="f_sport">競技<select id="f_sport"><option>バレーボール</option><option>サッカー</option><option>野球・ソフトボール</option><option>バスケットボール</option><option>テニス</option><option>卓球</option><option>バドミントン</option><option>その他</option></select></label>
+    <label for="f_pos">ポジション<input id="f_pos" maxlength="20" list="poslist" autocomplete="off"><datalist id="poslist"></datalist></label>
+    <label for="f_lv">競技レベル<select id="f_lv"><option>未記入</option><option>小学生</option><option>中学生</option><option>高校生</option><option>大学生</option><option>社会人・実業団</option><option>プロ</option><option>一般・愛好者</option></select></label>
+    <label for="f_hand">利き手<select id="f_hand"><option>未記入</option><option>右</option><option>左</option><option>両方</option></select></label>
+    <label for="f_foot">利き足<select id="f_foot"><option>未記入</option><option>右</option><option>左</option><option>両方</option></select></label>
+    <label for="f_eye">利き目<select id="f_eye"><option>未記入</option><option>右</option><option>左</option><option>わからない</option></select></label>
+    <label for="f_gl">眼鏡・コンタクト<select id="f_gl"><option>未記入</option><option>なし</option><option>眼鏡</option><option>コンタクト</option></select></label>
+    <label for="f_con">データ利用の同意<select id="f_con"><option value="none">未取得</option><option value="internal">施設内の利用のみ</option><option value="publish">匿名での発表も可</option></select></label>
+    <label for="f_cd">同意した日<input id="f_cd" type="date"></label>
+  </div>
+  <p class="note warnmsg" id="f_msg" role="status"></p>
+  <div class="acts" style="margin-top:6px"><button class="btn pri" id="f_save">保存して選ぶ</button><button class="btn" id="f_new">新しい選手</button><button class="btn" id="f_del" hidden>この選手を削除</button><button class="btn" id="f_close">閉じる</button></div>
+  <table class="alist"><thead><tr><th>選手ID</th><th>名前</th><th>競技</th><th>同意</th><th>記録</th><th></th></tr></thead><tbody id="alist"></tbody></table>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+reaction:'<svg viewBox="0 0 300 150"><g fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"><rect x="20" y="15" width="260" height="120" rx="8"/></g><circle cx="190" cy="70" r="34" fill="#d4ff3f"/><circle cx="190" cy="70" r="48" fill="none" stroke="#d4ff3f" stroke-opacity=".35" stroke-width="6"/><path d="M108 118l20-30 8 22 14-6-22-40" fill="#fff" stroke="#0d3b2c" stroke-width="3" stroke-linejoin="round"/><text x="40" y="52" fill="#6fd3ff" font-size="26" font-family="Barlow Condensed" font-weight="800">0.28s</text></svg>',
+peripheral:'<svg viewBox="0 0 300 150"><ellipse cx="150" cy="75" rx="115" ry="55" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="6 6"/><path d="M150 62v26M137 75h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="58" r="14" fill="#d4ff3f"/><circle cx="250" cy="98" r="14" fill="#d4ff3f" opacity=".45"/><circle cx="205" cy="27" r="14" fill="#d4ff3f" opacity=".25"/><path d="M150 75L62 60" stroke="#6fd3ff" stroke-width="2" stroke-dasharray="4 5"/></svg>',
+gonogo:'<svg viewBox="0 0 300 150"><circle cx="100" cy="75" r="40" fill="#d4ff3f"/><circle cx="205" cy="75" r="40" fill="#ff6b5a"/><path d="M188 58l34 34M222 58l-34 34" stroke="#fff" stroke-width="8" stroke-linecap="round"/><text x="100" y="140" fill="#fff" font-size="18" text-anchor="middle" font-family="Noto Sans JP" font-weight="700">タッチ</text><text x="205" y="140" fill="#fff" font-size="18" text-anchor="middle" font-family="Noto Sans JP" font-weight="700">見送る</text></svg>',
+flash:'<svg viewBox="0 0 300 150"><rect x="55" y="35" width="190" height="80" rx="10" fill="#fff"/><text x="150" y="98" fill="#10301f" font-size="62" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" letter-spacing="6">7392</text><path d="M30 22h40M30 22v20M270 128h-40M270 128v-20" stroke="#6fd3ff" stroke-width="4"/></svg>',
+sequence:'<svg viewBox="0 0 300 150">'+[17,4,22,9,1,12,25,6,14,3,20,8,11].map((n,i)=>`<rect x="${42+(i%5)*44}" y="${10+Math.floor(i/5)*44}" width="38" height="38" rx="6" fill="${n<4?'rgba(255,255,255,.15)':'#fff'}"/><text x="${61+(i%5)*44}" y="${38+Math.floor(i/5)*44}" fill="${n<4?'rgba(255,255,255,.4)':'#10301f'}" font-size="22" text-anchor="middle" font-family="Barlow Condensed" font-weight="800">${n}</text>`).join('')+'</svg>'};
+IC.fieldmap='<svg viewBox="0 0 300 150"><g fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"><circle cx="150" cy="75" r="22"/><circle cx="150" cy="75" r="44"/><circle cx="150" cy="75" r="66"/></g><g stroke="rgba(255,255,255,.18)" stroke-width="2">'+[0,1,2,3,4,5,6,7].map(d=>{const a=-d*Math.PI/4;return `<line x1="150" y1="75" x2="${150+70*Math.cos(a)}" y2="${75+70*Math.sin(a)}"/>`}).join('')+'</g><path d="M150 66v18M141 75h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="196" cy="29" r="10" fill="#d4ff3f"/><circle cx="104" cy="121" r="10" fill="#ff6b5a"/><circle cx="84" cy="75" r="10" fill="#ffb347"/><text x="232" y="38" fill="#6fd3ff" font-size="20" font-family="Barlow Condensed" font-weight="800">82点</text></svg>';
+IC.coord='<svg viewBox="0 0 300 150"><rect x="20" y="15" width="260" height="120" rx="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/><path d="M150 15v120M20 75h260" stroke="rgba(255,255,255,.25)" stroke-width="2"/><g font-family="Barlow Condensed" font-weight="800" font-size="20"><text x="60" y="50" fill="#d4ff3f">1</text><text x="110" y="62" fill="#9fd13a">2</text><text x="200" y="45" fill="#d4ff3f">1</text><text x="245" y="60" fill="#fff">3</text><text x="70" y="110" fill="#ffb347">4</text><text x="120" y="100" fill="#9fd13a">2</text><text x="190" y="115" fill="#fff">3</text><text x="250" y="105" fill="#d4ff3f">1</text></g><circle cx="225" cy="95" r="13" fill="#d4ff3f"/></svg>';
+IC.saccade='<svg viewBox="0 0 300 150"><circle cx="45" cy="75" r="20" fill="#d4ff3f"/><circle cx="255" cy="75" r="20" fill="#d4ff3f" opacity=".45"/><path d="M80 75h140" stroke="#6fd3ff" stroke-width="4" stroke-dasharray="8 8"/><path d="M208 63l14 12-14 12M92 63l-14 12 14 12" fill="none" stroke="#6fd3ff" stroke-width="4"/><ellipse cx="150" cy="75" rx="26" ry="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="160" cy="75" r="7" fill="#fff"/></svg>';
+IC.spatial='<svg viewBox="0 0 300 150"><rect x="25" y="25" width="90" height="90" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M55 25v90M85 25v90M25 55h90M25 85h90" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><path d="M100 32l9 16h-18z" fill="#ff9a3c"/><path d="M40 62l9 16h-18z" fill="#6fd3ff"/><circle cx="70" cy="128" r="7" fill="#d4ff3f"/><polygon points="150,128 290,128 262,40 178,40" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M197 40l-15 88M243 40l15 88M171 70h98M163 98h114" stroke="rgba(255,255,255,.5)"/><polygon points="243,40 262,40 269,70 248,70" fill="#ff9a3c"/></svg>';
+const MODES=[
+{id:'reaction',name:'瞬間反応',skill:'反応速度',desc:'どこかに光る的を、出た瞬間にタッチ。15回の平均反応時間を測ります。',meta:'15回',lower:true,unit:'ms'},
+{id:'peripheral',name:'周辺視野',skill:'周辺視・眼と手の協応',desc:'中央の＋を見たまま、周りに出る光をタッチ。制限時間内のヒット数で競います。',meta:'時間制',unit:'ヒット'},
+{id:'gonogo',name:'判断タッチ',skill:'選択反応・判断力',desc:'緑の的だけタッチして、赤い×は触らずに見送ります。正答率を測ります。',meta:'時間制',unit:'%'},
+{id:'flash',name:'瞬間視',skill:'瞬間視・視覚記憶',desc:'一瞬だけ映る数字を覚えて入力。正解すると桁が増えます。全10問。',meta:'10問',unit:'桁'},
+{id:'sequence',name:'順番タッチ',skill:'視覚探索・眼球運動',desc:'バラバラに並んだ1から25を順番にタッチ。クリアタイムを競います。',meta:'25個',lower:true,unit:'秒'},
+{id:'coord',name:'眼と手の協応',skill:'眼と手の協応・反応速度',desc:'次々に出る的を、できるだけ速くタッチ。10個×3回の合計タイムと、画面の4エリアごとの速さを測ります。',meta:'10個×3回',lower:true,unit:'秒'},
+{id:'saccade',name:'眼球運動',skill:'視線の素早い移動',desc:'画面の左右の端に交互に出る的を、目で追ってタッチ。3回×3セットのタイムを測ります。',meta:'3回×3セット',lower:true,unit:'秒'},
+{id:'spatial',name:'空間認識',skill:'空間認識・位置の予測',desc:'上から見た図のオレンジのコーンが、選手の目線ではどこに見えるかを予測してタッチ。3問×3回。',meta:'3問×3回',unit:'問'},
+{id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const APP_VER='1.3.0',RULE_VER='v1';
+const cfg=Object.assign({name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
+const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
+const envOf=x=>{const e=x.env||'施設（50インチ）';return ENVMAP[e]||e};
+const lvOf=x=>x.lv||'2';if(!['1','2','3'].includes(cfg.lv))cfg.lv=({'0.15':'1','0.11':'2','0.075':'3'})[cfg.size]||'2';
+const LVN={'1':'初級','2':'中級','3':'上級'};const LVSIZE={'1':0.15,'2':0.11,'3':0.075},LVT={'1':1.25,'2':1,'3':0.8};
+if(ENVMAP[cfg.env])cfg.env=ENVMAP[cfg.env];if(!/^\S+ [\d.]+インチ$/.test(cfg.env))cfg.env='モニター 50インチ';
+let recs=store.get('sv-recs',[]),aths=store.get('sv-ath',[]),sess=store.get('sv-ses',[]),tris=store.get('sv-tri',{});
+const saveCfg=()=>store.set('sv-cfg',cfg);
+const DEV=(()=>{let d=store.get('sv-dev','');if(!/^[A-Z0-9]{3}$/.test(d)){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';d='';for(let i=0;i<3;i++)d+=c[Math.floor(Math.random()*c.length)];store.set('sv-dev',d)}return d})();
+const uid=pre=>pre+'-'+DEV+'-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*1296).toString(36).toUpperCase().padStart(2,'0');
+const nextAid=()=>{let n=1;const ids=new Set(aths.map(a=>a.id));while(ids.has(DEV+'-'+String(n).padStart(3,'0')))n++;return DEV+'-'+String(n).padStart(3,'0')};
+const GUEST={id:'GUEST',name:'ゲスト'};
+const athOf=id=>aths.find(a=>a.id===id)||(id==='GUEST'?GUEST:null);
+const athName=id=>{const a=athOf(id);return a?a.name:id};
+const localISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function saveAll(){const ok=[store.set('sv-ath',aths),store.set('sv-ses',sess),store.set('sv-recs',recs),store.set('sv-tri',tris)].every(Boolean);showCap();return ok}
+function linkOld(){let n=0;recs.forEach(x=>{if(x.sid)return;if(!x.iso&&x.t>1e12)x.iso=localISO(new Date(x.t));if(!x.iso)return;n++;const env=envOf(x);let se=sess.find(z=>z.aid===x.aid&&z.date===x.iso&&z.env===env&&z.old);if(!se){se={id:uid('S'),aid:x.aid,date:x.iso,time:'',place:'',env,trainer:'',sleep:'未記入',timing:'未記入',dev:DEV,t:x.t||0,old:1};sess.push(se)}x.sid=se.id;x.env=env});return n}
+/* v1 records had only a name: turn each name into a registered athlete */
+{let ch=false;const byName={};aths.forEach(a=>byName[a.name]=a.id);
+if(cfg.name&&cfg.name!=='ゲスト'&&!byName[cfg.name]&&!recs.some(x=>x.name===cfg.name)){const a={id:nextAid(),name:cfg.name,by:'',sex:'未記入',sport:'その他',pos:'',lv:'未記入',hand:'未記入',foot:'未記入',eye:'未記入',gl:'未記入',con:'none',cd:'',created:Date.now(),upd:Date.now()};aths.push(a);byName[a.name]=a.id;ch=true}
+recs.forEach(x=>{if(x.aid)return;ch=true;const nm=x.name||'ゲスト';if(nm==='ゲスト')x.aid='GUEST';else{if(!byName[nm]){const a={id:nextAid(),name:nm,by:'',sex:'未記入',sport:'その他',pos:'',lv:'未記入',hand:'未記入',foot:'未記入',eye:'未記入',gl:'未記入',con:'none',cd:'',created:Date.now(),upd:Date.now()};aths.push(a);byName[nm]=a.id}x.aid=byName[nm]}
+if(!x.id)x.id=uid('R');if(!x.rv)x.rv='v0';if(!x.av)x.av='1.0';delete x.name});
+if(linkOld())ch=true;
+if(cfg.name&&byName[cfg.name]&&cfg.aid==='GUEST'){cfg.aid=byName[cfg.name];ch=true}
+if(cfg.name){cfg.name='';ch=true}
+if(!athOf(cfg.aid))cfg.aid='GUEST';
+if(ch){saveAll();saveCfg()}}
+function seg(id,key){const el=$(id);const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg[key]));el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg[key]=b.dataset.v;saveCfg();sync()});sync()}
+seg('lvl','lv');document.getElementById('lvl').addEventListener('click',()=>renderRecs());seg('snd','snd');
+function fillAth(){const sel=$('ath');sel.innerHTML='<option value="GUEST">ゲスト（登録なし）</option>'+aths.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}（${esc(a.id)}）</option>`).join('');sel.value=athOf(cfg.aid)?cfg.aid:'GUEST'}
+fillAth();$('ath').addEventListener('change',e=>{cfg.aid=e.target.value;saveCfg();renderRecs()});
+[['splace','place'],['strainer','trainer']].forEach(([id,k])=>{$(id).value=cfg[k];$(id).addEventListener('input',e=>{cfg[k]=e.target.value.trim();saveCfg()})});
+[['ssleep','sleep'],['stiming','timing']].forEach(([id,k])=>{$(id).value=cfg[k];$(id).addEventListener('change',e=>{cfg[k]=e.target.value;saveCfg()})});
+{const [dv,sz]=cfg.env.split(' ');$('envd').value=dv;$('envs').value=sz.replace('インチ','');const upd=()=>{cfg.env=$('envd').value+' '+$('envs').value+'インチ';saveCfg();renderRecs()};$('envd').addEventListener('change',upd);$('envs').addEventListener('change',upd)}
+$('dur').value=cfg.dur;$('dur').addEventListener('change',e=>{cfg.dur=e.target.value;saveCfg()});
+$('fs').addEventListener('click',()=>{try{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}});
+$('modes').innerHTML=MODES.map(m=>`<button class="tile" data-m="${m.id}">${IC[m.id]}<div class="tx"><h2>${m.name}</h2><p>${m.desc}</p></div><div class="go"><span>${m.skill}・${m.meta}</span><b>スタート</b></div></button>`).join('');
+$('modes').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)begin(t.dataset.m)});
+const fmt=(m,v)=>m.id==='sequence'?v.toFixed(1):m.id==='coord'||m.id==='saccade'?v.toFixed(2):Math.round(v);
+function bestOf(mode,aid){const m=MODES.find(x=>x.id===mode);const r=recs.filter(x=>x.mode===mode&&x.aid===aid&&envOf(x)===cfg.env&&lvOf(x)===cfg.lv);if(!r.length)return null;return r.reduce((a,b)=>(m.lower?b.value<a.value:b.value>a.value)?b:a)}
+function renderRecs(){const who=athName(cfg.aid);$('rhead').textContent=who+' の記録（'+cfg.env+'・'+LVN[cfg.lv]+'）';
+$('best').innerHTML=MODES.map(m=>{const b=bestOf(m.id,cfg.aid);return `<tr><td>${m.name}</td><td>${b?`<span class="num">${fmt(m,b.value)}</span> ${m.unit}`:'<span style="color:var(--dim)">まだなし</span>'}</td></tr>`}).join('');
+const r=recs.slice(-8).reverse();$('recent').innerHTML=r.length?r.map(x=>{const m=MODES.find(y=>y.id===x.mode);return `<li><span>${esc(x.date)} ${esc(athName(x.aid))}・${m.name}${envOf(x)!==cfg.env?'（'+esc(envOf(x))+'）':''}</span><b>${fmt(m,x.value)} ${m.unit}</b></li>`}).join(''):'<li>まだ記録がありません</li>'}
+renderRecs();
+/* ---------- athletes ---------- */
+const POS={'バレーボール':['ウイングスパイカー','ミドルブロッカー','セッター','オポジット','リベロ'],'サッカー':['FW','MF','DF','GK'],'野球・ソフトボール':['投手','捕手','内野手','外野手'],'バスケットボール':['ガード','フォワード','センター'],'テニス':['シングルス','ダブルス'],'卓球':['シングルス','ダブルス'],'バドミントン':['シングルス','ダブルス'],'その他':[]};
+const CONL={none:'未取得',internal:'施設内のみ',publish:'匿名発表可'};
+const FF=[['f_by','by'],['f_sex','sex'],['f_sport','sport'],['f_pos','pos'],['f_lv','lv'],['f_hand','hand'],['f_foot','foot'],['f_eye','eye'],['f_gl','gl'],['f_con','con'],['f_cd','cd']];
+let editId=null,delArm=false;
+const posList=()=>{$('poslist').innerHTML=(POS[$('f_sport').value]||[]).map(p=>`<option value="${esc(p)}">`).join('')};
+function loadForm(a){editId=a?a.id:null;delArm=false;$('f_msg').textContent='';
+$('f_id').value=a?a.id:nextAid();$('f_id').disabled=!!a;$('f_name').value=a?a.name:'';
+FF.forEach(([id,k])=>{const el=$(id);el.value=a&&a[k]!=null?a[k]:(el.tagName==='SELECT'?el.options[0].value:'')});
+if(!a)$('f_sport').value='その他';posList();
+const used=a&&recs.some(x=>x.aid===a.id);$('f_del').hidden=!a||used;$('f_del').textContent='この選手を削除';
+renderAList()}
+function renderAList(){$('alist').innerHTML=aths.length?aths.map(a=>{const n=recs.filter(x=>x.aid===a.id).length;return `<tr class="${a.id===editId?'sel':''}"><td>${esc(a.id)}</td><td>${esc(a.name)}</td><td>${esc(a.sport||'')}</td><td>${CONL[a.con]||'未取得'}</td><td>${n}件</td><td><button class="btn" data-e="${esc(a.id)}">編集</button></td></tr>`}).join(''):'<tr><td colspan="6">まだ登録がありません。上の欄に入力して「保存して選ぶ」を押してください。</td></tr>'}
+$('athm').addEventListener('click',()=>{loadForm(aths.find(a=>a.id===cfg.aid)||null);$('athbox').hidden=false;setTimeout(()=>$('f_name').focus(),50)});
+$('f_close').addEventListener('click',()=>$('athbox').hidden=true);
+$('f_new').addEventListener('click',()=>{loadForm(null);$('f_name').focus()});
+$('f_sport').addEventListener('change',posList);
+$('f_con').addEventListener('change',()=>{if($('f_con').value!=='none'&&!$('f_cd').value)$('f_cd').value=localISO(new Date())});
+$('alist').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(b)loadForm(aths.find(a=>a.id===b.dataset.e))});
+$('f_save').addEventListener('click',()=>{const id=$('f_id').value.trim(),name=$('f_name').value.trim();const m=$('f_msg');
+if(!name){m.textContent='名前を入力してください（仮名でもかまいません）。';return}
+if(name==='ゲスト'){m.textContent='「ゲスト」は登録できない名前です。';return}
+if(!editId){if(!/^[A-Za-z0-9_-]{1,20}$/.test(id)){m.textContent='選手IDは半角の英数字とハイフンで入力してください。';return}if(id==='GUEST'||aths.some(a=>a.id===id)){m.textContent='この選手IDはすでに使われています。';return}}
+if($('f_con').value!=='none'&&!$('f_cd').value){m.textContent='同意した日を入力してください。';return}
+let a=editId?aths.find(x=>x.id===editId):null;if(!a){a={id,created:Date.now()};aths.push(a)}
+a.name=name;FF.forEach(([fid,k])=>a[k]=$(fid).value.trim());a.upd=Date.now();
+cfg.aid=a.id;saveCfg();saveAll();fillAth();renderRecs();$('athbox').hidden=true;$('iomsg').textContent=`${a.name}（${a.id}）を保存して選びました。`});
+$('f_del').addEventListener('click',()=>{if(!editId)return;if(!delArm){delArm=true;$('f_del').textContent='もう一度押すと削除します';return}
+aths=aths.filter(a=>a.id!==editId);if(cfg.aid===editId){cfg.aid='GUEST';saveCfg()}saveAll();fillAth();renderRecs();loadForm(null)});
+/* ---------- sessions and results ---------- */
+function sessionFor(iso){const key=s=>[s.aid,s.date,s.env,s.place,s.trainer,s.sleep,s.timing].join('|');const want={aid:cfg.aid,date:iso,env:cfg.env,place:cfg.place,trainer:cfg.trainer,sleep:cfg.sleep,timing:cfg.timing};
+let x=sess.find(s=>key(s)===key(want));if(!x){const d=new Date();x=Object.assign({id:uid('S'),time:`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,dev:DEV,t:Date.now()},want);sess.push(x)}return x.id}
+function addResult(rec,rows){const d=new Date(),iso=localISO(d);
+const r=Object.assign({id:uid('R'),aid:cfg.aid,sid:sessionFor(iso),env:cfg.env,lv:cfg.lv,t:Date.now(),iso,date:`${d.getMonth()+1}/${d.getDate()}`,rv:RULE_VER,av:APP_VER},rec);
+recs.push(r);if(rows&&rows.length)tris[r.id]=rows;let warn='';
+if(!saveAll()){delete tris[r.id];warn=saveAll()?'保存容量が足りないため、今回の試行ごとの記録は保存できませんでした。「統合用まとめ」を書き出してから「試行ごとの記録だけ消す」で空きを作ってください。':'保存容量がいっぱいで、この記録を保存できませんでした。メニューに戻ってすぐに「統合用まとめ」を書き出してください（画面を閉じると失われます）。'}
+if(warn)$('iomsg').innerHTML=`<span class="warnmsg">${warn}</span>`;renderRecs();return{r,warn}}
+/* ---------- storage meter ---------- */
+function showCap(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sv-'))n+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}
+const lim=5*1024*1024,pc=Math.min(100,n/lim*100);const el=$('cap'),mt=$('capm');if(!el)return;
+el.innerHTML=`保存容量の使用：約${n<1048576?Math.max(1,Math.round(n/1024))+'KB':(n/1048576).toFixed(1)+'MB'}（目安5MBの${pc.toFixed(0)}%）。選手${aths.length}人・結果${recs.length}件・試行の記録${Object.keys(tris).length}件。`+(pc>=70?'<br><span class="warnmsg">容量が残り少なくなっています。「統合用まとめ」を書き出してから、「記録を消去」で試行ごとの記録を消してください。</span>':'');
+mt.classList.toggle('warn',pc>=70);mt.firstElementChild.style.width=pc.toFixed(1)+'%'}
+showCap();
+/* ---------- clear ---------- */
+$('clr').addEventListener('click',()=>$('confirm').hidden=false);
+$('cno').addEventListener('click',()=>$('confirm').hidden=true);
+$('cyes').addEventListener('click',()=>{recs=[];sess=[];tris={};saveAll();renderRecs();$('confirm').hidden=true;$('iomsg').textContent='記録を消去しました（選手の登録は残っています）。'});
+$('ctri').addEventListener('click',()=>{tris={};saveAll();$('confirm').hidden=true;$('iomsg').textContent='試行ごとの記録を消去しました。結果の記録は残っています。'});
+/* ---------- export ---------- */
+let DLNS=null,inViewer=false;try{if(window.claude&&typeof window.claude.use==='function'){inViewer=true;window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{})}}catch(e){}
+function dl(name,text,type){if(inViewer){if(!DLNS){$('iomsg').textContent='この画面では書き出せません。PCでファイルを直接開いて使ってください。';return}DLNS.save({filename:name,data:text}).then(()=>{$('iomsg').textContent=name+' を保存しました。'}).catch(e=>{$('iomsg').textContent=e&&e.code==='declined'?'保存をやめました。':'保存できませんでした。PCでファイルを直接開いて使ってください。'});return}
+try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('iomsg').textContent=name+' を書き出しました。'}catch(e){$('iomsg').textContent='この画面では書き出せません。PCでファイルを直接開いて使ってください。'}}
+const stamp=()=>localISO(new Date()).replace(/-/g,'');
+const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const csv=(head,rows)=>'﻿'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n');
+const r2=v=>typeof v==='number'?Math.round(v*100)/100:v;
+function ageAt(by,iso){if(!by||!/^\d{4}-\d{2}/.test(by)||!iso)return'';const [y,m]=by.split('-').map(Number),[Y,M]=iso.split('-').map(Number);return Y-y-(M<m?1:0)}
+const splitEnv=e=>{const [d,z]=envOf({env:e}).split(' ');return[d,(z||'').replace('インチ','')]};
+const KIND={hit:'反応',miss:'見逃し',false:'空振り・フライング',commission:'誤タッチ',reject:'見送り成功',correct:'正解',wrong:'間違い'};
+function scope(){const pub=$('pubonly').checked;const A=pub?aths.filter(a=>a.con==='publish'):aths.slice();const ids=new Set(A.map(a=>a.id));if(!pub)ids.add('GUEST');
+const R=recs.filter(x=>ids.has(x.aid)),sids=new Set(R.map(x=>x.sid));const Ss=sess.filter(s=>ids.has(s.aid)||sids.has(s.id));return{pub,A,R,Ss,ids}}
+$('pubonly').addEventListener('change',()=>{const o=$('exk').querySelector('option[value=roster]');o.disabled=$('pubonly').checked;if(o.disabled&&$('exk').value==='roster')$('exk').value='res'});
+$('exg').addEventListener('click',()=>{const k=$('exk').value;const{pub,A,R,Ss}=scope();const tag=(pub?'publish-':'')+DEV+'-'+stamp();
+if(pub&&!A.length){$('iomsg').textContent='発表に同意した選手がいません。選手の登録・編集で同意の欄を確かめてください。';return}
+if(k==='json'){const athletes=A.map(a=>{const o=Object.assign({},a);if(pub)delete o.name;return o});
+const sessions=Ss.map(s=>{const o=Object.assign({},s);if(pub){delete o.place;delete o.trainer}return o});const trials={};R.forEach(x=>{if(tris[x.id])trials[x.id]=tris[x.id]});
+dl(`vision-bundle-${tag}.json`,JSON.stringify({app:'sports-vision-training',v:2,anonymous:pub,dev:DEV,av:APP_VER,exported:new Date().toISOString(),athletes,sessions,results:R,trials}),'application/json');return}
+if(k==='ath'){dl(`vision-athletes-${tag}.csv`,csv(['選手ID','生まれた年月','性別','競技','ポジション','競技レベル','利き手','利き足','利き目','眼鏡・コンタクト','データ利用の同意','同意した日','登録日'],A.map(a=>[a.id,a.by,a.sex,a.sport,a.pos,a.lv,a.hand,a.foot,a.eye,a.gl,CONL[a.con]||'未取得',a.cd,a.created?localISO(new Date(a.created)):''])),'text/csv');return}
+if(k==='roster'){dl(`vision-roster-${tag}.csv`,csv(['選手ID','名前','データ利用の同意','同意した日'],A.map(a=>[a.id,a.name,CONL[a.con]||'未取得',a.cd])),'text/csv');return}
+if(k==='ses'){dl(`vision-sessions-${tag}.csv`,csv(['測定回ID','選手ID','測定日','開始時刻','場所','測定機器','画面サイズ（インチ）','測定者','睡眠・体調','タイミング','端末コード','結果の件数'],Ss.map(s=>{const [d,z]=splitEnv(s.env);return[s.id,s.aid,s.date,s.time,pub?'':s.place,d,z,pub?'':s.trainer,s.sleep,s.timing,s.dev,R.filter(x=>x.sid===s.id).length]})),'text/csv');return}
+if(k==='res'){const head=['結果ID','測定回ID','選手ID','測定日','測定時の年齢','性別','競技','ポジション','競技レベル','測定機器','画面サイズ（インチ）','レベル','トレーニングID','トレーニング','記録','単位','独自スコア','計算ルール版','アプリ版','反応・正解の数','見逃し・ミスの数','誤タッチ・空振りの数','反応時間の中央値ms','反応時間のばらつきms','反応速度点','視野の広さ点','方向バランス点',...DIRN.map(n=>n+'方向の点'),'詳細（JSON）','試行の記録'];
+const rows=R.map(x=>{const a=athOf(x.aid)||{};const m=MODES.find(y=>y.id===x.mode)||{name:x.mode,unit:''};const [d,z]=splitEnv(x.env);const u=x.sum||{};const dt=x.detail||{};const dir=dt.dir||[];
+return[x.id,x.sid||'',x.aid,x.iso||x.date,ageAt(a.by,x.iso),a.sex||'',a.sport||'',a.pos||'',a.lv||'',d,z,LVN[lvOf(x)],x.mode,m.name,r2(x.value),m.unit,x.score??'',x.rv||'',x.av||'',u.hit??'',u.miss??'',u.err??'',r2(u.med)??'',r2(u.sd)??'',dt.speed??'',dt.field??'',dt.balance??'',...DIRN.map((_,i)=>dir[i]??''),x.detail?JSON.stringify(x.detail):'',tris[x.id]?'あり':'なし']});
+dl(`vision-results-${tag}.csv`,csv(head,rows),'text/csv');return}
+if(k==='tri'){const rows=[];R.forEach(x=>{(tris[x.id]||[]).forEach(t=>rows.push([x.id,x.aid,x.mode,t[0],t[1],KIND[t[2]]||t[2],t[3]??'',t[4]??'',t[5]!=null?DIRN[t[5]]:'',t[6]!=null?t[6]+1:'',t[7]??'',t[8]==null?'':t[8]?'○':'×',t[9]??'']))});
+if(!rows.length){$('iomsg').textContent='試行ごとの記録がまだありません。';return}
+dl(`vision-trials-${tag}.csv`,csv(['結果ID','選手ID','トレーニングID','試行番号','開始からの時間ms','結果の種類','横位置（中央0・右が正）','縦位置（中央0・下が正）','方向','距離段階（1近い〜3遠い）','反応時間ms','正誤','補足'],rows),'text/csv')}});
+/* ---------- import ---------- */
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const BLANK={by:'',sex:'未記入',sport:'その他',pos:'',lv:'未記入',hand:'未記入',foot:'未記入',eye:'未記入',gl:'未記入',con:'none',cd:''};
+function cleanRes(x){if(!x||typeof x.mode!=='string'||typeof x.value!=='number'||!MODES.some(m=>m.id===x.mode))return null;
+return{id:str(x.id,60)||uid('R'),aid:str(x.aid,20)||'GUEST',sid:str(x.sid,60)||undefined,mode:x.mode,value:x.value,score:typeof x.score==='number'?x.score:null,env:str(x.env,30)||undefined,t:typeof x.t==='number'?x.t:undefined,iso:str(x.iso,10)||undefined,date:str(x.date,10),rv:str(x.rv,10)||'v0',lv:['1','2','3'].includes(x.lv)?x.lv:undefined,av:str(x.av,10)||'1.0',sum:x.sum&&typeof x.sum==='object'?x.sum:undefined,detail:x.detail&&typeof x.detail==='object'?x.detail:undefined}}
+$('imp').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);let na=0,ns=0,nr=0,nt=0;
+if(d&&d.v===2&&Array.isArray(d.results)){
+(d.athletes||[]).forEach(a=>{if(!a||typeof a.id!=='string'||!/^[A-Za-z0-9_-]{1,20}$/.test(a.id)||a.id==='GUEST')return;const o={id:a.id,name:str(a.name,20)||a.id,created:typeof a.created==='number'?a.created:Date.now(),upd:typeof a.upd==='number'?a.upd:0};Object.keys(BLANK).forEach(k=>o[k]=str(a[k],30)||BLANK[k]);
+const cur=aths.find(x=>x.id===o.id);if(!cur){aths.push(o);na++}else if(o.upd>(cur.upd||0)){const nm=a.name?o.name:cur.name;Object.assign(cur,o,{name:nm})}});
+const sh=new Set(sess.map(s=>s.id));(d.sessions||[]).forEach(s=>{if(!s||typeof s.id!=='string'||sh.has(s.id))return;sess.push({id:str(s.id,60),aid:str(s.aid,20),date:str(s.date,10),time:str(s.time,5),place:str(s.place,30),env:str(s.env,30),trainer:str(s.trainer,20),sleep:str(s.sleep,10),timing:str(s.timing,10),dev:str(s.dev,3),t:typeof s.t==='number'?s.t:0});sh.add(s.id);ns++});
+const rh=new Set(recs.map(x=>x.id));d.results.forEach(x=>{const c=cleanRes(x);if(!c||rh.has(c.id))return;recs.push(c);rh.add(c.id);nr++;const t=d.trials&&d.trials[c.id];if(Array.isArray(t)&&!tris[c.id]){tris[c.id]=t.filter(Array.isArray).map(r=>r.slice(0,10));nt++}})}
+else{const list=Array.isArray(d)?d:d&&d.recs;if(!Array.isArray(list))throw 0;const byName={};aths.forEach(a=>byName[a.name]=a.id);
+const key=x=>[x.t||'',x.mode,x.aid,x.value].join('|');const have=new Set(recs.map(key));
+list.forEach(x=>{if(!x||typeof x.name!=='string')return;const nm=x.name.slice(0,20)||'ゲスト';let aid='GUEST';if(nm!=='ゲスト'){if(!byName[nm]){const a=Object.assign({id:nextAid(),name:nm,created:Date.now(),upd:Date.now()},BLANK);aths.push(a);byName[nm]=a.id;na++}aid=byName[nm]}
+const c=cleanRes(Object.assign({},x,{aid,id:undefined}));if(!c||have.has(key(c)))return;recs.push(c);have.add(key(c));nr++})}
+linkOld();recs.sort((a,b)=>(a.t||0)-(b.t||0));const ok=saveAll();fillAth();renderRecs();
+$('iomsg').innerHTML=ok?`読み込みました。新しい選手${na}人・測定回${ns}件・結果${nr}件・試行の記録${nt}件（重複は除きました）。`:'<span class="warnmsg">保存容量が足りず、読み込んだ記録を保存できませんでした。この端末の記録を書き出して消去してから、もう一度読み込んでください。</span>'}
+catch(err){$('iomsg').textContent='読み込めませんでした。このアプリで書き出したファイルを選んでください。'}e.target.value=''};rd.readAsText(f)});
+let ac=null;
+function beep(f,d=0.08,type='sine',vol=0.15){if(cfg.snd!=='1')return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const arena=$('arena');
+let S=null,timers=[],raf=0;
+const after=(ms,f)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const now=()=>performance.now();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const dims=()=>{const r=arena.getBoundingClientRect();return{W:r.width,H:r.height}};
+const tsize=()=>{const{W,H}=dims();return Math.max(56,Math.min(W,H)*LVSIZE[cfg.lv])};
+function msg(t,cls='',ms=700){const el=document.createElement('div');el.className='msg '+cls;el.textContent=t;arena.appendChild(el);if(ms)after(ms,()=>el.remove());return el}
+function fx(el){const r=el.getBoundingClientRect(),a=arena.getBoundingClientRect();const f=document.createElement('div');f.className='fx';f.style.cssText=`left:${r.left-a.left}px;top:${r.top-a.top}px;width:${r.width}px;height:${r.height}px`;arena.appendChild(f);setTimeout(()=>f.remove(),400)}
+function spawn(cls,x,y,sz,onHit){const el=document.createElement('div');el.className='tgt '+cls;el.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;width:${sz}px;height:${sz}px`;el.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(S&&S.live)onHit(el)});arena.appendChild(el);return el}
+function randPos(sz){const{W,H}=dims();const p=sz/2+W*0.05;return[rnd(p,W-p),rnd(sz/2+H*0.05,H-sz/2-H*0.05)]}
+const pos=(x,y)=>{const{W,H}=dims();return{dx:+(x/W-.5).toFixed(3),dy:+(y/H-.5).toFixed(3),dir:((Math.round(Math.atan2(H/2-y,x-W/2)/(Math.PI/4))%8)+8)%8}};
+/* one row per trial: [no, ms from start, kind, dx, dy, dir 0-7, ring 0-2, reaction ms, ok 1/0, extra] */
+const tr=(kind,o={})=>{if(!S||S.bias)return;S.tr.push([S.tr.length+1,Math.round(now()-(S.t0||now())),kind,o.dx??null,o.dy??null,o.dir??null,o.ring??null,o.rt!=null?Math.round(o.rt):null,o.ok??null,o.x??null])};
+function hud(){const m=S.m;let a='';
+if(m.id==='reaction')a=`${S.trial}/15`;
+else if(m.id==='peripheral')a=`${S.hit}<small>ヒット</small>`;
+else if(m.id==='gonogo')a=`${S.hit+S.ok}<small>正解</small>`;
+else if(m.id==='flash')a=`${S.round}/10<small>${S.digits}桁</small>`;
+else if(m.id==='fieldmap')a=`${S.idx}/${S.tri.length}`;
+else if(m.id==='coord')a=`${S.hit}/30<small>${Math.min(S.round+1,3)}回目</small>`;
+else if(m.id==='spatial')a=`${Math.min(S.round+1,3)}/3<small>${Math.min(S.q+1,3)}問目</small>`;
+else if(m.id==='saccade')a=`${Math.min(S.round+1,3)}/3<small>セット</small>`;
+else a=`${Math.min(S.next,25)}<small>次の数字</small>`;
+$('hA').innerHTML=a}
+function tick(){if(!S)return;const m=S.m;let t='';
+if(S.live&&S.endAt){const left=Math.max(0,(S.endAt-now())/1000);t=left.toFixed(0)+'<small>残り秒</small>';if(left<=0){finish();return}}
+else if(S.live&&m.id==='sequence')t=((now()-S.t0)/1000).toFixed(1)+'<small>秒</small>';
+$('hT').innerHTML=t;raf=requestAnimationFrame(tick)}
+function clearArena(){timers.forEach(clearTimeout);timers=[];arena.innerHTML=''}
+function begin(id,opt){const m=MODES.find(x=>x.id===id);
+S={m,live:false,hit:0,miss:0,err:0,ok:0,times:[],trial:0,round:0,digits:4,maxD:0,next:1,cur:null,bias:opt&&opt.bias||null,idx:0,res:[],tri:[],log:[],tr:[],to:0,om:0};
+if(id==='fieldmap'){for(let k=0;k<2;k++)for(let d=0;d<8;d++)for(let r=0;r<3;r++)S.tri.push({d,r});S.tri.sort(()=>Math.random()-0.5)}
+$('home').hidden=true;$('result').hidden=true;$('play').hidden=false;$('hname').textContent=m.name+(S.bias?'（苦手方向：'+S.bias.map(d=>DIRN[d]).join('・')+'）':'');clearArena();hud();$('hT').innerHTML='';
+beep(1,0.01,'sine',0.001);
+let n=3;const cd=()=>{arena.innerHTML='';if(n>0){msg(String(n),'big',0);beep(520);n--;after(800,cd)}else{beep(880,0.15);go()}};cd()}
+function go(){S.live=true;S.t0=now();const m=S.m.id;
+if(m==='peripheral'||m==='gonogo')S.endAt=now()+parseInt(cfg.dur)*1000;
+if(m==='peripheral'||m==='fieldmap'){const f=document.createElement('div');f.className='fix';arena.appendChild(f)}
+({reaction:rNext,peripheral:pNext,gonogo:gNext,flash:fRound,sequence:qStart,fieldmap:fmNext,coord:coStart,saccade:saStart,spatial:spStart})[m]();
+cancelAnimationFrame(raf);tick()}
+arena.addEventListener('pointerdown',e=>{if(!S||!S.live)return;const m=S.m.id;const a=arena.getBoundingClientRect();const P=pos(e.clientX-a.left,e.clientY-a.top);
+if(m!=='sequence'&&m!=='flash'&&m!=='spatial')tr('false',Object.assign(P,{ok:0,x:m==='reaction'?(S.cur?'的の外':'光る前'):''}));
+if(m==='reaction'){S.miss++;if(!S.cur){timers.forEach(clearTimeout);timers=[];msg('フライング');beep(180,0.2,'square',0.08);after(700,rNext)}}
+else if(m==='peripheral'||m==='gonogo'){S.miss++;beep(180,0.1,'square',0.05)}
+else if(m==='fieldmap'||m==='coord'||m==='saccade'){S.err++}});
+arena.addEventListener('contextmenu',e=>e.preventDefault());
+function rNext(){if(S.trial>=15){finish();return}
+after(rnd(900,2600),()=>{const sz=tsize();const[x,y]=randPos(sz);const shown=now();
+S.cur=spawn('go',x,y,sz,el=>{const rt=now()-shown;tr('hit',Object.assign(pos(x,y),{rt,ok:1}));S.times.push(rt);S.log.push({dx:x/dims().W-.5,dy:y/dims().H-.5,rt});fx(el);beep(988);el.remove();S.cur=null;S.trial++;S.hit++;hud();rNext()})})}
+function pNext(){if(!S.live)return;const{W,H}=dims();const sz=tsize();const a=S.bias&&Math.random()<0.6?-(S.bias[Math.floor(Math.random()*S.bias.length)]*45+rnd(-18,18))*Math.PI/180:rnd(0,Math.PI*2);const rx=W/2-sz/2-W*0.05,ry=H/2-sz/2-H*0.05;const k=rnd(0.7,1);
+const x=W/2+Math.cos(a)*rx*k,y=H/2+Math.sin(a)*ry*k;const shown=now();let done=false;
+const el=spawn('go',x,y,sz,el=>{if(done)return;done=true;const rt=now()-shown;tr('hit',Object.assign(pos(x,y),{rt,ok:1}));S.times.push(rt);S.log.push({dx:x/W-.5,dy:y/H-.5,rt});S.hit++;fx(el);beep(988);el.remove();hud();after(220,pNext)});
+after(1600*LVT[cfg.lv],()=>{if(done)return;done=true;el.remove();tr('miss',Object.assign(pos(x,y),{ok:0}));S.miss++;S.to++;S.log.push({dx:x/W-.5,dy:y/H-.5,rt:null});after(220,pNext)})}
+function gNext(){if(!S.live)return;const sz=tsize();const[x,y]=randPos(sz);const isGo=Math.random()<0.7;const shown=now();let done=false;
+const el=spawn(isGo?'go':'no',x,y,sz,el=>{if(done)return;done=true;el.remove();
+if(isGo){S.hit++;const rt=now()-shown;tr('hit',Object.assign(pos(x,y),{rt,ok:1,x:'go'}));S.times.push(rt);S.log.push({dx:x/dims().W-.5,dy:y/dims().H-.5,rt});fx(el);beep(988)}else{S.err++;tr('commission',Object.assign(pos(x,y),{rt:now()-shown,ok:0,x:'nogo'}));msg('×は見送り',' ',600);beep(160,0.25,'square',0.08)}hud();after(rnd(300,650),gNext)});
+after((isGo?1000:1100)*LVT[cfg.lv],()=>{if(done)return;done=true;el.remove();if(isGo){S.miss++;S.om++;tr('miss',Object.assign(pos(x,y),{ok:0,x:'go'}));S.log.push({dx:x/dims().W-.5,dy:y/dims().H-.5,rt:null})}else{S.ok++;tr('reject',Object.assign(pos(x,y),{ok:1,x:'nogo'}))}hud();after(rnd(300,650),gNext)})}
+function fRound(){if(S.round>=10){finish();return}S.live=true;arena.innerHTML='';
+const f=document.createElement('div');f.className='fix';arena.appendChild(f);
+after(800,()=>{f.remove();let s='';for(let i=0;i<S.digits;i++)s+=Math.floor(Math.random()*10);S.ans=s;
+const c=document.createElement('div');c.className='card';c.textContent=s;arena.appendChild(c);
+const{W,H}=dims(),r=c.getBoundingClientRect();c.style.left=rnd(W*0.05,Math.max(W*0.05,W*0.95-r.width))+'px';c.style.top=rnd(H*0.05,Math.max(H*0.05,H*0.95-r.height))+'px';
+after(Math.max(150,(420-S.digits*25)*LVT[cfg.lv]),()=>{c.remove();pad()})})}
+function pad(){S.live=false;S.padAt=now();let v='';const p=document.createElement('div');p.id='pad';
+p.innerHTML=`<div class="padbox"><p class="q">見えた数字を入力（${S.digits}桁）</p><div id="padv"></div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">消す</button><button data-k="0">0</button><button data-k="ok" class="ok">OK</button></div></div>`;
+arena.appendChild(p);const pv=p.querySelector('#padv');
+p.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;e.preventDefault();const k=b.dataset.k;
+if(k==='del')v=v.slice(0,-1);else if(k==='ok'){p.remove();judge(v);return}else if(v.length<9){v+=k;beep(660,0.04)}pv.textContent=v})}
+function judge(v){S.round++;const ok=v===S.ans;tr(ok?'correct':'wrong',{rt:now()-S.padAt,ok:ok?1:0,x:S.digits});
+if(ok){S.hit++;S.maxD=Math.max(S.maxD,S.digits);S.digits=Math.min(9,S.digits+1);beep(988,0.15);msg('正解',' ',900)}
+else{S.miss++;S.digits=Math.max(3,S.digits-1);beep(200,0.25,'square',0.08);msg('正解は '+S.ans,' ',1100)}
+hud();after(ok?900:1100,fRound)}
+function qStart(){const{W,H}=dims();const side=Math.min(W,H)*0.9;const g=document.createElement('div');g.id='grid';g.style.width=g.style.height=side+'px';
+const nums=[...Array(25)].map((_,i)=>i+1).sort(()=>Math.random()-0.5);g.innerHTML=nums.map(n=>`<button data-n="${n}">${n}</button>`).join('');arena.appendChild(g);
+g.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||!S.live)return;e.preventDefault();const n=+b.dataset.n;
+if(n===S.next){b.classList.add('done');{const r=b.getBoundingClientRect(),a=arena.getBoundingClientRect(),el=now()-S.t0;tr('hit',Object.assign(pos(r.left+r.width/2-a.left,r.top+r.height/2-a.top),{rt:el-(S.times.length?S.times[S.times.length-1]:0),ok:1,x:n}));S.log.push({dx:(r.left+r.width/2-a.left)/a.width-.5,dy:(r.top+r.height/2-a.top)/a.height-.5,rt:el-(S.times.length?S.times[S.times.length-1]:0)})}S.times.push(now()-S.t0);S.next++;beep(700+n*12,0.05);hud();if(S.next>25)finish()}
+else if(n>S.next){S.miss++;{const r=b.getBoundingClientRect(),a=arena.getBoundingClientRect();tr('wrong',Object.assign(pos(r.left+r.width/2-a.left,r.top+r.height/2-a.top),{ok:0,x:n}))}beep(180,0.12,'square',0.06);g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}})}
+function finish(){if(!S||S.fin||!S.live&&!['flash','coord','saccade','spatial'].includes(S.m.id))return;S.fin=true;S.live=false;cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];
+if(S.m.id==='fieldmap'){fmFinish();return}
+if(S.m.id==='coord'){coFinish();return}
+if(S.m.id==='saccade'){saFinish();return}
+if(S.m.id==='spatial'){spFinish();return}
+const m=S.m,t=S.times,avg=t.length?t.reduce((a,b)=>a+b,0)/t.length:0,best=t.length?Math.min(...t):0;let value,stats,cap='';
+if(m.id==='reaction'){value=avg;stats=[['平均',Math.round(avg)+' ms'],['最速',Math.round(best)+' ms'],['フライング等',S.miss+' 回']];cap='15回の反応時間（左から順に）。緑が最速です。'}
+else if(m.id==='peripheral'){value=S.hit;stats=[['ヒット',S.hit],['見逃し・空振り',S.miss],['平均反応',t.length?Math.round(avg)+' ms':'なし']];cap='ヒットごとの反応時間。緑が最速です。'}
+else if(m.id==='gonogo'){const tot=S.hit+S.ok+S.err+S.miss;value=tot?(S.hit+S.ok)/tot*100:0;stats=[['緑をタッチ',S.hit],['赤を見送り',S.ok],['赤を誤タッチ',S.err],['緑の見逃し等',S.miss],['平均反応',t.length?Math.round(avg)+' ms':'なし']];cap='緑の的への反応時間。緑が最速です。'}
+else if(m.id==='flash'){value=S.maxD;stats=[['正解',S.hit+' / 10'],['最大正解桁数',S.maxD+' 桁']]}
+else{value=(now()-S.t0)/1000;stats=[['タイム',value.toFixed(1)+' 秒'],['押し間違い',S.miss+' 回']];cap='1つ前の数字からの所要時間。緑が最速です。'}
+const who=athName(cfg.aid);const prev=bestOf(m.id,cfg.aid);const valid=!S.stopped&&!S.bias;const bias=S.bias;
+const ev=!S.stopped?evalMode(m,value):null;const lastR=recs.filter(x=>x.mode===m.id&&x.aid===cfg.aid&&envOf(x)===cfg.env&&x.score!=null).pop();let warn='';
+let pb=false;if(valid){pb=!prev||(m.lower?value<prev.value:value>prev.value);const tm=t.filter(x=>x!=null);warn=addResult({mode:m.id,value,score:ev?ev.score:null,sum:{hit:S.hit,miss:S.miss,err:m.id==='gonogo'?S.err:(m.id==='sequence'?S.miss:S.miss-S.to),med:m.id==='flash'?null:med(m.id==='sequence'?tm.map((v,i)=>v-(i?tm[i-1]:0)):tm),sd:tm.length>2&&m.id!=='sequence'?stdev(tm):null}},S.tr).warn}
+let extra='';if(m.id==='peripheral'&&!S.stopped&&S.tr.length)extra='<h3 style="margin:16px 0 0;font-size:18px">エリア別の結果</h3>'+areaTable(S.tr).html;
+let bars='';const seq=m.id==='sequence'?t.map((v,i)=>v-(i?t[i-1]:0)):t;
+if(seq.length>1){const mx=Math.max(...seq),mn=Math.min(...seq);bars=`<div class="bars">${seq.map(v=>`<i class="${v===mn?'best':''}" style="height:${(v/mx*100).toFixed(1)}%"></i>`).join('')}</div><p class="cap">${cap}</p>`}
+$('rbox').innerHTML=`<h2>${m.name}　${esc(who)}</h2>${bias?'<p class="fine">苦手方向の重点練習（記録には残しません）</p>':''}<div class="hero"><span class="num">${valid||bias&&!S.stopped?fmt(m,value):'途中終了'}</span><span>${valid?m.unit:''}</span>${pb&&valid?'<span class="pb">自己ベスト更新</span>':(prev&&valid?`<span>自己ベスト ${fmt(m,prev.value)} ${m.unit}</span>`:'')}</div>
+<div class="stats">${ev?`<div><small>独自スコア</small><span class="num">${ev.score}点</span>${lastR&&valid?`<span class="diff"> 前回比 ${ev.score-lastR.score>=0?'+':''}${ev.score-lastR.score}</span>`:''}</div>`:''}${stats.map(s=>`<div><small>${s[0]}</small><span class="num">${s[1]}</span></div>`).join('')}</div>${bars}${extra}
+${ev?`<div class="adv" style="margin-top:14px"><h3>結果の見方</h3><ul>${ev.L.map(x=>`<li>${x}</li>`).join('')}</ul><h3>おすすめのトレーニング</h3><ul>${ev.G.map(x=>`<li>${x}</li>`).join('')}</ul></div><p class="fine">独自スコアは施設独自の仮の換算です（${ev.rule}）。測定環境：${esc(cfg.env)}。画面の大きさが違う環境の記録とは比べないでください。</p>`:''}
+${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts">${ev&&ev.side&&!bias?`<button class="btn pri" id="sidego">${ev.side.weak}側を重点練習</button>`:''}<button class="btn ${ev&&ev.side&&!bias?'':'pri'}" id="again">もう一度</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
+$('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);
+$('rbox').classList.remove('wide');{const sg=$('sidego');if(sg)sg.onclick=()=>begin('peripheral',{bias:ev.side.bias})}$('again').onclick=()=>begin(m.id,bias?{bias}:null);$('mdgo').onclick=()=>openMy(m.id);$('back').onclick=home}
+const DIRN=['右','右上','上','左上','左','左下','下','右下'];
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};
+const spd=rt=>rt==null?0:Math.max(0,Math.min(100,(900-rt)/6));
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const stdev=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+function sides(log,rel){if(!log||log.length<8)return null;const gm=med(log.filter(x=>x.rt!=null).map(x=>x.rt));const G={右:x=>x.dx>0.08,左:x=>x.dx<-0.08,上:x=>x.dy<-0.08,下:x=>x.dy>0.08};const sc={};
+for(const k in G){const a=log.filter(G[k]);if(a.length<3){sc[k]=null;continue}const h=a.filter(x=>x.rt!=null);const m=med(h.map(x=>x.rt));sc[k]=Math.round(50*h.length/a.length+(m==null?0:rel?Math.min(50,50*gm/m):0.5*spd(m)))}
+let b=null;for(const [p,q] of [['左','右'],['上','下']]){if(sc[p]==null||sc[q]==null)continue;const d=Math.abs(sc[p]-sc[q]);if(d>=10&&(!b||d>b.diff))b={weak:sc[p]<sc[q]?p:q,diff:d}}
+if(b)b.bias={右:[7,0,1],左:[3,4,5],上:[1,2,3],下:[5,6,7]}[b.weak];return b}
+function evalMode(m,value){const t=S.times,L=[],G=[];let score=0,rule='',side=null;const lv=x=>x>=70?'良好な水準です。':x>=40?'標準的な水準です。':'伸びしろが大きい項目です。';
+if(m.id==='reaction'){score=clamp(spd(value));rule='平均反応時間300ms以下で100点、900ms以上で0点';
+L.push(`平均反応時間は${Math.round(value)}msで、独自スコアは${score}点。${lv(score)}`);
+if(t.length>2){const sd=Math.round(stdev(t));if(sd>=80)L.push(`反応時間のばらつきが大きめです（標準偏差${sd}ms）。集中が途切れる瞬間がある可能性があります。`)}
+if(S.miss>=2)L.push(`フライングが${S.miss}回ありました。光が出る前に動き出す傾向があります。`);
+if(score<70)G.push('「瞬間反応」を毎回2回。カラーボールキャッチで、見てから動く練習を組み合わせる。');
+if(S.miss>=2)G.push('「判断タッチ」で、出たものを確かめてから手を出す練習。');
+side=sides(S.log)}
+else if(m.id==='peripheral'){const tot=S.hit+S.to,hr=tot?S.hit/tot:0,mr=med(t);score=clamp(50*hr+0.5*spd(mr));rule='反応率50点＋反応の速さ50点';
+L.push(`周りに出た光${tot}回のうち${S.hit}回に反応（反応率${Math.round(hr*100)}%）。独自スコアは${score}点。${lv(score)}`);
+if(mr)L.push(`反応時間の中央値は${Math.round(mr)}msでした。`);
+if(S.miss-S.to>=3)L.push(`光のない所へのタッチ（空振り）が${S.miss-S.to}回ありました。焦って手が先に出ている可能性があります。`);
+if(hr<0.8)G.push('周辺カード当て：正面を見たまま横から出すカードの色を答える。レベルを初級にして反応率8割を目指す。');
+if(mr&&mr>600)G.push('「瞬間反応」で、光に気づいてから手を出すまでの速さを鍛える。');
+side=sides(S.log)}
+else if(m.id==='gonogo'){const mr=med(t);const cr=S.err+S.ok?S.err/(S.err+S.ok):0,or=S.hit+S.om?S.om/(S.hit+S.om):0;score=clamp(0.6*value+0.2*spd(mr)+20*(1-cr));rule='正答率60％＋反応の速さ20％＋赤い×を見送れた割合20％';
+L.push(`正答率は${Math.round(value)}%で、独自スコアは${score}点。${lv(score)}`);
+if(cr>=0.2)L.push(`赤い×への誤タッチが${Math.round(cr*100)}%ありました。判断より先に手が出やすい傾向です。`);
+if(or>=0.15)L.push(`緑の見逃しが${Math.round(or*100)}%ありました。判断に時間がかかり、間に合わない場面があります。`);
+if(cr<0.2&&or<0.15)L.push('誤タッチも見逃しも少なく、判断と動きのバランスが取れています。');
+if(cr>=0.2)G.push('「判断タッチ」を、×をしっかり見送る意識で。ボールの色で「動く・止まる」を切り替える練習も有効です。');
+if(or>=0.15)G.push('「瞬間反応」で反応の速さを上げてから、「判断タッチ」に戻る。');
+side=sides(S.log)}
+else if(m.id==='flash'){score=clamp((value-3)*20);rule='最大正解3桁で0点、8桁で100点';
+L.push(`最大${value}桁を正しく覚えられました（10問中${S.hit}問正解）。独自スコアは${score}点。${lv(score)}`);
+G.push(score<60?'「瞬間視」を毎回1回。フラッシュカードで、数字と色を一度に覚える練習。':'正解できる桁数が増えてきたら、数字に色や形を組み合わせたフラッシュカードで難しさを上げる。')}
+else{score=clamp((60-value)/45*100);rule='25個を15秒以下で100点、60秒以上で0点';
+L.push(`クリアタイムは${value.toFixed(1)}秒で、独自スコアは${score}点。${lv(score)}`);
+if(S.miss>=3)L.push(`押し間違いが${S.miss}回ありました。速さより先に、正確に探す練習から始めましょう。`);
+if(score<60)G.push('「順番タッチ」を毎回1回。紙の数字表の左右読みを自宅で続ける。');
+side=sides(S.log,true)}
+if(side){L.push(`画面の${side.weak}側への反応が、反対側より弱めです（差${side.diff}点）。`);G.push(`${side.weak}側を重点練習：下のボタンから、${side.weak}側に光が多く出る「周辺視野」を1回60秒。`)}
+if(!G.length)G.push('今の水準を保ちながら、レベルを1つ上げて難しさを上げましょう。');
+return{score,L,G,rule,side}}
+function fmNext(){if(!S.live)return;if(S.idx>=S.tri.length){finish();return}
+after(rnd(500,1200),()=>{if(!S.live)return;const t=S.tri[S.idx];const{W,H}=dims();const sz=tsize();const rx=W/2-sz/2-W*0.04,ry=H/2-sz/2-H*0.04;const k=[0.36,0.68,1][t.r];const a=-t.d*Math.PI/4;
+const x=W/2+Math.cos(a)*rx*k,y=H/2+Math.sin(a)*ry*k;const shown=now();let done=false;
+const el=spawn('go',x,y,sz,el=>{if(done)return;done=true;const rt=now()-shown;tr('hit',Object.assign(pos(x,y),{dir:t.d,ring:t.r,rt,ok:1}));S.res.push({d:t.d,r:t.r,rt});S.hit++;fx(el);beep(988);el.remove();S.idx++;hud();fmNext()});
+after(1500*LVT[cfg.lv],()=>{if(done)return;done=true;el.remove();tr('miss',Object.assign(pos(x,y),{dir:t.d,ring:t.r,ok:0}));S.res.push({d:t.d,r:t.r,rt:null});S.miss++;S.idx++;hud();fmNext()})})}
+function fmScore(res){const hits=res.filter(x=>x.rt!=null);const medRT=med(hits.map(x=>x.rt));const speed=Math.round(spd(medRT));
+const hr=[0,1,2].map(r=>{const a=res.filter(x=>x.r===r);return a.length?a.filter(x=>x.rt!=null).length/a.length:0});
+const field=Math.round(100*(hr[0]*0.2+hr[1]*0.3+hr[2]*0.5));
+const dir=DIRN.map((_,d)=>{const a=res.filter(x=>x.d===d);const h=a.filter(x=>x.rt!=null);const hd=a.length?h.length/a.length:0;const rd=med(h.map(x=>x.rt));return{d,hd,rd,s:Math.round(50*hd+0.5*spd(rd))}});
+const ss=dir.map(x=>x.s);const balance=Math.max(0,100-(Math.max(...ss)-Math.min(...ss)));
+const total=Math.round(0.4*speed+0.4*field+0.2*balance);const mean=ss.reduce((a,b)=>a+b,0)/8;
+const weak=[...dir].sort((a,b)=>a.s-b.s).filter(x=>x.s<=mean-8).slice(0,2);
+const avg=ix=>ix.reduce((a,i)=>a+ss[i],0)/ix.length;
+const cells=[];for(let d=0;d<8;d++)for(let r=0;r<3;r++){const a=res.filter(x=>x.d===d&&x.r===r);const h=a.filter(x=>x.rt!=null);cells.push({d,r,n:a.length,h:h.length,rt:med(h.map(x=>x.rt))})}
+return{speed,field,balance,total,hr,dir,weak,lr:avg([3,4,5])-avg([7,0,1]),ud:avg([1,2,3])-avg([5,6,7]),cells,medRT}}
+function fmMap(sc){const cx=160,cy=160,R=[16,58,102,146];const P=(r,a)=>(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1);let p='';
+sc.cells.forEach(c=>{const a0=(-c.d*45-22.5)*Math.PI/180,a1=(-c.d*45+22.5)*Math.PI/180,r0=R[c.r],r1=R[c.r+1]-3;const rate=c.n?c.h/c.n:0;
+const col=rate===1?(c.rt<550?'#d4ff3f':'#9fd13a'):rate>0?'#ffb347':'#ff6b5a';
+p+=`<path d="M${P(r0,a0+0.03)} L${P(r1,a0+0.03)} A${r1} ${r1} 0 0 1 ${P(r1,a1-0.03)} L${P(r0,a1-0.03)} A${r0} ${r0} 0 0 0 ${P(r0,a0+0.03)}Z" fill="${col}"/>`});
+const wk=sc.weak.map(w=>w.d);
+sc.dir.forEach(x=>{const a=-x.d*Math.PI/4;const tx=cx+172*Math.cos(a),ty=cy+166*Math.sin(a)+5;const isW=wk.includes(x.d);
+p+=`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${isW?'#ff8a7a':'#f4f7f2'}">${DIRN[x.d]} ${x.s}</text>`});
+return `<svg viewBox="-36 -14 392 348" role="img" aria-label="方向別の反応マップ"><circle cx="160" cy="160" r="150" fill="rgba(0,0,0,.25)"/>${p}<path d="M160 150v20M150 160h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`}
+function fmAdvice(sc){const L=[],G=[];const out=Math.round((1-sc.hr[2])*100);
+L.push(sc.speed>=70?`反応速度は${sc.speed}点で、速く反応できています。`:sc.speed>=40?`反応速度は${sc.speed}点で、標準的な水準です。`:`反応速度は${sc.speed}点で、光が出てから手が動くまでに時間がかかる傾向があります。`);
+L.push(sc.field>=80?`視野の広さは${sc.field}点です。いちばん外側の的も見落としが少なく（見落とし${out}%）、広く見えています。`:sc.field>=60?`視野の広さは${sc.field}点です。いちばん外側の的で${out}%の見落としがありました。`:`視野の広さは${sc.field}点です。いちばん外側の的で${out}%を見落としており、視野を広く使う力に伸びしろがあります。`);
+if(sc.weak.length){sc.weak.forEach(w=>{const why=w.hd<0.84?`見落としが${Math.round((1-w.hd)*100)}%あり`:`反応が遅め（中央値${Math.round(w.rd)}ms）で`;L.push(`${DIRN[w.d]}方向は${why}、苦手な方向です。`)})}else L.push('方向による大きな差はなく、バランスよく反応できています。');
+if(Math.abs(sc.lr)>=10)L.push(`左右では${sc.lr<0?'左側':'右側'}への反応が弱めです（差${Math.round(Math.abs(sc.lr))}点）。`);
+if(Math.abs(sc.ud)>=10)L.push(`上下では${sc.ud<0?'上側':'下側'}への反応が弱めです（差${Math.round(Math.abs(sc.ud))}点）。`);
+if(sc.weak.length)G.push(`苦手方向の重点練習：このアプリの「周辺視野」を、苦手方向（${sc.weak.map(w=>DIRN[w.d]).join('・')}）に多く出す設定で1回60秒。下の「苦手方向を重点練習」から始められます。`);
+if(sc.weak.length)G.push(`トレーナーが苦手方向の側からボールやカードを出し、正面を見たまま反応する練習。`);
+if(sc.field<80)G.push('周辺カード当て：正面を見たまま、横から出すカードの色を答える。カードを出す位置を少しずつ外側へ広げる。');
+if(sc.speed<70)G.push('反応の練習：「瞬間反応」と「判断タッチ」を毎回1回ずつ。カラーボールキャッチも効果的な組み合わせです。');
+if(!G.length)G.push('今のバランスを保ちながら、レベルを1つ上げた「周辺視野」で強みを伸ばしましょう。');
+G.push('4週間ほど続けたら、もう一度この視野マップ測定で変化を確かめます。');
+return{L,G}}
+function fmFinish(){const who=athName(cfg.aid);const done=!S.stopped&&S.res.length>=S.tri.length;const sc=fmScore(S.res);
+const prevs=recs.filter(x=>x.mode==='fieldmap'&&x.aid===cfg.aid&&x.detail&&envOf(x)===cfg.env);const prev=prevs[prevs.length-1];
+const best=bestOf('fieldmap',cfg.aid);let pb=false,warn='';
+if(done){pb=!best||sc.total>best.value;warn=addResult({mode:'fieldmap',value:sc.total,score:sc.total,sum:{hit:S.hit,miss:S.miss,err:S.err,med:sc.medRT,sd:null},detail:{speed:sc.speed,field:sc.field,balance:sc.balance,dir:sc.dir.map(x=>x.s)}},S.tr).warn}
+const df=(k,v)=>prev&&done?`<span class="diff"> 前回比 ${v-prev.detail[k]>=0?'+':''}${v-prev.detail[k]}</span>`:'';
+const A=fmAdvice(sc);
+$('rbox').classList.add('wide');
+$('rbox').innerHTML=`<h2>視野マップ測定　${esc(who)}</h2>
+<div class="hero"><span class="num">${done?sc.total:'途中終了'}</span><span>${done?'点（総合）':''}</span>${pb&&done?'<span class="pb">自己ベスト更新</span>':''}${prev&&done?`<span class="diff">前回 ${prev.value}点</span>`:''}</div>
+<div class="stats"><div><small>反応速度</small><span class="num">${sc.speed}</span>${df('speed',sc.speed)}</div><div><small>視野の広さ</small><span class="num">${sc.field}</span>${df('field',sc.field)}</div><div><small>方向バランス</small><span class="num">${sc.balance}</span>${df('balance',sc.balance)}</div><div><small>反応時間（中央値）</small><span class="num">${sc.medRT?Math.round(sc.medRT)+' ms':'なし'}</span></div></div>
+<div class="fmgrid"><div>${fmMap(sc)}<div class="legend"><span><i style="background:#d4ff3f"></i>2回とも速く反応</span><span><i style="background:#9fd13a"></i>2回とも反応</span><span><i style="background:#ffb347"></i>1回見落とし</span><span><i style="background:#ff6b5a"></i>2回とも見落とし</span></div><p class="fine">内側から外側へ、近い・中くらい・遠いの3段階。方向名の横の数字は方向別の点数で、赤字が苦手方向です。</p></div>
+<div class="adv"><h3>結果の見方</h3><ul>${A.L.map(x=>`<li>${x}</li>`).join('')}</ul><h3>おすすめのトレーニング</h3><ul>${A.G.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+<p class="fine">測定環境：${esc(cfg.env)}。点数は施設独自の指標です（反応時間300ms以下を100点、900ms以上を0点とする仮の換算）。視線が中央の＋から外れていないかは機械では確かめられないため、トレーナーが横で確認してください。医学的な視野検査ではありません。</p>
+${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts">${sc.weak.length&&done?'<button class="btn pri" id="weakgo">苦手方向を重点練習</button>':''}<button class="btn ${sc.weak.length&&done?'':'pri'}" id="again">もう一度測定</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
+$('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);
+const wb=$('weakgo');if(wb)wb.onclick=()=>begin('peripheral',{bias:sc.weak.map(w=>w.d)});
+$('again').onclick=()=>begin('fieldmap');$('mdgo').onclick=()=>openMy('fieldmap');$('back').onclick=home}
+/* ---------- coordination: 3 rounds x 10 targets, quadrant map, 5 speed levels ---------- */
+const CO_N=10,CO_R=3,QN=['A','B','C','D'];
+const SPL=[500,700,900,1100];/* provisional speed level limits in ms: 1 <500, 2 <700, 3 <900, 4 <1100, 5 >=1100 */
+const spLv=rt=>{let i=0;while(i<4&&rt>=SPL[i])i++;return i+1};
+const quad=(dx,dy)=>(dy<0?0:2)+(dx<0?0:1);
+function coStart(){S.round=0;S.rt=[];coRound()}
+function coRound(){S.live=false;if(S.round>=CO_R){finish();return}S.k=0;S.rstart=null;const mm=msg((S.round+1)+'回目','',0);
+after(900,()=>{mm.remove();S.live=true;coNext()})}
+function coNext(){const sz=tsize();const[x,y]=randPos(sz);const shown=now();if(S.rstart==null)S.rstart=shown;
+spawn('go',x,y,sz,el=>{const rt=now()-shown;const P=pos(x,y);const lv=spLv(rt);tr('hit',Object.assign(P,{rt,ok:1,x:lv}));S.res.push({q:quad(P.dx,P.dy),dx:P.dx,dy:P.dy,rt,lv,round:S.round});S.times.push(rt);S.hit++;fx(el);beep(700+lv*-60+300,0.05);el.remove();S.k++;hud();
+if(S.k>=CO_N){S.rt.push(now()-S.rstart);S.round++;S.live=false;hud();after(700,coRound)}else coNext()})}
+function coScore(res,rounds){const total=rounds.reduce((a,b)=>a+b,0)/1000;const Q=QN.map((_,q)=>{const a=res.filter(x=>x.q===q);const c=[0,0,0,0,0];a.forEach(x=>c[x.lv-1]++);return{n:a.length,c,avg:a.length?a.reduce((s,x)=>s+x.rt,0)/a.length:null}});
+const all=[0,0,0,0,0];res.forEach(x=>all[x.lv-1]++);const score=clamp((45-total)/30*100);return{total,Q,all,score}}
+const pct=(c,n)=>n?(c/n*100).toFixed(1)+'%':'-';
+function coMap(res){const W=400,H=225;let p=`<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="rgba(0,0,0,.3)" stroke="rgba(255,255,255,.3)"/><line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}" stroke="rgba(255,255,255,.3)"/><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="rgba(255,255,255,.3)"/>`;
+QN.forEach((n,q)=>{p+=`<text x="${(q%2?0.75:0.25)*W}" y="${(q<2?0.25:0.75)*H+16}" text-anchor="middle" font-size="44" font-weight="800" fill="rgba(111,211,255,.35)">${n}</text>`});
+const col=['#d4ff3f','#9fd13a','#f4f7f2','#ffb347','#ff6b5a'];
+res.forEach(x=>{p+=`<text x="${((x.dx+.5)*W).toFixed(1)}" y="${((x.dy+.5)*H+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="${col[x.lv-1]}">${x.lv}</text>`});
+return `<svg viewBox="-4 -4 408 233" role="img" aria-label="タッチした位置と速さの段階">${p}</svg>`}
+function coFinish(){const who=athName(cfg.aid);const done=!S.stopped&&S.rt.length>=CO_R;const sc=coScore(S.res,S.rt);const m=S.m;
+const prev=bestOf('coord',cfg.aid);const lastR=recs.filter(x=>x.mode==='coord'&&x.aid===cfg.aid&&envOf(x)===cfg.env&&lvOf(x)===cfg.lv).pop();let pb=false,warn='';
+if(done){pb=!prev||sc.total<prev.value;warn=addResult({mode:'coord',value:sc.total,score:sc.score,sum:{hit:S.hit,miss:S.err,err:S.err,med:med(S.times),sd:stdev(S.times)},detail:{rounds:S.rt.map(v=>Math.round(v)/1000),lv:sc.all,qlv:sc.Q.map(q=>q.c),qavg:sc.Q.map(q=>q.avg==null?null:Math.round(q.avg))}},S.tr).warn}
+const L=[],G=[];const fast=(sc.all[0]+sc.all[1])/30,slow=(sc.all[3]+sc.all[4])/30;
+L.push(`合計タイムは${sc.total.toFixed(2)}秒（1回あたり平均${Math.round(sc.total/30*1000)}ms）で、独自スコアは${sc.score}点です。`);
+L.push(`速い段階（1と2）が${Math.round(fast*100)}%、遅い段階（4と5）が${Math.round(slow*100)}%でした。`);
+const qa=sc.Q.filter(q=>q.avg!=null);if(qa.length===4){const mean=qa.reduce((s,q)=>s+q.avg,0)/4;const w=sc.Q.map((q,i)=>({i,r:q.avg/mean})).sort((a,b)=>b.r-a.r)[0];
+if(w.r>=1.12){L.push(`${QN[w.i]}エリア（画面の${['左上','右上','左下','右下'][w.i]}）は平均${Math.round(sc.Q[w.i].avg)}msで、ほかのエリアより遅めです。`);G.push(`${['左上','右上','左下','右下'][w.i]}に出る的を意識して、首を振らずに目だけで捉える練習を。トレーナーがその方向からボールを出すキャッチ練習も合います。`)}
+else L.push('エリアごとの差は小さく、画面全体をバランスよく捉えられています。')}
+if(S.rt.length===3){const [a,b,c]=S.rt;if(c>Math.min(a,b)*1.15)L.push('3回目にタイムが落ちています。後半の集中の持続が課題です。');else if(c<a*0.9)L.push('回を重ねるごとにタイムが縮み、慣れるのが早いタイプです。')}
+if(S.err>=3)L.push(`的のない所へのタッチが${S.err}回ありました。速さより先に、的を目で捉えてから手を出しましょう。`);
+if(slow>=0.3)G.push('「瞬間反応」で、見つけてから手を出すまでの時間を短くする練習を毎回1回。');
+if(!G.length)G.push('レベルを1つ上げて、より小さな的で同じタイムを目指しましょう。');
+const rows=sc.Q.map((q,i)=>`<tr><th>${QN[i]}</th>${q.c.map(c=>`<td>${pct(c,q.n)}</td>`).join('')}<td>${q.avg==null?'-':Math.round(q.avg)+'ms'}</td></tr>`).join('');
+$('rbox').classList.add('wide');
+$('rbox').innerHTML=`<h2>${m.name}　${esc(who)}</h2><p class="fine" style="margin-top:4px">${LVN[cfg.lv]}・${esc(cfg.env)}</p>
+<div class="hero"><span class="num">${done?sc.total.toFixed(2):'途中終了'}</span><span>${done?'秒（合計タイム）':''}</span>${pb&&done?'<span class="pb">自己ベスト更新</span>':(prev&&done?`<span>自己ベスト ${prev.value.toFixed(2)} 秒</span>`:'')}</div>
+<div class="stats"><div><small>独自スコア</small><span class="num">${sc.score}点</span>${lastR&&done&&lastR.score!=null?`<span class="diff"> 前回比 ${sc.score-lastR.score>=0?'+':''}${sc.score-lastR.score}</span>`:''}</div>${[0,1,2].map(i=>`<div><small>${i+1}回目</small><span class="num">${S.rt[i]!=null?(S.rt[i]/1000).toFixed(2)+'秒':'-'}</span></div>`).join('')}<div><small>ミスタッチ</small><span class="num">${S.err}</span></div></div>
+<div class="fmgrid"><div>${coMap(S.res)}<p class="fine">数字は速さの段階（1が速い、5が遅い）。1は500ms未満、2は700ms未満、3は900ms未満、4は1100ms未満、5はそれ以上（仮の区切り）。</p></div>
+<div><table class="vt"><thead><tr><th>エリア</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>平均</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th>全体</th>${sc.all.map(c=>`<td>${pct(c,S.res.length)}</td>`).join('')}<td>${S.times.length?Math.round(S.times.reduce((a,b)=>a+b,0)/S.times.length)+'ms':'-'}</td></tr></tfoot></table>
+<div class="adv" style="margin-top:12px"><h3>結果の見方</h3><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><h3>おすすめのトレーニング</h3><ul>${G.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>
+<p class="fine">独自スコアは施設独自の仮の換算です（合計15秒以下で100点、45秒以上で0点）。画面の大きさやレベルが違う記録とは比べないでください。</p>
+${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts"><button class="btn pri" id="again">もう一度</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
+$('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);$('again').onclick=()=>begin('coord');$('back').onclick=home;$('mdgo').onclick=()=>openMy('coord')}
+/* ---------- saccade: 3 sets x 3 jumps between far left and far right ---------- */
+const SA_N=3,SA_R=3;
+function saStart(){S.round=0;S.rt=[];S.sets=[];saSet()}
+function saSet(){S.live=false;if(S.round>=SA_R){finish();return}S.k=0;S.side=Math.random()<.5?0:1;S.cur=[];const f=document.createElement('div');f.className='fix';arena.appendChild(f);const mm=msg((S.round+1)+'セット目','',0);
+after(1000,()=>{mm.remove();after(rnd(400,900),()=>{f.remove();S.live=true;saNext()})})}
+function saNext(){const{W,H}=dims();const sz=tsize();const x=S.side?W-sz/2-W*0.05:sz/2+W*0.05;const y=rnd(H*0.3,H*0.7);const shown=now();
+spawn('go',x,y,sz,el=>{const rt=now()-shown;tr('hit',Object.assign(pos(x,y),{rt,ok:1,x:S.round+1}));S.cur.push(rt);S.times.push(rt);S.hit++;fx(el);beep(988,0.05);el.remove();S.k++;S.side=1-S.side;hud();
+if(S.k>=SA_N){S.sets.push(S.cur);S.round++;S.live=false;hud();after(600,saSet)}else saNext()})}
+function saFinish(){const who=athName(cfg.aid);const done=!S.stopped&&S.sets.length>=SA_R;const m=S.m;const st=S.sets.map(s=>s.reduce((a,b)=>a+b,0)/1000);
+const total=st.reduce((a,b)=>a+b,0),best=st.length?Math.min(...st):0,avgS=st.length?total/st.length:0;const tapAvg=S.times.length?S.times.reduce((a,b)=>a+b,0)/S.times.length:0;const score=clamp(spd(tapAvg));
+const prev=bestOf('saccade',cfg.aid);const lastR=recs.filter(x=>x.mode==='saccade'&&x.aid===cfg.aid&&envOf(x)===cfg.env&&lvOf(x)===cfg.lv).pop();let pb=false,warn='';
+if(done){pb=!prev||total<prev.value;warn=addResult({mode:'saccade',value:total,score,sum:{hit:S.hit,miss:S.err,err:S.err,med:med(S.times),sd:stdev(S.times)},detail:{sets:S.sets.map(s=>s.map(v=>Math.round(v))),setTotal:st.map(v=>Math.round(v*100)/100),best:Math.round(best*100)/100,avg:Math.round(avgS*100)/100}},S.tr).warn}
+const L=[],G=[];L.push(`1回の目の移動からタッチまでの平均は${Math.round(tapAvg)}msで、独自スコアは${score}点です。${score>=70?'素早く視線を移せています。':score>=40?'標準的な水準です。':'視線を移してから手が出るまでに時間がかかっています。'}`);
+if(S.times.length>=6){const sd=stdev(S.times);if(sd>=120)L.push(`1回ごとのばらつきが大きめです（標準偏差${Math.round(sd)}ms）。左右どちらかで視線が遅れる可能性があります。`)}
+const lr=[[],[]];S.tr.forEach(r=>{if(r[2]==='hit'&&r[3]!=null)lr[r[3]<0?0:1].push(r[7])});if(lr[0].length&&lr[1].length){const a=lr[0].reduce((s,v)=>s+v,0)/lr[0].length,b=lr[1].reduce((s,v)=>s+v,0)/lr[1].length;if(Math.abs(a-b)>=60){L.push(`${a>b?'左':'右'}側への移動が${Math.round(Math.abs(a-b))}ms遅めです。`);G.push(`${a>b?'左':'右'}側への視線移動を重点に、左右に離した2本の指を交互に見る練習（1日30往復）。`)}}
+G.push('ペンを2本左右に離して持ち、顔を動かさずに目だけで交互に見る練習。慣れたら間隔を広げます。');
+$('rbox').classList.add('wide');
+$('rbox').innerHTML=`<h2>${m.name}　${esc(who)}</h2><p class="fine" style="margin-top:4px">${LVN[cfg.lv]}・${esc(cfg.env)}</p>
+<div class="hero"><span class="num">${done?total.toFixed(2):'途中終了'}</span><span>${done?'秒（トータルタイム）':''}</span>${pb&&done?'<span class="pb">自己ベスト更新</span>':(prev&&done?`<span>自己ベスト ${prev.value.toFixed(2)} 秒</span>`:'')}</div>
+<div class="stats"><div><small>独自スコア</small><span class="num">${score}点</span>${lastR&&done&&lastR.score!=null?`<span class="diff"> 前回比 ${score-lastR.score>=0?'+':''}${score-lastR.score}</span>`:''}</div><div><small>ベストセット</small><span class="num">${best.toFixed(2)}秒</span></div><div><small>セット平均</small><span class="num">${avgS.toFixed(2)}秒</span></div></div>
+<div class="vtw">${S.sets.map((s,i)=>`<table class="vt"><tbody>${s.map((v,j)=>`<tr><th>${i+1}-${j+1}回目</th><td>${(v/1000).toFixed(2)}秒</td></tr>`).join('')}</tbody><tfoot><tr><th>${i+1}セット目合計</th><td>${st[i].toFixed(2)}秒</td></tr></tfoot></table>`).join('')}</div>
+<div class="adv" style="margin-top:14px"><h3>結果の見方</h3><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><h3>おすすめのトレーニング</h3><ul>${G.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<p class="fine">独自スコアは1回あたりの平均時間を換算した仮の値です（300ms以下で100点、900ms以上で0点）。</p>
+${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts"><button class="btn pri" id="again">もう一度</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
+$('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);$('again').onclick=()=>begin('saccade');$('back').onclick=home;$('mdgo').onclick=()=>openMy('saccade')}
+/* ---------- peripheral area table A-H (left and right edge columns, 4 rows each) ---------- */
+function areaTable(rows){const A=[...Array(8)].map(()=>({h:0,n:0,rt:0}));let mis=0;
+rows.forEach(r=>{if(r[2]==='false'){mis++;return}if(r[3]==null)return;const col=r[3]<0?0:1,row=Math.min(3,Math.max(0,Math.floor((r[4]+.5)*4)));const a=A[col*4+row];a.n++;if(r[2]==='hit'){a.h++;a.rt+=r[7]}});
+const hits=A.reduce((s,a)=>s+a.h,0),n=A.reduce((s,a)=>s+a.n,0),sum=A.reduce((s,a)=>s+a.rt,0);const nm='ABCDEFGH';
+const slow=A.map((a,i)=>({i,v:a.h?a.rt/a.h:null})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v)[0];
+return{html:`<div class="vtw"><svg viewBox="0 0 160 120" class="amap" role="img" aria-label="エリアの位置">${[...Array(8)].map((_,i)=>{const c=i>3,r=i%4;return `<rect x="${c?120:0}" y="${r*30}" width="40" height="30" fill="rgba(111,211,255,.25)" stroke="rgba(255,255,255,.4)"/><text x="${c?140:20}" y="${r*30+21}" text-anchor="middle" font-size="16" font-weight="700" fill="#f4f7f2">${nm[i]}</text>`}).join('')}<rect x="40" y="0" width="80" height="120" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.2)"/></svg>
+<table class="vt"><thead><tr><th>エリア</th><th>平均反応時間</th><th>反応数</th></tr></thead><tbody>${A.map((a,i)=>`<tr><th>${nm[i]}</th><td>${a.h?(a.rt/a.h/1000).toFixed(2)+'秒':'-'}</td><td>${a.h}/${a.n}</td></tr>`).join('')}</tbody></table>
+<table class="vt"><tbody><tr><th>正答率</th><td>${n?Math.round(hits/n*100):0}%</td></tr><tr><th>クリア数</th><td>${hits}</td></tr><tr><th>ミスタッチ数</th><td>${mis}</td></tr><tr><th>反応時間の合計</th><td>${(sum/1000).toFixed(2)}秒</td></tr></tbody></table></div>
+<p class="fine">エリアは画面の左端の列（A〜D、上から順）と右端の列（E〜H）です。中央寄りに出た光は、近いほうの列に数えています。</p>`,slow:slow?nm[slow.i]:null}}
+/* ---------- spatial: top-down map -> where does the cone appear from the player's eye ---------- */
+const SP_Q=3,SP_R=3,SPV=['下','左','上','右'];
+const SPCFG={'1':{n:3,dis:0,rot:false},'2':{n:4,dis:2,rot:false},'3':{n:4,dis:3,rot:true}};
+/* top cell (r,c) -> viewer frame [depth from viewer, lateral from viewer's left] */
+const toView=(r,c,n,v)=>v===0?[n-1-r,c]:v===1?[c,r]:v===2?[r,n-1-c]:[n-1-c,n-1-r];
+function spStart(){S.round=0;S.rres=[];spRound()}
+function spRound(){S.live=false;if(S.round>=SP_R){finish();return}S.q=0;S.cur={ok:0,t:0};const mm=msg((S.round+1)+'回目','',0);after(900,()=>{mm.remove();spQ()})}
+function cone(x,y,s,fill){return `<path d="M${x} ${y-s}L${x+s*0.8} ${y+s*0.7}H${x-s*0.8}Z" fill="${fill}" stroke="#10301f" stroke-width="2"/>`}
+function spQ(){clearArena();S.live=true;const C=SPCFG[cfg.lv],n=C.n;const view=C.rot?Math.floor(Math.random()*4):0;
+const cells=[...Array(n*n)].map((_,i)=>i).sort(()=>Math.random()-0.5);const tgt=cells[0],dis=cells.slice(1,1+C.dis);const tr_=Math.floor(tgt/n),tc=tgt%n;
+const [ad,al]=toView(tr_,tc,n,view);S.ans=ad*n+al;S.qv={n,view,dis:C.dis};
+const G=60,M=34,T=n*G;let top=`<rect x="${M}" y="${M}" width="${T}" height="${T}" rx="6" fill="#185c45" stroke="#fff" stroke-width="3"/>`;
+for(let i=1;i<n;i++)top+=`<path d="M${M+i*G} ${M}v${T}M${M} ${M+i*G}h${T}" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="5 5"/>`;
+const DC=['#6fd3ff','#c58cff','#ffffff'];dis.forEach((k,i)=>{top+=cone(M+(k%n)*G+G/2,M+Math.floor(k/n)*G+G/2+4,17,DC[i%3])});
+top+=cone(M+tc*G+G/2,M+tr_*G+G/2+4,17,'#ff9a3c');
+const pc=[[M+T/2,M+T+20],[M-20,M+T/2],[M+T/2,M-20],[M+T+20,M+T/2]][view];const ang=[-90,0,90,180][view];
+top+=`<g transform="translate(${pc[0]} ${pc[1]}) rotate(${ang})"><circle r="13" fill="#d4ff3f"/><path d="M6 -7L18 0L6 7Z" fill="#d4ff3f"/></g>`;
+const TS=T+M*2;
+/* eye-level view: cells as trapezoids */
+const PW=520,PH=300,hz=40,cx=PW/2,Wb=PW*0.94,depth=v=>1+1.6*v;const P=(u,v)=>[cx+(u-.5)*Wb/depth(v),hz+(PH-hz)/depth(v)];
+let eye=`<rect x="0" y="0" width="${PW}" height="${hz+6}" fill="rgba(111,211,255,.12)"/>`;
+for(let d=0;d<n;d++)for(let l=0;l<n;l++){const v0=d/n,v1=(d+1)/n,u0=l/n,u1=(l+1)/n;const pts=[P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1)].map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ');
+eye+=`<polygon class="spc" data-k="${d*n+l}" points="${pts}" fill="#185c45" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`}
+eye+=`<g transform="translate(${cx} ${PH+18})"><circle r="13" fill="#d4ff3f"/><path d="M-7 -6L0 -18L7 -6Z" fill="#d4ff3f"/></g>`;
+const box=document.createElement('div');box.className='spbox';
+box.innerHTML=`<div><p>上から見た図（<b style="color:#d4ff3f">●</b>が選手、${SPV[view]}側から見ています）</p><svg viewBox="0 0 ${TS} ${TS}">${top}</svg></div><div><p><b style="color:#ff9a3c">オレンジのコーン</b>は、選手の目線ではどこ？ マスをタッチ</p><svg viewBox="0 0 ${PW} ${PH+36}" class="speye">${eye}</svg></div>`;
+arena.appendChild(box);const shown=now();let done=false;
+const answer=k=>{if(done||!S.live)return;done=true;const rt=now()-shown;const ok=k===S.ans;S.cur.t+=rt;if(ok)S.cur.ok++;S.times.push(rt);if(ok)S.hit++;else S.miss++;
+tr(ok?'correct':'wrong',{rt,ok:ok?1:0,x:`${n}x${n}・${SPV[view]}から・惑わし${C.dis}`});
+const cs=box.querySelectorAll('.spc');cs.forEach(p=>{if(+p.dataset.k===S.ans)p.setAttribute('fill','#ff9a3c');else if(+p.dataset.k===k)p.setAttribute('fill','#ff6b5a')});
+ok?beep(988,0.12):beep(200,0.25,'square',0.08);S.q++;hud();S.live=false;
+after(ok?700:1300,()=>{if(S.q>=SP_Q){S.rres.push(S.cur);S.round++;hud();spRound()}else spQ()})};
+box.addEventListener('pointerdown',e=>{e.stopPropagation();const p=e.target.closest('.spc');if(p){e.preventDefault();answer(+p.dataset.k)}});
+after(15000,()=>answer(-1))}
+function spFinish(){const who=athName(cfg.aid);const done=!S.stopped&&S.rres.length>=SP_R;const m=S.m;const R=S.rres;
+const tot=R.reduce((s,r)=>s+r.ok,0),n=R.length*SP_Q,rate=n?tot/n:0,tsum=R.reduce((s,r)=>s+r.t,0)/1000,avgQ=S.times.length?S.times.reduce((a,b)=>a+b,0)/S.times.length:0;
+const best=R.length?[...R].sort((a,b)=>b.ok-a.ok||a.t-b.t)[0]:null;const score=clamp(70*rate+30*Math.max(0,Math.min(1,(6000-avgQ)/4500)));
+const prev=bestOf('spatial',cfg.aid);const lastR=recs.filter(x=>x.mode==='spatial'&&x.aid===cfg.aid&&envOf(x)===cfg.env&&lvOf(x)===cfg.lv).pop();let pb=false,warn='';
+if(done){pb=!prev||tot>prev.value;warn=addResult({mode:'spatial',value:tot,score,sum:{hit:S.hit,miss:S.miss,err:0,med:med(S.times),sd:stdev(S.times)},detail:{rounds:R.map(r=>({ok:r.ok,t:Math.round(r.t)/1000})),total:Math.round(tsum*100)/100}},S.tr).warn}
+const L=[],G=[];L.push(`${n}問中${tot}問正解（正答率${Math.round(rate*100)}%）、1問あたり平均${(avgQ/1000).toFixed(2)}秒で、独自スコアは${score}点です。`);
+if(rate>=0.8&&avgQ>4000)L.push('正確に答えられていますが、時間がかかっています。頭の中で図を回す処理を速くするのが次の課題です。');
+if(rate<0.6&&avgQ<2000)L.push('答えるのは速いものの、間違いが多めです。手前と奥、左右の対応を確かめてから答えましょう。');
+if(R.length===3&&R[2].ok>R[0].ok)L.push('回を重ねるごとに正解が増えており、コツをつかむのが早いタイプです。');
+const wrongs=S.tr.filter(r=>r[2]==='wrong');if(cfg.lv==='3'&&wrongs.length){const side=wrongs.filter(r=>!/下から/.test(r[9]||'')).length;if(side>=2)L.push('下以外の方向から見た問題での間違いが目立ちます。視点を切り替えて考える練習が効果的です。')}
+if(rate<0.7)G.push('コートの図に自分の立ち位置を書き込み、「ここから見るとコーンは右奥」のように声に出して確かめる練習。');
+G.push('実際のコートにコーンを置き、上から見た図を見てから目線の高さで位置を当てる練習。慣れたら見る位置を変えます。');
+if(rate>=0.8&&cfg.lv!=='3')G.push('レベルを1つ上げて、惑わしのコーンや見る方向の変化に挑戦しましょう。');
+$('rbox').classList.remove('wide');
+$('rbox').innerHTML=`<h2>${m.name}　${esc(who)}</h2><p class="fine" style="margin-top:4px">${LVN[cfg.lv]}・${esc(cfg.env)}</p>
+<div class="hero"><span class="num">${done?tot:'途中終了'}</span><span>${done?'/ '+n+' 問正解':''}</span>${pb&&done?'<span class="pb">自己ベスト更新</span>':(prev&&done?`<span>自己ベスト ${prev.value} 問</span>`:'')}</div>
+<div class="stats"><div><small>独自スコア</small><span class="num">${score}点</span>${lastR&&done&&lastR.score!=null?`<span class="diff"> 前回比 ${score-lastR.score>=0?'+':''}${score-lastR.score}</span>`:''}</div></div>
+<table class="vt"><thead><tr><th></th><th>正答数</th><th>正答率</th><th>反応時間</th></tr></thead><tbody>${R.map((r,i)=>`<tr><th>${i+1}回目</th><td>${r.ok}/${SP_Q}</td><td>${Math.round(r.ok/SP_Q*100)}%</td><td>${(r.t/1000).toFixed(2)}秒</td></tr>`).join('')}</tbody>
+<tfoot><tr><th>3回・合計</th><td>${tot}/${n}</td><td>${Math.round(rate*100)}%</td><td>${tsum.toFixed(2)}秒</td></tr>${best?`<tr><th>3回・ベスト</th><td>${best.ok}/${SP_Q}</td><td>${Math.round(best.ok/SP_Q*100)}%</td><td>${(best.t/1000).toFixed(2)}秒</td></tr>`:''}</tfoot></table>
+<div class="adv" style="margin-top:14px"><h3>結果の見方</h3><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><h3>おすすめのトレーニング</h3><ul>${G.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<p class="fine">独自スコアは仮の換算です（正答率70点＋答える速さ30点。1問1.5秒以下で満点、6秒以上で0点）。15秒たっても答えないと不正解になります。</p>
+${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts"><button class="btn pri" id="again">もう一度</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
+$('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);$('again').onclick=()=>begin('spatial');$('back').onclick=home;$('mdgo').onclick=()=>openMy('spatial')}
+/* ---------- my data ---------- */
+const ageBand=a=>a===''||a==null?null:a<12?'12歳未満':a<15?'12〜14歳':a<18?'15〜17歳':a<23?'18〜22歳':a<30?'20代後半':a<40?'30代':a<50?'40代':a<60?'50代':'60歳以上';
+let myMode='coord';
+function openMy(mode){if(mode)myMode=mode;$('result').hidden=true;$('mydata').hidden=false;renderMy()}
+function renderMy(){const me=athOf(cfg.aid)||GUEST;const m=MODES.find(x=>x.id===myMode);
+$('mytabs').innerHTML=MODES.map(x=>`<button data-v="${x.id}" aria-pressed="${x.id===myMode}">${x.name}</button>`).join('');
+const better=(a,b)=>m.lower?a.value<b.value:a.value>b.value;const showV=v=>v==null?'-':(m.id==='coord'||m.id==='saccade'?v.toFixed(2):fmt(m,v))+' '+m.unit;
+const blocks=['1','2','3'].map(lv=>{const pool=recs.filter(x=>x.mode===m.id&&lvOf(x)===lv&&envOf(x)===cfg.env);const mine=pool.filter(x=>x.aid===me.id).sort((a,b)=>(b.t||0)-(a.t||0));
+const bestBy={};pool.forEach(x=>{if(x.aid==='GUEST')return;if(!bestBy[x.aid]||better(x,bestBy[x.aid]))bestBy[x.aid]=x});const bests=Object.values(bestBy).sort((a,b)=>better(a,b)?-1:better(b,a)?1:0);
+const myBest=bestBy[me.id];const rank=myBest?bests.indexOf(myBest)+1:null;
+const myAge=myBest?ageAt(me.by,myBest.iso):'';const band=ageBand(myAge);const peers=bests.filter(x=>{const a=athOf(x.aid)||{};return me.sex&&me.sex!=='未記入'&&a.sex===me.sex&&band&&ageBand(ageAt(a.by,x.iso))===band});
+const prank=myBest&&peers.includes(myBest)?peers.indexOf(myBest)+1:null;
+const avg=list=>list.length?{value:list.reduce((s,x)=>s+x.value,0)/list.length,score:Math.round(list.filter(x=>x.score!=null).reduce((s,x)=>s+x.score,0)/Math.max(1,list.filter(x=>x.score!=null).length)),n:list.length,dt:list.some(x=>x.detail&&x.detail.lv)?[0,1,2,3,4].map(i=>{const l=list.filter(x=>x.detail&&x.detail.lv);return l.reduce((s,x)=>s+x.detail.lv[i]/30*100,0)/l.length}):null}:null;
+const row=(lab,x,isAvg)=>{if(!x)return `<tr><th>${lab}</th><td colspan="${m.id==='coord'?8:3}" class="dim">-</td></tr>`;const lvp=m.id==='coord'?(isAvg?x.dt:(x.detail&&x.detail.lv?x.detail.lv.map(c=>c/30*100):null)):null;
+return `<tr><th>${lab}</th><td>${isAvg?`<span class="dim">${x.n}人の平均</span>`:esc(x.iso||x.date||'')}</td><td>${showV(x.value)}</td><td>${x.score!=null?x.score+'点':'-'}</td>${m.id==='coord'?(lvp?lvp.map(v=>`<td>${v.toFixed(1)}%</td>`).join(''):'<td colspan="5" class="dim">-</td>'):''}</tr>`};
+const head=`<tr><th></th><th>実施日</th><th>記録</th><th>独自スコア</th>${m.id==='coord'?'<th>段階1</th><th>2</th><th>3</th><th>4</th><th>5</th>':''}</tr>`;
+return `<div class="myblk"><div class="myrank"><h3>${LVN[lv]}</h3><small>施設内の順位</small><b class="num">${rank?rank+'位':'-'}</b><span>${bests.length}人中</span><small>同性・同年代の順位</small><b class="num">${prank?prank+'位':'-'}</b><span>${prank?peers.length+'人中（'+esc(me.sex)+'・'+band+'）':me.id==='GUEST'?'ゲストは対象外':!myBest?'このレベルの記録なし':'性別と生まれた年月の登録が必要'}</span></div>
+<table class="vt my"><thead>${head}</thead><tbody>${row('今回',mine[0])}${row('前回',mine[1])}${row('前々回',mine[2])}${row('自己ベスト',myBest)}${row('同性・同年代平均',avg(peers),true)}${row('全員の平均',avg(bests),true)}</tbody></table></div>`}).join('');
+$('mybody').innerHTML=`<p class="fine" style="margin-top:4px">${esc(me.name)}・${esc(cfg.env)}の記録。順位と平均は、この端末に入っている登録選手の自己ベストで比べています（ゲストは除く）。</p>${blocks}`}
+$('mytabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){myMode=b.dataset.v;renderMy()}});
+$('myclose').addEventListener('click',()=>{$('mydata').hidden=true;home()});
+$('mybtn').addEventListener('click',()=>openMy());
+
+function home(){cancelAnimationFrame(raf);clearArena();S=null;$('play').hidden=true;$('result').hidden=true;$('home').hidden=false}
+$('stop').addEventListener('click',()=>{if(!S)return;if(S.live||S.t0){S.live=true;S.stopped=true;finish()}else home()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S)home()});
+}
+</script>
+
+</body>
+</html>

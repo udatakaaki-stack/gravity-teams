@@ -25,6 +25,7 @@ button,input,select{font:inherit;color:inherit}
 .num{font-family:"Barlow Condensed","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
 #home{min-height:100%;padding-block:clamp(20px,3vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));background:radial-gradient(120% 80% at 50% -10%,var(--turf3),var(--turf) 60%)}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;max-width:1600px;margin:0 auto 24px}
+.ver{display:inline-block;margin-left:10px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--dim);vertical-align:middle;white-space:nowrap}
 h1{margin:0;font-size:clamp(32px,3.6vw,56px);line-height:1.05;letter-spacing:-.02em;font-weight:900}
 .sub{margin:6px 0 0;color:var(--dim)}
 .set{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -199,7 +200,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div class="top">
     <div>
       <h1>スポーツビジョン トレーニング</h1>
-      <p class="sub">画面の光や数字をタッチして、見る力と反応する力を鍛えます。</p>
+      <p class="sub">画面の光や数字をタッチして、見る力と反応する力を鍛えます。<span class="ver" id="appver"></span></p>
     </div>
     <div class="set">
       <label for="ath">選手<select id="ath"></select></label>
@@ -321,7 +322,8 @@ const MODES=[
 {id:'focus',name:'苦手克服',skill:'苦手な場所の克服・スピード向上',desc:'測定の記録から苦手な場所を割り出し、そこに多く光を出します。反応できるたびに光が消えるまでの時間が短くなります。',meta:'40回・自動調整',lower:true,unit:'ms',train:true},
 {id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const APP_VER='1.5.0',RULE_VER='v1';
+const APP_VER='1.5.1',RULE_VER='v1';
+{const e=document.getElementById('appver');if(e)e.textContent='ver.'+APP_VER}
 const cfg=Object.assign({name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
 const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
 const envOf=x=>{const e=x.env||'施設（50インチ）';return ENVMAP[e]||e};

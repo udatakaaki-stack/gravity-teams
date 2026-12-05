@@ -17,6 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans JP"
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1500px;margin:0 auto;padding-block:20px 48px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+.ver{display:inline-block;margin-left:10px;padding:1px 8px;border:1px solid rgba(127,127,127,.4);border-radius:99px;font-size:12px;opacity:.75;vertical-align:middle;white-space:nowrap}
 h1{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.01em;font-weight:900}
 .head p{margin:4px 0 0;color:var(--dim);font-size:14px}
 .grid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
@@ -84,7 +85,7 @@ table.r th,table.r td{border:1px solid #b7c0ca;padding:6px 8px;vertical-align:mi
 
 <div class="wrap">
   <div class="head">
-    <div><h1>視る力 評価レポート作成</h1><p>ビジョンラボ（仮）　測定値と競技を入れると、評価・強みと伸びしろ・コメントの下書きが自動で作られます。</p></div>
+    <div><h1>視る力 評価レポート作成</h1><p>ビジョンラボ（仮）　測定値と競技を入れると、評価・強みと伸びしろ・コメントの下書きが自動で作られます。<span class="ver" id="appver"></span></p></div>
   </div>
   <div class="grid">
     <form class="form" id="form" autocomplete="off">
@@ -147,6 +148,7 @@ table.r th,table.r td{border:1px solid #b7c0ca;padding:6px 8px;vertical-align:mi
 </div>
 
 <script>
+const REPORT_VER='1.0.2';{const e=document.getElementById('appver');if(e)e.textContent='ver.'+REPORT_VER}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

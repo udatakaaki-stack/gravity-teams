@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</head>
+<body>
+<script>(function(){var P="archive-report-1.0.1:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}})();</script>
+<div style="position:fixed;left:8px;bottom:8px;z-index:99999;pointer-events:none;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:12px/1.4 sans-serif">保管用 レポート作成 ver.1.0.1（記録は本番と別に保存）</div>
+<title>視る力 評価レポート作成</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a trainer fills in results and hands a printed report to an athlete and parents
+   IDEA the facility's own paper evaluation sheet, generated live beside the input form
+   PICTURE the A4 report itself, drawn large on the right and changing as numbers are typed
+   COLOUR desk grey ground, navy header #23375a, level colours green / orange / red from the sheet
+   TYPE Noto Sans JP throughout, weights for hierarchy
+   LAYOUT laptop: form column left, report sheet right; phone: report first in a sticky-free stack, form below */
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--bg:light-dark(#e9ecef,#14181d);--panel:light-dark(#ffffff,#1d232b);--ink:light-dark(#18202a,#e8ecf1);--dim:light-dark(#5b6673,#9aa6b3);--line:light-dark(#cfd6de,#323b46);--navy:#23375a;--blue:#2f6db5;--l5:#1d6b3a;--l4:#2f8a4e;--l3:#7a8796;--l2:#d9792b;--l1:#b8312f;--accent:light-dark(#2f6db5,#7fb0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding-block:20px 48px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+h1{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.01em;font-weight:900}
+.head p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.form h2{font-size:16px;margin:14px 0 8px}
+.form h2:first-child{margin-top:0}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--dim)}
+.fld input,.fld select{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:16px;color:var(--ink)}
+.fld select option{color:#18202a}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 3.2em;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow b{font-size:14px;line-height:1.3}.mrow small{display:block;color:var(--dim);font-size:12px;font-weight:400}
+.mrow input{min-height:40px;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:16px;text-align:right}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:34px;border-radius:8px;color:#fff;font-weight:900;font-size:18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn:focus-visible,.fld input:focus-visible,.mrow input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:14px}
+.ctab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.ctab th,.ctab td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.ctab input{width:100%;min-height:32px;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:transparent;font-size:14px;text-align:right}
+.note{font-size:12.5px;color:var(--dim);margin:8px 0 0;line-height:1.55}
+.warn{background:light-dark(#fff4e5,#3a2a14);border:1px solid light-dark(#f0c58a,#6b4d22);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}
+.saved{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.saved li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.msg{font-size:13px;color:var(--accent);min-height:1.4em;margin-top:6px}
+.sheet{background:#fff;color:#1b2430;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:clamp(14px,2.4vw,32px);font-size:14px;color-scheme:light}
+.title{background:var(--navy);color:#fff;text-align:center;font-weight:700;font-size:clamp(16px,2vw,24px);padding:10px 12px;letter-spacing:.04em}
+.sec{display:flex;align-items:center;gap:6px;font-weight:900;font-size:16px;margin:16px 0 6px}
+.sec::before{content:"";width:10px;height:10px;background:#1b2430}
+.sec span{font-weight:700;font-size:13px}
+.scroll{overflow-x:auto}
+table.r{width:100%;border-collapse:collapse}
+table.r th,table.r td{border:1px solid #b7c0ca;padding:6px 8px;vertical-align:middle}
+.info th{background:#dde3ea;width:7.5em;font-weight:700;text-align:center;white-space:nowrap}
+.ev thead th{background:var(--blue);color:#fff;font-weight:700;text-align:center;white-space:nowrap}
+.ev td.nm{font-weight:700;background:#f3f5f8}
+.ev td.ix{font-size:12.5px;color:#4b5663}
+.ev td.v{font-size:20px;font-weight:700;text-align:center;white-space:nowrap;background:#eef1f5}
+.ev td.e{color:#fff;font-weight:700;text-align:center;white-space:nowrap}
+.ev td.lv{color:#fff;font-weight:900;font-size:24px;text-align:center}
+.ev td.c{font-size:13px}
+.top3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.top3 table th{color:#fff;font-size:15px;padding:8px}
+.top3 td.rk{color:#fff;font-weight:700;text-align:center;width:3.5em;white-space:nowrap}
+.cbox{border:1px solid #b7c0ca;margin-top:8px}
+.cbox h4{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e8ecf0;font-size:14px}
+.cbox h4 span{background:var(--l5);color:#fff;padding:5px 16px}
+.cbox h4.b span{background:var(--blue)}
+.cbox h4 button{border:0;background:none;color:#2f6db5;font-size:12.5px;cursor:pointer;padding:4px 10px}
+.cbox .txt{padding:10px 12px;line-height:1.75;min-height:4em;outline:none;white-space:pre-wrap}
+.cbox .txt:focus{background:#fffbea}
+.edited{font-size:12px;color:#d9792b;padding:0 10px}
+.prio .bar{height:10px;border-radius:5px;background:#2f6db5}
+.prio td{font-size:13px}
+.prio th{white-space:nowrap}
+.stars{color:#d9a400;letter-spacing:1px;white-space:nowrap}
+.foot{margin-top:12px;font-size:12px;color:#5b6673;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+@media(max-width:600px){.top3{grid-template-columns:minmax(0,1fr)}.ev td.c,.ev th.c{display:none}.ev td.v{font-size:16px}table.r th,table.r td{padding:5px 4px;font-size:13px}}
+@media print{body{background:#fff}.form,.head,.noprint{display:none!important}.grid{display:block}.wrap{padding:0;max-width:none}.sheet{box-shadow:none;padding:0}.cbox h4 button,.edited{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+
+<div class="wrap">
+  <div class="head">
+    <div><h1>視る力 評価レポート作成</h1><p>ビジョンラボ（仮）　測定値と競技を入れると、評価・強みと伸びしろ・コメントの下書きが自動で作られます。</p></div>
+  </div>
+  <div class="grid">
+    <form class="form" id="form" autocomplete="off">
+      <h2>基本情報</h2>
+      <div class="f2">
+        <label class="fld">氏名（仮名）<input id="name"></label>
+        <label class="fld">測定日<input id="date" type="date"></label>
+        <label class="fld">年齢・学年<input id="age"></label>
+        <label class="fld">性別<select id="sex"><option>男</option><option>女</option><option>回答しない</option></select></label>
+        <label class="fld">競技種目<select id="sport"></select></label>
+        <label class="fld">ポジション<select id="pos"></select></label>
+        <label class="fld">利き手／足／目<input id="dom"></label>
+        <label class="fld">担当トレーナー<input id="trainer"></label>
+        <label class="fld">裸眼視力<input id="va1"></label>
+        <label class="fld">矯正視力<input id="va2"></label>
+      </div>
+      <h2>測定結果</h2>
+      <div id="mrows"></div>
+      <div class="msg" id="msg" role="status"></div>
+      <div class="btns">
+        <button class="btn pri" type="button" id="save">保存</button>
+        <button class="btn" type="button" id="new">新規入力</button>
+        <button class="btn" type="button" id="print">印刷</button>
+      </div>
+      <p class="note">印刷は、このファイルをPCのブラウザで直接開いたときに使えます。</p>
+      <details>
+        <summary>保存したレポート</summary>
+        <ul class="saved" id="saved"></ul>
+      </details>
+      <details>
+        <summary>評価基準表（仮）を編集</summary>
+        <div class="warn">いまの基準値は、サンプルの結果と矛盾しないように置いた仮の値です。統計的な根拠はありません。正式な基準表ができたら書き換えてください。</div>
+        <div class="scroll"><table class="ctab"><thead><tr><th>項目</th><th>Lv2</th><th>Lv3</th><th>Lv4</th><th>Lv5</th></tr></thead><tbody id="cuts"></tbody></table></div>
+        <p class="note">各欄は「そのレベルになる境目」です。タイムの項目は値がその数字以下で、正答率と正答数の項目は値がその数字以上でレベルが上がります。</p>
+        <button class="btn" type="button" id="resetCuts">仮の基準に戻す</button>
+      </details>
+      <details>
+        <summary>競技ごとの重要度（仮）</summary>
+        <div class="scroll"><table class="ctab" id="wtab"></table></div>
+        <p class="note">★の数は、その競技でその力がどれくらい使われるかの目安です。仮の設定で、根拠となる研究データに基づくものではありません。優先度の計算に使います。</p>
+      </details>
+    </form>
+    <div class="out">
+      <div class="sheet" id="sheet">
+        <div class="title">視る力 評価レポート　【分析結果サマリー】</div>
+        <div class="sec">基本情報</div>
+        <div class="scroll"><table class="r info" id="info"></table></div>
+        <div class="sec">総合評価<span>（各項目の主要指標による5段階評価）</span></div>
+        <div class="scroll"><table class="r ev"><thead><tr><th>測定項目</th><th>評価指標</th><th>入力値</th><th>評価</th><th>レベル</th><th class="c">コメント</th></tr></thead><tbody id="ev"></tbody></table></div>
+        <div class="top3" id="top3"></div>
+        <div class="sec">競技から見た優先度<span>（レベルと競技での重要度から算出）</span></div>
+        <div class="scroll"><table class="r prio"><thead><tr><th>項目</th><th>レベル</th><th>重要度</th><th style="width:22%">優先度</th><th>競技での影響の見込み</th></tr></thead><tbody id="prio"></tbody></table></div>
+        <div class="sec">トレーナーコメント</div>
+        <div class="cbox"><h4><span>総合コメント</span><button type="button" class="noprint" data-reset="c1">自動の文に戻す</button></h4><div class="edited" id="e-c1" hidden>手で修正済み（入力を変えても上書きされません）</div><div class="txt" id="c1" contenteditable="true"></div></div>
+        <div class="cbox"><h4 class="b"><span>今後の提案</span><button type="button" class="noprint" data-reset="c2">自動の文に戻す</button></h4><div class="edited" id="e-c2" hidden>手で修正済み（入力を変えても上書きされません）</div><div class="txt" id="c2" contenteditable="true"></div></div>
+        <div class="foot"><span>ビジョンラボ（仮）</span><span>コメントは自動の下書きです。担当トレーナーが確認して仕上げてください。</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+const ITEMS=[
+{id:'eh',name:'目と手の協応動作',ix:'トータルタイム 1回目（秒）',unit:'秒',dir:'low',step:'0.01',skill:'見たものに合わせて手をすばやく正確に動かす力',train:['カラーボールキャッチ（言われた色だけを片手で取る）','アプリ「瞬間反応」「判断タッチ」','壁当てキャッチ（利き手と反対の手で取る）'],home:'ボールを上に投げ、手をたたいてから取る練習'},
+{id:'sp',name:'空間認識力',ix:'ベスト正答率 3回平均（％）',unit:'%',dir:'high',step:'1',skill:'物の位置関係や距離をつかむ力',train:['配置の記憶と再現（マス目のコマを覚えて並べ直す）','コート上の位置当て'],home:'積み木やブロックで見本と同じ形を作る練習'},
+{id:'pe',name:'周辺部の感知力',ix:'ベスト正答率 3回平均（％）',unit:'%',dir:'high',step:'1',skill:'視野の端で起きた変化に気づく力',train:['アプリ「周辺視野」（的の大きさは小）','周辺カード当て'],home:'前を見たまま左右に見えたものを数える練習（安全な場所で）'},
+{id:'cp',name:'中心部／周辺部の感知力',ix:'正答率 平均（％）',unit:'%',dir:'high',step:'1',skill:'真ん中を見たまま周りの変化も同時にとらえる力',train:['中央固視カード（中央の数字と周りの色を同時に答える）','アプリ「周辺視野」で中央の＋から目を離さない練習'],home:'画面中央のシールを見たまま四隅の出来事を言う練習（1回1分まで）'},
+{id:'em',name:'眼球運動',ix:'トータル平均タイム（秒）',unit:'秒',dir:'low',step:'0.01',skill:'見たい場所へすばやく正確に視線を移す力',train:['アプリ「順番タッチ」','2点交互視（メトロノームに合わせて左右のカードを読む）','追従視（ペン先を目だけで追う）'],home:'数字表の左右読み'},
+{id:'fl',name:'瞬間視記憶',ix:'ベスト正答数（個）',unit:'個',dir:'high',step:'0.1',skill:'一瞬で多くの情報を取り込み覚える力',train:['アプリ「瞬間視」','フラッシュカード（数字・色・形の組み合わせ）'],home:'看板やナンバーを一瞬見て、目をそらしてから思い出す練習'}];
+
+const LV={5:{t:'◎ とても得意',c:'var(--l5)',m:'上位20%相当　大きな強みです！'},4:{t:'○ 得意',c:'var(--l4)',m:'上位40%相当　得意な力として活かしましょう'},3:{t:'△ 標準',c:'var(--l3)',m:'平均的な水準です　さらに伸ばしていきましょう'},2:{t:'▽ 伸びしろあり',c:'var(--l2)',m:'集中的なサポートで改善できます'},1:{t:'× サポートが必要',c:'var(--l1)',m:'下位20%相当　専門的なサポートを検討しましょう'}};
+
+const DEFCUTS={eh:[32,28,25,22],sp:[60,70,80,90],pe:[70,80,88,94],cp:[55,65,75,85],em:[2.6,2.3,2.0,1.8],fl:[1.5,2.3,3.0,3.6]};
+
+const SPORTS={
+'バレーボール':{pos:['ウイングスパイカー','ミドルブロッカー','セッター','オポジット','リベロ'],w:{eh:3,sp:2,pe:2,cp:3,em:3,fl:2},s:{eh:'トスの軌道に合わせたスパイクのタイミングやレシーブの面づくり',sp:'サーブレシーブでの落下点の判断や味方との距離感',pe:'スパイク時に相手ブロッカーやレシーバーの位置をとらえる',cp:'ボールを見ながら相手アタッカーの助走もとらえる',em:'トスが上がってからボール・セッター・ブロッカーへ視線を切り替える',fl:'相手コートの空いた場所を一瞬で見つける'}},
+'サッカー':{pos:['FW','MF','DF','GK'],w:{eh:2,sp:3,pe:3,cp:3,em:2,fl:3},s:{eh:'トラップやヘディングでボールに体を合わせる',sp:'味方と相手の距離やスペースの把握',pe:'ボールを持ちながら周りの味方や相手の動きに気づく',cp:'ボールを見たまま裏へ抜ける味方の動きをとらえる',em:'ボール・味方・相手・ゴールへの視線の切り替え',fl:'首を振った一瞬で周りの配置を覚える'}},
+'野球・ソフトボール':{pos:['投手','捕手','内野手','外野手'],w:{eh:3,sp:2,pe:2,cp:2,em:3,fl:2},s:{eh:'投球に合わせたスイングのタイミングや捕球',sp:'打球の落下点の判断や守備位置の取り方',pe:'走者や野手の動きを視野の端でとらえる',cp:'投手の手元を見ながら走者の動きも感じ取る',em:'投球をリリースから手元まで目で追う',fl:'サインや相手の動きを一瞬で読み取る'}},
+'バスケットボール':{pos:['ガード','フォワード','センター'],w:{eh:3,sp:3,pe:3,cp:3,em:2,fl:2},s:{eh:'パスキャッチやシュートのリリース',sp:'リングまでの距離感やスペースの把握',pe:'ドリブル中に味方や相手の位置に気づく',cp:'目の前の相手を見ながらフリーの味方を見つける',em:'ボール・リング・味方への視線の切り替え',fl:'速攻で一瞬のうちにコートの状況をつかむ'}},
+'テニス':{pos:['シングルス','ダブルス'],w:{eh:3,sp:2,pe:2,cp:2,em:3,fl:2},s:{eh:'打球に合わせたラケットのタイミング',sp:'ボールの落下点と打点までの距離感',pe:'相手の立ち位置やネットに出る動きをとらえる',cp:'ボールを見ながら相手の動きを感じ取る',em:'相手のラケットからボールへすばやく視線を移す',fl:'相手のフォームからコースを一瞬で読み取る'}},
+'卓球':{pos:['シングルス','ダブルス'],w:{eh:3,sp:2,pe:1,cp:2,em:3,fl:3},s:{eh:'速いラリーでのラケットの合わせ',sp:'台との距離や打球の深さの判断',pe:'相手の立ち位置の変化に気づく',cp:'ボールを見ながら相手の構えの変化をとらえる',em:'短い距離での速いボールを目で追う',fl:'相手のインパクトの瞬間に回転を見分ける'}},
+'バドミントン':{pos:['シングルス','ダブルス'],w:{eh:3,sp:3,pe:2,cp:2,em:3,fl:2},s:{eh:'シャトルに合わせたラケットのタイミング',sp:'シャトルの落下点とコート上の位置の判断',pe:'ダブルスでパートナーと相手の位置をとらえる',cp:'シャトルを見ながら相手の動きを感じ取る',em:'向きや速さが急に変わるシャトルを目で追う',fl:'相手のラケット面から打つコースを一瞬で読み取る'}},
+'その他':{pos:['なし'],w:{eh:2,sp:2,pe:2,cp:2,em:2,fl:2},s:{eh:'ボールや相手の動きに手足を合わせる',sp:'相手や道具との距離感をつかむ',pe:'視野の端で相手や味方の動きに気づく',cp:'一点を見ながら周りの変化もとらえる',em:'見る場所をすばやく切り替える',fl:'一瞬で状況を読み取る'}}};
+
+const SAMPLE={name:'選手A',date:'2026-08-22',age:'14歳　中学2年生',sex:'男',sport:'バレーボール',pos:'ウイングスパイカー',dom:'右手／右足／左目',trainer:'トレーナーB',va1:'眼科にて検査',va2:'右1.2　左0.8　両眼1.2',v:{eh:'30.2',sp:'84',pe:'95',cp:'63',em:'2.75',fl:'3.1'}};
+const FIELDS=['name','date','age','sex','sport','pos','dom','trainer','va1','va2'];
+
+let cuts=Object.assign({},DEFCUTS,store.get('vr-cuts',{}));
+let saved=store.get('vr-saved',[]);
+let edited={c1:false,c2:false};
+let currentId=null;
+
+$('sport').innerHTML=Object.keys(SPORTS).map(s=>`<option>${s}</option>`).join('');
+const fillPos=keep=>{const list=SPORTS[$('sport').value].pos;$('pos').innerHTML=list.map(p=>`<option>${esc(p)}</option>`).join('');if(keep&&list.includes(keep))$('pos').value=keep};
+$('mrows').innerHTML=ITEMS.map(it=>`<div class="mrow"><label for="v-${it.id}"><b>${it.name}<small>${it.ix}</small></b></label><input id="v-${it.id}" type="number" inputmode="decimal" step="${it.step}" min="0"><span class="chip" id="k-${it.id}">ー</span></div>`).join('');
+function renderCuts(){$('cuts').innerHTML=ITEMS.map(it=>`<tr><td>${it.name}<br><small>${it.dir==='low'?'以下で上がる':'以上で上がる'}（${it.unit}）</small></td>${cuts[it.id].map((c,i)=>`<td><input type="number" step="${it.step}" data-c="${it.id}" data-i="${i}" value="${c}" aria-label="${it.name} レベル${i+2}"></td>`).join('')}</tr>`).join('')}
+renderCuts();
+
+function level(it,v){if(v===''||v==null||isNaN(v))return null;const c=cuts[it.id];let l=1;for(const x of c){if(it.dir==='low'?v<=x:v>=x)l++}return l}
+function read(){const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.v={};ITEMS.forEach(it=>d.v[it.id]=$('v-'+it.id).value);return d}
+function write(d){FIELDS.forEach(f=>{if(f!=='pos')$(f).value=d[f]??''});fillPos(d.pos);ITEMS.forEach(it=>$('v-'+it.id).value=d.v?.[it.id]??'')}
+const sc=x=>/[うくぐすつぬぶむる]$/.test(x)?x:x+'の';
+const join=a=>a.length<2?(a[0]||''):a.slice(0,-1).join('、')+'と'+a[a.length-1];
+
+function analyse(d){const sp=SPORTS[d.sport]||SPORTS['その他'];
+const rows=ITEMS.map((it,i)=>{const val=d.v[it.id]===''?null:parseFloat(d.v[it.id]);return{it,i,val,lv:level(it,val),w:sp.w[it.id],scene:sp.s[it.id]}});
+const done=rows.filter(r=>r.lv);
+const rank=[...done].sort((a,b)=>b.lv-a.lv||a.i-b.i);
+const str=rank.slice(0,3);
+const weak=rank.slice().reverse().slice(0,3);
+done.forEach(r=>r.p=(6-r.lv)*r.w);
+return{sp,rows,done,str,weak}}
+
+function comments(d,A){const sn=d.sport==='その他'?'競技':d.sport;const name=d.name||'選手';
+if(A.done.length<ITEMS.length)return['測定結果をすべて入力すると、コメントの下書きが作られます。',''];
+const s=A.str.filter(r=>r.lv>=4).slice(0,2),w=A.weak.filter(r=>r.lv<=2).slice(0,2),one=A.done.filter(r=>r.lv===1);
+let a=[];
+if(s.length){a.push(`測定全体を通して、${join(s.map(r=>r.it.skill))}が高く、${sn}で大きな強みになる結果でした。特に${sc(s[0].scene)}場面で、この力が活きると考えられます。`)}
+else a.push(`測定全体を通して、極端な得意・不得意のない結果でした。どの力もこれから伸ばしていける段階です。`);
+if(w.length){a.push(`一方で、${join(w.map(r=>r.it.skill))}には伸びしろがあります。${sn}では${sc(w[0].scene)}場面に影響が出やすいため、重点的に取り組みたい項目です。`)}
+else{const m=A.weak[0];a.push(`課題が目立つ項目はありませんが、相対的に${m.it.name}がほかの項目より低めです。${sc(m.scene)}場面を意識して、さらに伸ばしていきましょう。`)}
+if(one.length)a.push(`${join(one.map(r=>r.it.name))}は下位20%相当のため、トレーニングとあわせて眼科など専門家への相談も検討してください。`);
+if(d.pos&&d.pos!=='なし')a.push(`${d.pos}としてのプレーの質を高めるために、強みを活かしながら課題を一つずつ改善していきましょう。`);
+const pr=[...A.done].sort((x,y)=>y.p-x.p||x.lv-y.lv);const f1=pr[0],f2=pr[1];
+let b=[];
+b.push(`今後は${f1.it.name}のトレーニングを中心に進めます。施設では${f1.it.train.join('、')}を行い、自宅では${f1.it.home}を毎日続けましょう。`);
+if(f2&&f2.lv<=3)b.push(`あわせて${f2.it.name}にも取り組みます。施設では${f2.it.train[0]}を行います。${sn}では${sc(f2.scene)}場面につながる力です。`);
+if(s.length)b.push(`強みの${s[0].it.name}は、${sc(s[0].scene)}練習と組み合わせて、試合で使える形に伸ばしていきます。`);
+b.push(`目の疲れはパフォーマンスに影響するため、スマートフォンやゲームの使用時間に気をつけ、目を休める時間も意識しましょう。12週間後の再測定で変化を確かめます。`);
+return[a.join(''),b.join('')]}
+
+function render(){const d=read();const A=analyse(d);
+A.rows.forEach(r=>{const k=$('k-'+r.it.id);if(r.lv){k.textContent=r.lv;k.style.background=LV[r.lv].c}else{k.textContent='ー';k.style.background='var(--l3)'}});
+const fmtDate=s=>s?s.replace(/-/g,'.').replace(/\.0/g,'.'):'';
+const I=[['氏名',d.name,'測定日',fmtDate(d.date)],['年齢・学年',d.age,'性別',d.sex],['競技種目',d.sport,'ポジション',d.pos],['利き手／足／目',d.dom,'裸眼視力',d.va1],['担当トレーナー',d.trainer,'矯正視力',d.va2]];
+$('info').innerHTML=I.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td><th>${r[2]}</th><td>${esc(r[3])}</td></tr>`).join('');
+$('ev').innerHTML=A.rows.map(r=>{const L=r.lv?LV[r.lv]:null;const v=r.val==null||isNaN(r.val)?'未入力':(r.it.unit==='%'?r.val+'%':r.val.toFixed(r.it.unit==='秒'?2:(r.it.id==='fl'?2:0))+r.it.unit);
+return `<tr><td class="nm">${r.it.name}</td><td class="ix">${r.it.ix}</td><td class="v">${v}</td><td class="e" style="background:${L?L.c:'#c9d0d8'}">${L?L.t:'ー'}</td><td class="lv" style="background:${L?L.c:'#c9d0d8'}">${r.lv||'ー'}</td><td class="c">${L?L.m:''}</td></tr>`}).join('');
+const t3=(title,list,col,bg)=>`<table class="r"><thead><tr><th colspan="2" style="background:${col}">${title}</th></tr></thead><tbody>${[0,1,2].map(i=>{const r=list[i];return `<tr><td class="rk" style="background:${col}">${i+1}位</td><td style="background:${bg}">${r?`${r.it.name}（${LV[r.lv].t}）`:'ー'}</td></tr>`}).join('')}</tbody></table>`;
+$('top3').innerHTML=t3('強み TOP3',A.str,'var(--l5)','#e7f1ea')+t3('伸びしろ TOP3',A.weak,'var(--l2)','#fbeee2');
+const mx=15;const pr=[...A.done].sort((x,y)=>y.p-x.p||x.lv-y.lv);
+$('prio').innerHTML=pr.length?pr.map(r=>{const tag=r.p>=9?'高':r.p>=5?'中':'低';return `<tr><td><b>${r.it.name}</b></td><td style="text-align:center">${r.lv}</td><td class="stars">${'★'.repeat(r.w)}${'☆'.repeat(3-r.w)}</td><td><div style="display:flex;align-items:center;gap:6px"><div class="bar" style="width:${r.p/mx*100}%;background:${tag==='高'?'var(--l1)':tag==='中'?'var(--l2)':'var(--l4)'}"></div><b>${tag}</b></div></td><td>${r.scene}</td></tr>`}).join(''):'<tr><td colspan="5">測定結果を入力すると表示されます</td></tr>';
+const [c1,c2]=comments(d,A);
+if(!edited.c1)$('c1').textContent=c1;if(!edited.c2)$('c2').textContent=c2;
+$('e-c1').hidden=!edited.c1;$('e-c2').hidden=!edited.c2}
+
+let msgT;const say=t=>{$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',3000)};
+function renderSaved(){$('saved').innerHTML=saved.length?saved.slice().reverse().map(r=>`<li><span>${esc(r.d.date)}　${esc(r.d.name)}（${esc(r.d.sport)}）</span><span><button class="btn" type="button" data-load="${r.id}">開く</button> <button class="btn" type="button" data-del="${r.id}">削除</button></span></li>`).join(''):'<li>まだ保存したレポートはありません</li>'}
+renderSaved();
+
+$('form').addEventListener('input',e=>{if(e.target.dataset.c){const v=parseFloat(e.target.value);if(!isNaN(v)){cuts[e.target.dataset.c][+e.target.dataset.i]=v;store.set('vr-cuts',cuts)}}render()});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('sport').addEventListener('change',()=>{fillPos();render()});
+['c1','c2'].forEach(k=>$(k).addEventListener('input',()=>{edited[k]=true;$('e-'+k).hidden=false}));
+document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{edited[b.dataset.reset]=false;render()}));
+$('resetCuts').addEventListener('click',()=>{cuts=JSON.parse(JSON.stringify(DEFCUTS));store.set('vr-cuts',{});renderCuts();render();say('仮の基準に戻しました')});
+$('save').addEventListener('click',()=>{const d=read();if(!d.name){say('氏名（仮名）を入力してください');return}const rec={id:currentId||Date.now().toString(36),d,c1:$('c1').textContent,c2:$('c2').textContent,edited:{...edited}};const i=saved.findIndex(r=>r.id===rec.id);if(i>=0)saved[i]=rec;else saved.push(rec);currentId=rec.id;say(store.set('vr-saved',saved)?'このブラウザに保存しました':'保存できませんでした（ブラウザの設定を確認してください）');renderSaved()});
+$('saved').addEventListener('click',e=>{const l=e.target.dataset.load,x=e.target.dataset.del;
+if(l){const r=saved.find(s=>s.id===l);if(!r)return;currentId=r.id;write(r.d);edited={...r.edited};render();if(edited.c1)$('c1').textContent=r.c1;if(edited.c2)$('c2').textContent=r.c2;say('読み込みました')}
+if(x){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='本当に削除';return}saved=saved.filter(s=>s.id!==x);store.set('vr-saved',saved);renderSaved();say('削除しました')}});
+$('new').addEventListener('click',()=>{currentId=null;edited={c1:false,c2:false};write({sex:'男',sport:$('sport').value,v:{}});$('date').value=new Date().toISOString().slice(0,10);render();say('新しい入力を始めます')});
+$('print').addEventListener('click',()=>{try{window.print()}catch(e){}});
+
+const W=Object.keys(SPORTS).filter(s=>s!=='その他');
+$('wtab').innerHTML=`<thead><tr><th>競技</th>${ITEMS.map(it=>`<th>${it.name.replace('中心部／周辺部の感知力','中心/周辺').replace('の感知力','').replace('の協応動作','協応').replace('記憶','')}</th>`).join('')}</tr></thead><tbody>${W.map(s=>`<tr><td>${s}</td>${ITEMS.map(it=>`<td class="stars">${'★'.repeat(SPORTS[s].w[it.id])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+write(SAMPLE);render();
+}
+</script>
+
+</body>
+</html>
