@@ -238,13 +238,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .k-b{background:repeating-linear-gradient(0deg,#2f7dff 0 7px,#d6e6ff 7px 14px)}
 .k-r{background:radial-gradient(circle,#e8343a 0 30%,transparent 33%) 0 0/16px 16px,#ffe1e1}
 .k-y{background:repeating-linear-gradient(90deg,#ffcc00 0 7px,#4d3b00 7px 14px)}
-#demo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--turf);cursor:pointer;touch-action:none;user-select:none}
+#demo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--turf);cursor:none;touch-action:none;user-select:none}
 .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:clamp(14px,2.5vw,32px) clamp(16px,3vw,40px) 8px}
 .dhead small{color:var(--lime);font-size:clamp(14px,1.4vw,20px);font-weight:700}
 .dhead h2{margin:4px 0;font-size:clamp(34px,4.5vw,72px);font-weight:900;line-height:1.05}
 .dhead p{margin:0;color:var(--dim);font-size:clamp(15px,1.6vw,24px);max-width:60em}
 .dtag{border:1px solid var(--sky);color:var(--sky);border-radius:999px;padding:4px 14px;font-size:14px;white-space:nowrap}
-#democv{flex:1;min-height:0;width:100%;display:block}
+#demowrap{flex:1;min-height:0;position:relative}
+#democv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dfoot{padding:10px clamp(16px,3vw,40px) clamp(14px,2.5vw,28px);text-align:center}
 .dbar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}.dbar i{display:block;height:100%;width:0;background:var(--lime)}
 #demodots{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}#demodots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}#demodots i.on{background:var(--lime)}
@@ -391,7 +392,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 <div id="evboard" hidden><div class="rbox wide"><h2 id="evbt"></h2><div class="seg" id="evtabs" style="flex-wrap:wrap;margin-top:10px"></div><div id="evlist" style="margin-top:10px"></div><div class="acts"><button class="btn pri" id="evbclose">閉じる</button></div></div></div>
 
-<div id="demo" hidden aria-label="トレーニングの紹介デモ"><div class="dhead"><div><small id="demok"></small><h2 id="demon"></h2><p id="demod"></p></div><span class="dtag">デモ</span></div><canvas id="democv" aria-hidden="true"></canvas><div class="dfoot"><div class="dbar"><i id="demobar"></i></div><div id="demodots"></div><p id="democta"></p></div></div>
+<div id="demo" hidden aria-label="トレーニングの紹介デモ"><div class="dhead"><div><small id="demok"></small><h2 id="demon"></h2><p id="demod"></p></div><span class="dtag">デモ</span></div><div id="demowrap"><canvas id="democv" aria-hidden="true"></canvas></div><div class="dfoot"><div class="dbar"><i id="demobar"></i></div><div id="demodots"></div><p id="democta"></p></div></div>
 
 <script>
 {
@@ -424,7 +425,7 @@ const MODES=[
 {id:'focus',name:'苦手克服',skill:'苦手な場所の克服・スピード向上',desc:'測定の記録から苦手な場所を割り出し、そこに多く光を出します。反応できるたびに光が消えるまでの時間が短くなります。',meta:'40回・自動調整',lower:true,unit:'ms',train:true},
 {id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const APP_VER='1.8.0',RULE_VER='v1';
+const APP_VER='1.8.1',RULE_VER='v1';
 {const e=document.getElementById('appver');if(e)e.textContent='ver.'+APP_VER}
 const cfg=Object.assign({demo:'120',name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
 const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
@@ -1204,7 +1205,7 @@ function dStar(c,x,y,s,rot,col){c.save();c.translate(x,y);c.rotate(rot);c.scale(
 function tapScene(c,W,H,t,ev,draw){const S2=Math.min(W,H);let hx=W*.5,hy=H*.85,press=false;let prev=null;
 for(const e of ev){if(e.tt==null)continue;if(t<e.tt){const p0=prev?[prev.x*W,prev.y*H]:[W*.5,H*.9];const a=Math.max(prev?prev.tt:0,e.t0),k=Math.min(1,Math.max(0,(t-a)/Math.max(.05,e.tt-a)));hx=p0[0]+(e.x*W-p0[0])*ease(k);hy=p0[1]+(e.y*H-p0[1])*ease(k);break}prev=e;hx=e.x*W;hy=e.y*H}
 ev.forEach(e=>{const end=e.tt!=null?e.tt:e.t0+(e.life||1.2);if(t>=e.t0&&t<end)draw(e,e.x*W,e.y*H,S2);if(e.tt!=null&&t>=e.tt){dRip(c,e.x*W,e.y*H,t-e.tt,S2*.04);if(t-e.tt<.12)press=true}});
-dHand(c,hx,hy,press,S2*.09)}
+}
 function rnds(n,f){const a=[];for(let i=0;i<n;i++)a.push(f(i));return a}
 const DS={
 reaction:{init:()=>rnds(5,i=>({x:.15+Math.random()*.7,y:.18+Math.random()*.64,t0:.6+i*1.45,tt:.6+i*1.45+.55,rt:.24+Math.random()*.14})),
@@ -1245,8 +1246,8 @@ lane:{init:()=>{const P={b:pat('b'),r:pat('r'),y:pat('y')};const ks=['b','r','y'
  const ev=[];st.it.forEach(o=>{const end=o.tt!=null?o.tt:o.t0+3.4;const p=Math.min(1,(Math.min(t,end)-o.t0)/3.4);const x=o.side<0?sz/2+(edge-sz)*p:W-sz/2-(edge-sz)*p,y=H*(o.lane+.5)/3;if(o.tt!=null)ev.push({x:x/W,y:y/H,t0:o.t0,tt:o.tt});if(t<o.t0||t>=end)return;c.fillStyle=st.P[o.k];c.beginPath();c.roundRect(x-sz/2,y-sz/2,sz,sz,12);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke()});
  dText(c,'中央と同じ柄だけタッチ',W/2,H*.07,s*.045);tapScene(c,W,H,t,ev,()=>{})}}};
 /* overlay control */
-function demoSize(){const r=dcv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);dcv.width=Math.max(1,r.width*d);dcv.height=Math.max(1,r.height*d);dctx.setTransform(d,0,0,d,0,0)}
-function demoScene(i){const L=dlist();demoIdx=(i+L.length)%L.length;const m=L[demoIdx];const j=cfg.mode==='junior'&&JN[m.id];demoT0=performance.now();demoSt=DS[m.id]?DS[m.id].init():null;
+function demoSize(){const r=$('demowrap').getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);dcv.width=Math.max(1,r.width*d);dcv.height=Math.max(1,r.height*d);dctx.setTransform(d,0,0,d,0,0)}
+function demoScene(i){const L=dlist();demoIdx=(i+L.length)%L.length;const m=L[demoIdx];const j=cfg.mode==='junior'&&JN[m.id];demoT0=performance.now();demoSt=DS[m.id]?DS[m.id].init():null;demoSize();
 $('demon').textContent=j?j[0]:m.name;$('demod').textContent=j?j[1]:m.desc;$('demok').textContent=m.skill;
 $('demodots').innerHTML=L.map((x,k)=>`<i class="${k===demoIdx?'on':''}"></i>`).join('')}
 function demoLoop(){if(!demoOn)return;const L=dlist();const m=L[demoIdx];const t=(performance.now()-demoT0)/1000;const r=dcv.getBoundingClientRect();const W=r.width,H=r.height;
