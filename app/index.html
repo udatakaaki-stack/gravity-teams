@@ -407,7 +407,7 @@ sequence:'<svg viewBox="0 0 300 150">'+[17,4,22,9,1,12,25,6,14,3,20,8,11].map((n
 IC.fieldmap='<svg viewBox="0 0 300 150"><g fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"><circle cx="150" cy="75" r="22"/><circle cx="150" cy="75" r="44"/><circle cx="150" cy="75" r="66"/></g><g stroke="rgba(255,255,255,.18)" stroke-width="2">'+[0,1,2,3,4,5,6,7].map(d=>{const a=-d*Math.PI/4;return `<line x1="150" y1="75" x2="${150+70*Math.cos(a)}" y2="${75+70*Math.sin(a)}"/>`}).join('')+'</g><path d="M150 66v18M141 75h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="196" cy="29" r="10" fill="#d4ff3f"/><circle cx="104" cy="121" r="10" fill="#ff6b5a"/><circle cx="84" cy="75" r="10" fill="#ffb347"/><text x="232" y="38" fill="#6fd3ff" font-size="20" font-family="Barlow Condensed" font-weight="800">82点</text></svg>';
 IC.coord='<svg viewBox="0 0 300 150"><rect x="20" y="15" width="260" height="120" rx="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/><path d="M150 15v120M20 75h260" stroke="rgba(255,255,255,.25)" stroke-width="2"/><g font-family="Barlow Condensed" font-weight="800" font-size="20"><text x="60" y="50" fill="#d4ff3f">1</text><text x="110" y="62" fill="#9fd13a">2</text><text x="200" y="45" fill="#d4ff3f">1</text><text x="245" y="60" fill="#fff">3</text><text x="70" y="110" fill="#ffb347">4</text><text x="120" y="100" fill="#9fd13a">2</text><text x="190" y="115" fill="#fff">3</text><text x="250" y="105" fill="#d4ff3f">1</text></g><circle cx="225" cy="95" r="13" fill="#d4ff3f"/></svg>';
 IC.saccade='<svg viewBox="0 0 300 150"><circle cx="45" cy="75" r="20" fill="#d4ff3f"/><circle cx="255" cy="75" r="20" fill="#d4ff3f" opacity=".45"/><path d="M80 75h140" stroke="#6fd3ff" stroke-width="4" stroke-dasharray="8 8"/><path d="M208 63l14 12-14 12M92 63l-14 12 14 12" fill="none" stroke="#6fd3ff" stroke-width="4"/><ellipse cx="150" cy="75" rx="26" ry="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="160" cy="75" r="7" fill="#fff"/></svg>';
-IC.spatial='<svg viewBox="0 0 300 150"><rect x="25" y="25" width="90" height="90" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M55 25v90M85 25v90M25 55h90M25 85h90" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><path d="M100 32l9 16h-18z" fill="#ff9a3c"/><path d="M40 62l9 16h-18z" fill="#6fd3ff"/><circle cx="70" cy="128" r="7" fill="#d4ff3f"/><polygon points="150,128 290,128 262,40 178,40" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M197 40l-15 88M243 40l15 88M171 70h98M163 98h114" stroke="rgba(255,255,255,.5)"/><polygon points="243,40 262,40 269,70 248,70" fill="#ff9a3c"/></svg>';
+IC.spatial='<svg viewBox="0 0 300 150"><rect x="25" y="25" width="90" height="90" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M55 25v90M85 25v90M25 55h90M25 85h90" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><path d="M91 32h18l-9 16z" fill="#ff9a3c"/><ellipse cx="100" cy="32" rx="9" ry="3" fill="#e0761f"/><path d="M31 62h18l-9 16z" fill="#6fd3ff"/><ellipse cx="40" cy="62" rx="9" ry="3" fill="#4fb3db"/><circle cx="70" cy="128" r="7" fill="#d4ff3f"/><polygon points="150,128 290,128 262,40 178,40" fill="#185c45" stroke="#fff" stroke-width="2"/><path d="M197 40l-15 88M243 40l15 88M171 70h98M163 98h114" stroke="rgba(255,255,255,.5)"/><polygon points="243,40 262,40 269,70 248,70" fill="#ff9a3c"/></svg>';
 IC.focus='<svg viewBox="0 0 300 150"><rect x="60" y="10" width="180" height="130" rx="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/><path d="M120 10v130M180 10v130M60 53h180M60 97h180" stroke="rgba(255,255,255,.2)" stroke-width="2"/><rect x="62" y="99" width="56" height="39" fill="rgba(255,107,90,.35)"/><rect x="182" y="12" width="56" height="39" fill="rgba(255,107,90,.35)"/><circle cx="90" cy="118" r="12" fill="#d4ff3f"/><path d="M150 63v24M138 75h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M250 120h30M250 120l8-6M250 120l8 6" stroke="#6fd3ff" stroke-width="3"/><text x="262" y="108" fill="#6fd3ff" font-size="14" font-family="Noto Sans JP" text-anchor="middle">速く</text></svg>';
 IC.spin='<svg viewBox="0 0 300 150"><g stroke="rgba(255,255,255,.25)" stroke-width="2"><path d="M150 75L280 75M150 75L245 15M150 75L245 135M150 75L20 75M150 75L55 15M150 75L55 135"/></g><path d="M150 66v18M141 75h18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g fill="#ffd24a"><path transform="translate(232 75) scale(.3)" d="M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z"/><path transform="translate(205 42) scale(.3)" d="M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z"/><path transform="translate(205 108) scale(.3)" d="M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z"/><path transform="translate(68 75) scale(.3)" d="M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z"/><path transform="translate(95 42) scale(.3)" d="M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z"/><path transform="translate(95 108) scale(.3)" d="M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z"/></g><path d="M244 40a16 16 0 1 1-6-12" fill="none" stroke="#6fd3ff" stroke-width="3"/><path d="M236 22l3 7-7 1" fill="none" stroke="#6fd3ff" stroke-width="3"/></svg>';
 IC.lane='<svg viewBox="0 0 300 150"><rect x="20" y="10" width="260" height="130" rx="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"/><rect x="122" y="10" width="56" height="130" fill="rgba(47,125,255,.5)"/><path d="M20 53h102M178 53h102M20 97h102M178 97h102" stroke="rgba(255,255,255,.2)"/><circle cx="150" cy="75" r="15" fill="#e8343a" stroke="#fff" stroke-width="3"/><rect x="34" y="20" width="26" height="26" rx="6" fill="#2f7dff"/><rect x="86" y="108" width="26" height="26" rx="6" fill="#e8343a"/><rect x="238" y="64" width="26" height="26" rx="6" fill="#ffcc00"/><rect x="196" y="108" width="26" height="26" rx="6" fill="#e8343a"/><path d="M64 33h16M116 121h-0M190 121h-14" stroke="#6fd3ff" stroke-width="3"/></svg>';
@@ -419,13 +419,13 @@ const MODES=[
 {id:'sequence',name:'順番タッチ',skill:'視覚探索・眼球運動',desc:'バラバラに並んだ1から25を順番にタッチ。クリアタイムを競います。',meta:'25個',lower:true,unit:'秒'},
 {id:'coord',name:'眼と手の協応',skill:'眼と手の協応・反応速度',desc:'次々に出る的を、できるだけ速くタッチ。10個×3回の合計タイムと、画面の4エリアごとの速さを測ります。',meta:'10個×3回',lower:true,unit:'秒'},
 {id:'saccade',name:'眼球運動',skill:'視線の素早い移動',desc:'画面の左右の端に交互に出る的を、目で追ってタッチ。3回×3セットのタイムを測ります。',meta:'3回×3セット',lower:true,unit:'秒'},
-{id:'spatial',name:'空間認識',skill:'空間認識・位置の予測',desc:'コートの上を動き回る三角錐が一瞬だけ止まって消えます。オレンジ3つの止まった場所を、上から見た図でタッチ。3回。',meta:'3つ×3回',unit:'問'},
+{id:'spatial',name:'空間認識',skill:'空間認識・位置の予測',desc:'コートの上を動き回る逆さの円錐が一瞬だけ止まって消えます。オレンジ3つの止まった場所を、上から見た図でタッチ。3回。',meta:'3つ×3回',unit:'問'},
 {id:'spin',name:'周辺部の感知力',skill:'周辺視・動きの違いの感知',desc:'中央を見たまま、左右3つずつ回りながら外へ広がる星を見ます。途中で速く回り出した星を、あとでタッチして答えます。3回。',meta:'3回',unit:'個'},
 {id:'lane',name:'中心部・周辺部の感知力',skill:'中心視と周辺視の同時処理・判断',desc:'中央の目印と同じ柄の的が、左右から中央へ向かってきます。中央のエリアに着く前にタッチ。違う柄はさわりません。',meta:'約20〜35秒',unit:'点'},
 {id:'focus',name:'苦手克服',skill:'苦手な場所の克服・スピード向上',desc:'測定の記録から苦手な場所を割り出し、そこに多く光を出します。反応できるたびに光が消えるまでの時間が短くなります。',meta:'40回・自動調整',lower:true,unit:'ms',train:true},
 {id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const APP_VER='1.8.1',RULE_VER='v1';
+const APP_VER='1.9.0',RULE_VER='v1';
 {const e=document.getElementById('appver');if(e)e.textContent='ver.'+APP_VER}
 const cfg=Object.assign({demo:'120',name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
 const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
@@ -493,7 +493,7 @@ const r=recs.slice(-8).reverse();$('recent').innerHTML=r.length?r.map(x=>{const 
 
 /* ---------- measure / training mode ---------- */
 const TSL=[['size','的の大きさ（画面の短い辺に対する割合）',.05,.2,.005,v=>Math.round(v*1000)/10+'%'],['t','光や数字が出ている時間（倍率）',.4,1.6,.05,v=>'×'+v.toFixed(2)],['nogo','判断タッチの赤い×の割合',.1,.5,.05,v=>Math.round(v*100)+'%'],['coN','眼と手の協応：1回の的の数',5,20,1,v=>v+'個'],
-['grid','空間認識：マスの数',3,5,1,v=>v+'×'+v],['dis','空間認識：惑わしのコーン',0,5,1,v=>v+'個'],['stop','空間認識：止まっている時間',150,1000,50,v=>(v/1000).toFixed(2)+'秒'],['mv','空間認識：コーンが動く時間',1,4,.25,v=>'約'+v.toFixed(2)+'秒']];
+['dis','空間認識：惑わしのコーン',0,5,1,v=>v+'個'],['stop','空間認識：止まっている時間',150,1000,50,v=>(v/1000).toFixed(2)+'秒'],['mv','空間認識：コーンが動く時間',1,4,.25,v=>'約'+v.toFixed(2)+'秒']];
 function syncMode(){const md=cfg.mode;$('lvwrap').hidden=md!=='measure';$('trwrap').hidden=md!=='train';$('evwrap').hidden=md!=='event';['athwrap','athmwrap','mywrap','teamwrap','teambwrap'].forEach(i=>$(i).hidden=md==='event');$('durwrap').hidden=md==='event'||md==='junior';renderTiles();$('tpre').value=cfg.tr.preset||'custom';
 $('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.mode));renderRecs()}
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.mode=b.dataset.v;saveCfg();syncMode()});
@@ -893,34 +893,37 @@ const SP_Q=3,SP_R=3;
 let spAnim=0;
 function spStart(){S.round=0;S.rres=[];spRound()}
 function spRound(){S.live=false;if(S.round>=SP_R){finish();return}S.q=0;S.cur={ok:0,t:0};const mm=msg((S.round+1)+'回目','',0);after(900,()=>{mm.remove();spQ()})}
-function cone3d(x,y,s,c){/* triangular pyramid: two visible faces and a base shadow */
-return `<ellipse cx="${x}" cy="${y}" rx="${s*0.9}" ry="${s*0.22}" fill="rgba(0,0,0,.35)"/><path d="M${x} ${y-s*1.7}L${x-s*0.85} ${y}L${x+s*0.1} ${y+s*0.18}Z" fill="${c[0]}"/><path d="M${x} ${y-s*1.7}L${x+s*0.1} ${y+s*0.18}L${x+s*0.85} ${y-s*0.05}Z" fill="${c[1]}"/>`}
+function cone3d(x,y,s,c){/* inverted round cone: tip on the floor, open round top */
+const h=s*1.7,w=s*0.8,ry=w*0.32,t=y-h;
+return `<ellipse cx="${x}" cy="${y}" rx="${s*0.45}" ry="${s*0.12}" fill="rgba(0,0,0,.35)"/><path d="M${x-w} ${t}L${x} ${y}L${x} ${t+ry}Z" fill="${c[0]}"/><path d="M${x} ${t+ry}L${x} ${y}L${x+w} ${t}Z" fill="${c[1]}"/><ellipse cx="${x}" cy="${t}" rx="${w}" ry="${ry}" fill="${c[1]}" stroke="${c[0]}" stroke-width="${Math.max(1.5,s*0.08)}"/><ellipse cx="${x}" cy="${t+ry*0.15}" rx="${w*0.72}" ry="${ry*0.62}" fill="rgba(0,0,0,.28)"/>`}
+const SPN={r:4,c:6};/* plan grid: 4 rows deep x 6 columns wide */
 const CONEC={o:['#ffb066','#e0761f'],b:['#a8e6ff','#4fb3db'],p:['#dcb6ff','#9c66d6'],w:['#ffffff','#bfcfc6']};
-function spQ(){clearArena();cancelAnimationFrame(spAnim);S.live=false;const C=P_().sp,n=C.n;
-const cells=[...Array(n*n)].map((_,i)=>i).sort(()=>Math.random()-0.5);const tgts=cells.slice(0,3);const ends=cells.slice(0,3+C.dis);
+function spQ(){clearArena();cancelAnimationFrame(spAnim);S.live=false;const C=P_().sp,nr=SPN.r,nc=SPN.c;
+const cells=[...Array(nr*nc)].map((_,i)=>i).sort(()=>Math.random()-0.5);const tgts=cells.slice(0,3);const ends=cells.slice(0,3+C.dis);
 const PW=800,PH=430,hz=-60,cx=PW/2,Wb=PW*0.94,depth=v=>1+1.6*v;const P=(u,v)=>[cx+(u-.5)*Wb/depth(v),hz+(PH-hz)/depth(v)];
 let court='';
 const corner=[P(0,0),P(1,0),P(1,1),P(0,1)].map(p=>p.map(z=>z.toFixed(1)).join(',')).join(' ');court+=`<polygon points="${corner}" fill="#185c45" stroke="#fff" stroke-width="3"/>`;
-for(let i=1;i<n;i++){const a=P(i/n,0),b=P(i/n,1),c=P(0,i/n),d=P(1,i/n);court+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${c[0]} ${c[1]}L${d[0]} ${d[1]}" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 6"/>`}
+for(let i=1;i<nc;i++){const a=P(i/nc,0),b=P(i/nc,1);court+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 6"/>`}
+for(let i=1;i<nr;i++){const c=P(0,i/nr),d=P(1,i/nr);court+=`<path d="M${c[0]} ${c[1]}L${d[0]} ${d[1]}" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 6"/>`}
 const box=document.createElement('div');box.className='spbox one';
-box.innerHTML=`<div><p>コーンの動きを目で追ってください。<b style="color:#ff9a3c">オレンジの三角錐3つ</b>が止まった場所を覚えます</p><svg viewBox="0 0 ${PW} ${PH+30}" class="speye">${court}<g id="spcones"></g><g transform="translate(${cx} ${PH+14})"><circle r="12" fill="#d4ff3f"/></g></svg></div>`;
+box.innerHTML=`<div><p>コーンの動きを目で追ってください。<b style="color:#ff9a3c">オレンジの逆さの円錐3つ</b>が止まった場所を覚えます</p><svg viewBox="0 0 ${PW} ${PH+30}" class="speye">${court}<g id="spcones"></g><g transform="translate(${cx} ${PH+14})"><circle r="12" fill="#d4ff3f"/></g></svg></div>`;
 arena.appendChild(box);const g=box.querySelector('#spcones');
 /* movers: random waypoints inside the court, last waypoint = a cell centre */
-const mv=ends.map((k,i)=>{const pts=[];const nw=3+Math.floor(Math.random()*3);for(let j=0;j<nw;j++)pts.push([rnd(.08,.92),rnd(.05,.95)]);pts.push([(k%n+.5)/n,(Math.floor(k/n)+.5)/n]);return{pts,col:i<3?CONEC.o:[CONEC.b,CONEC.p,CONEC.w][(i-3)%3]}});
+const mv=ends.map((k,i)=>{const pts=[];const nw=3+Math.floor(Math.random()*3);for(let j=0;j<nw;j++)pts.push([rnd(.08,.92),rnd(.05,.95)]);pts.push([(k%nc+.5)/nc,(Math.floor(k/nc)+.5)/nr]);return{pts,col:i<3?CONEC.o:[CONEC.b,CONEC.p,CONEC.w][(i-3)%3]}});
 const dur=rnd(C.move[0],C.move[1]);const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const at=(m,f)=>{const segs=m.pts.length-1;const x=Math.min(segs-1e-9,f*segs);const i=Math.floor(x),t=ease(x-i);const a=m.pts[i],b=m.pts[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
 const draw=f=>{const list=mv.map(m=>{const[u,v]=at(m,f);return{u,v,col:m.col}}).sort((a,b)=>b.v-a.v);g.innerHTML=list.map(o=>{const[x,y]=P(o.u,o.v);return cone3d(x,y,34/depth(o.v),o.col)}).join('')};
-const t0=now();const step=()=>{if(!S||S.fin||!box.isConnected)return;const f=Math.min(1,(now()-t0)/dur);draw(f);if(f<1)spAnim=requestAnimationFrame(step);else{after(C.stop,()=>{g.innerHTML='';after(250,()=>spPlan(n,tgts,C))})}};
+const t0=now();const step=()=>{if(!S||S.fin||!box.isConnected)return;const f=Math.min(1,(now()-t0)/dur);draw(f);if(f<1)spAnim=requestAnimationFrame(step);else{after(C.stop,()=>{g.innerHTML='';after(250,()=>spPlan(nr,nc,tgts,C))})}};
 draw(0);after(500,()=>{spAnim=requestAnimationFrame(step)})}
-function spPlan(n,tgts,C){clearArena();const ans=new Set(tgts.map(t=>(n-1-Math.floor(t/n))*n+t%n));/* depth 0 = nearest row = bottom of the plan */
-const G=80,M=20,T=n*G;let p=`<rect x="${M}" y="${M}" width="${T}" height="${T}" rx="6" fill="#185c45" stroke="#fff" stroke-width="3"/>`;
-for(let r=0;r<n;r++)for(let c=0;c<n;c++)p+=`<rect class="spc" data-k="${r*n+c}" x="${M+c*G+2}" y="${M+r*G+2}" width="${G-4}" height="${G-4}" rx="4" fill="#185c45" stroke="rgba(255,255,255,.45)" stroke-width="2"/>`;
-p+=`<g transform="translate(${M+T/2} ${M+T+24})"><circle r="13" fill="#d4ff3f"/><path d="M-7 -6L0 -18L7 -6Z" fill="#d4ff3f"/></g>`;
+function spPlan(nr,nc,tgts,C){clearArena();const ans=new Set(tgts.map(t=>(nr-1-Math.floor(t/nc))*nc+t%nc));/* depth 0 = nearest row = bottom of the plan */
+const G=80,M=20,TW=nc*G,TH=nr*G;let p=`<rect x="${M}" y="${M}" width="${TW}" height="${TH}" rx="6" fill="#185c45" stroke="#fff" stroke-width="3"/>`;
+for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)p+=`<rect class="spc" data-k="${r*nc+c}" x="${M+c*G+2}" y="${M+r*G+2}" width="${G-4}" height="${G-4}" rx="4" fill="#185c45" stroke="rgba(255,255,255,.45)" stroke-width="2"/>`;
+p+=`<g transform="translate(${M+TW/2} ${M+TH+24})"><circle r="13" fill="#d4ff3f"/><path d="M-7 -6L0 -18L7 -6Z" fill="#d4ff3f"/></g>`;
 const box=document.createElement('div');box.className='spbox one';
-box.innerHTML=`<div><p>上から見た図です（<b style="color:#d4ff3f">●</b>があなたの位置）。オレンジの三角錐が止まったマスを<b>3つ</b>タッチ（選び直すときはもう一度タッチ）　<span id="spleft">あと3つ</span></p><svg viewBox="0 0 ${T+M*2} ${T+M*2+40}" class="spplan">${p}</svg></div>`;
+box.innerHTML=`<div><p>上から見た図です（<b style="color:#d4ff3f">●</b>があなたの位置）。オレンジの逆さの円錐が止まったマスを<b>3つ</b>タッチ（選び直すときはもう一度タッチ）　<span id="spleft">あと3つ</span></p><svg viewBox="0 0 ${TW+M*2} ${TH+M*2+40}" class="spplan">${p}</svg></div>`;
 arena.appendChild(box);S.live=true;const shown=now();let done=false;const sel=new Set();
 const judge3=()=>{if(done||!S||!S.live)return;done=true;S.live=false;const rt=now()-shown;let ok=0;
-sel.forEach(k=>{const hit=ans.has(k);if(hit)ok++;tr(hit?'correct':'wrong',{rt,ok:hit?1:0,x:`${n}x${n}・停止${C.stop}ms・惑わし${C.dis}`})});
+sel.forEach(k=>{const hit=ans.has(k);if(hit)ok++;tr(hit?'correct':'wrong',{rt,ok:hit?1:0,x:`縦${nr}×横${nc}・停止${C.stop}ms・惑わし${C.dis}`})});
 for(let i=sel.size;i<3;i++)tr('miss',{rt,ok:0,x:'未回答'});
 S.cur.ok=ok;S.cur.t=rt;S.hit+=ok;S.miss+=3-ok;S.times.push(rt);
 box.querySelectorAll('.spc').forEach(e=>{const k=+e.dataset.k;if(ans.has(k))e.setAttribute('fill','#ff9a3c');else if(sel.has(k))e.setAttribute('fill','#ff6b5a')});
@@ -939,7 +942,7 @@ const L=[],G=[];L.push(`${n}問中${tot}問正解（正答率${Math.round(rate*1
 if(rate>=0.8&&avgQ>10000)L.push('正確に答えられていますが、時間がかかっています。頭の中で図を回す処理を速くするのが次の課題です。');
 if(rate<0.6&&avgQ<5000)L.push('答えるのは速いものの、間違いが多めです。手前と奥、左右の対応を確かめてから答えましょう。');
 if(R.length===3&&R[2].ok>R[0].ok)L.push('回を重ねるごとに正解が増えており、コツをつかむのが早いタイプです。');
-if(cfg.lv!=='1'&&rate<0.6)L.push('惑わしのコーンが動く中で、オレンジの三角錐を見失いやすい傾向です。色で見分けて目で追い続ける練習が効果的です。');
+if(cfg.lv!=='1'&&rate<0.6)L.push('惑わしのコーンが動く中で、オレンジの逆さの円錐を見失いやすい傾向です。色で見分けて目で追い続ける練習が効果的です。');
 if(rate<0.7)G.push('コートの図に自分の立ち位置を書き込み、「ここから見るとコーンは右奥」のように声に出して確かめる練習。');
 G.push('トレーナーがコート上でコーンを動かして一瞬で止め、選手は目を閉じてから位置をコート図に書き込む練習。慣れたらコーンの数を増やします。');
 if(rate>=0.8&&cfg.lv!=='3')G.push('レベルを1つ上げて、止まる時間が短く惑わしのコーンが動く問題に挑戦しましょう。');
@@ -1229,13 +1232,13 @@ flash:{init:()=>{const d='7392';const ev=[...d,'OK'].map((k,i)=>{const j=k==='OK
  draw(c,W,H,t,st){const s=Math.min(W,H);if(t<1.2)dCross(c,W/2,H/2,s*.07);else if(t<1.55){c.fillStyle='#fff';c.fillRect(W*.3,H*.38,W*.4,H*.24);dText(c,st.d,W/2,H/2,s*.16,'#10301f')}
  else{const typed=st.filter(e=>t>=e.tt&&e.k!=='OK').map(e=>e.k).join('');dText(c,typed||'？',W/2,H*.22,s*.1,'#fff');['1','2','3','4','5','6','7','8','9','消す','0','OK'].forEach((k,j)=>{const x=W*(.5+((j%3)-1)*.11),y=H*(.4+Math.floor(j/3)*.13);c.fillStyle=k==='OK'?'#d4ff3f':'rgba(255,255,255,.14)';c.beginPath();c.roundRect(x-W*.05,y-H*.055,W*.1,H*.11,10);c.fill();dText(c,k,x,y,s*.045,k==='OK'?'#10301f':'#fff')});
  if(t>st[st.length-1].tt)dText(c,'正解',W/2,H*.1,s*.08,'#d4ff3f');tapScene(c,W,H,t,st.filter(e=>e.t0<=t),()=>{})}}},
-spatial:{init:()=>{const pts=rnds(3,()=>[Math.random(),Math.random()]);const cells=[[0,2],[2,0],[3,2]];return{pts,cells}},
- draw(c,W,H,t,st){const s=Math.min(W,H);const ctr=([col,row])=>[(col+.5)/4,(3-row+.5)/4];
- if(t<3.6){const P=(u,v)=>{const w=.3+.5*(1-v);return[W*(.5+(u-.5)*w*1.6),H*(.85-.6*v)]};c.fillStyle='#185c45';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();[[0,0],[1,0],[1,1],[0,1]].forEach(([u,v],i)=>{const q=P(u,v);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill();c.stroke();
- if(t<3){const k=ease(Math.min(1,t/2.4));st.cells.forEach((cl,i)=>{const[u,v]=ctr(cl);const[u0,v0]=st.pts[i];const[x,y]=P(u0+(u-u0)*k,v0+(v-v0)*k);const z=s*.05*(1.3-v*.6);c.fillStyle='#ff9a3c';c.beginPath();c.moveTo(x,y-z);c.lineTo(x+z*.7,y+z*.4);c.lineTo(x-z*.7,y+z*.4);c.closePath();c.fill()});dText(c,'止まった場所を覚える',W/2,H*.08,s*.05)}}
- else{const g=s*.6/4;const x0=W/2-g*2,y0=H*.2;c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle='#185c45';c.fillRect(x0+i*g,y0+j*g,g,g);c.strokeRect(x0+i*g,y0+j*g,g,g)}
+spatial:{init:()=>{const pts=rnds(3,()=>[Math.random(),Math.random()]);const cells=[[0,2],[3,0],[5,3]];return{pts,cells}},
+ draw(c,W,H,t,st){const s=Math.min(W,H);const ctr=([col,row])=>[(col+.5)/6,(row+.5)/4];
+ if(t<3.6){const P=(u,v)=>{const w=.42+.42*(1-v);return[W*(.5+(u-.5)*w),H*(.85-.6*v)]};c.fillStyle='#185c45';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();[[0,0],[1,0],[1,1],[0,1]].forEach(([u,v],i)=>{const q=P(u,v);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill();c.stroke();c.save();c.setLineDash([6,6]);c.strokeStyle='rgba(255,255,255,.35)';for(let i=1;i<6;i++){const a=P(i/6,0),b=P(i/6,1);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}for(let i=1;i<4;i++){const a=P(0,i/4),b=P(1,i/4);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}c.restore();
+ if(t<3){const k=ease(Math.min(1,t/2.4));st.cells.forEach((cl,i)=>{const[u,v]=ctr(cl);const[u0,v0]=st.pts[i];const[x,y]=P(u0+(u-u0)*k,v0+(v-v0)*k);const z=s*.05*(1.3-v*.6);c.fillStyle='#ff9a3c';c.beginPath();c.moveTo(x-z*.75,y-z*1.5);c.lineTo(x,y);c.lineTo(x+z*.75,y-z*1.5);c.closePath();c.fill();c.fillStyle='#e0761f';c.beginPath();c.ellipse(x,y-z*1.5,z*.75,z*.25,0,0,7);c.fill()});dText(c,'止まった場所を覚える',W/2,H*.08,s*.05)}}
+ else{const g=Math.min(W*.6/6,H*.6/4);const x0=W/2-g*3,y0=H*.2;c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<6;i++)for(let j=0;j<4;j++){c.fillStyle='#185c45';c.fillRect(x0+i*g,y0+j*g,g,g);c.strokeRect(x0+i*g,y0+j*g,g,g)}
  const ev=st.cells.map(([col,row],i)=>({x:(x0+col*g+g/2)/W,y:(y0+(3-row)*g+g/2)/H,t0:4,tt:4.8+i*.8}));
- ev.forEach(e=>{if(t>=e.tt){const cx=W*e.x,cy=H*e.y;c.fillStyle='#ff9a3c';c.beginPath();c.moveTo(cx,cy-g*.3);c.lineTo(cx+g*.28,cy+g*.2);c.lineTo(cx-g*.28,cy+g*.2);c.closePath();c.fill()}});dText(c,'上から見た図で答える',W/2,H*.08,s*.05);tapScene(c,W,H,t,ev,()=>{})}}},
+ ev.forEach(e=>{if(t>=e.tt){const cx=W*e.x,cy=H*e.y;c.fillStyle='#ff9a3c';c.beginPath();c.arc(cx,cy,g*.3,0,7);c.fill();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(cx,cy,g*.18,0,7);c.fill()}});dText(c,'上から見た図で答える',W/2,H*.08,s*.05);tapScene(c,W,H,t,ev,()=>{})}}},
 spin:{init:()=>({fast:Math.floor(Math.random()*6),rot:[0,0,0,0,0,0],last:0,ev:[]}),
  draw(c,W,H,t,st){const A=[0,50,-50,180,130,230],s=Math.min(W,H);const dt=Math.max(0,t-st.last);st.last=t;dCross(c,W/2,H/2,s*.07);
  if(t<4.6){const p=.1+.9*Math.min(1,t/4.4);A.forEach((d,i)=>{const fast=i===st.fast&&p>=.5;st.rot[i]+=dt*Math.PI*2*(fast?3:1);const a=d*Math.PI/180;dStar(c,W/2+Math.cos(a)*(W/2-s*.06)*p,H/2-Math.sin(a)*(H/2-s*.06)*p,s*.07,st.rot[i])});dText(c,'中央を見たまま、速く回る星を探す',W/2,H*.07,s*.045)}
