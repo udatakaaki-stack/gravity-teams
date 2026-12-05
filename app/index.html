@@ -238,6 +238,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .k-b{background:repeating-linear-gradient(0deg,#2f7dff 0 7px,#d6e6ff 7px 14px)}
 .k-r{background:radial-gradient(circle,#e8343a 0 30%,transparent 33%) 0 0/16px 16px,#ffe1e1}
 .k-y{background:repeating-linear-gradient(90deg,#ffcc00 0 7px,#4d3b00 7px 14px)}
+#demo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--turf);cursor:pointer;touch-action:none;user-select:none}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:clamp(14px,2.5vw,32px) clamp(16px,3vw,40px) 8px}
+.dhead small{color:var(--lime);font-size:clamp(14px,1.4vw,20px);font-weight:700}
+.dhead h2{margin:4px 0;font-size:clamp(34px,4.5vw,72px);font-weight:900;line-height:1.05}
+.dhead p{margin:0;color:var(--dim);font-size:clamp(15px,1.6vw,24px);max-width:60em}
+.dtag{border:1px solid var(--sky);color:var(--sky);border-radius:999px;padding:4px 14px;font-size:14px;white-space:nowrap}
+#democv{flex:1;min-height:0;width:100%;display:block}
+.dfoot{padding:10px clamp(16px,3vw,40px) clamp(14px,2.5vw,28px);text-align:center}
+.dbar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}.dbar i{display:block;height:100%;width:0;background:var(--lime)}
+#demodots{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}#demodots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}#demodots i.on{background:var(--lime)}
+#democta{margin:0;font-size:clamp(18px,2vw,30px);font-weight:700;animation:dblink 2s infinite}
+@keyframes dblink{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.tgt,.fx{animation:none}}
 </style>
 
@@ -261,6 +273,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <label for="envd">測定機器<select id="envd"><option>モニター</option><option>PC</option><option>タブレット</option><option>その他</option></select></label>
       <label for="envs">画面サイズ<select id="envs"><option value="11">11インチ</option><option value="12.9">12.9インチ</option><option value="13">13インチ</option><option value="15.6">15.6インチ</option><option value="21.5">21.5インチ</option><option value="23.8">23.8インチ</option><option value="27">27インチ</option><option value="32">32インチ</option><option value="43">43インチ</option><option value="50">50インチ</option><option value="55">55インチ</option><option value="65">65インチ</option><option value="75">75インチ</option></select></label>
       <label>音<div class="seg" id="snd"><button data-v="1">あり</button><button data-v="0">なし</button></div></label>
+      <label for="demosel">待機中のデモ<span style="display:flex;gap:8px"><select id="demosel"><option value="0">流さない</option><option value="60">1分後</option><option value="120">2分後</option><option value="180">3分後</option><option value="300">5分後</option></select><button class="btn" id="demonow">今すぐ見る</button></span></label>
       <label>&nbsp;<button class="btn" id="fs">全画面</button></label>
     </div>
   </div>
@@ -378,6 +391,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 <div id="evboard" hidden><div class="rbox wide"><h2 id="evbt"></h2><div class="seg" id="evtabs" style="flex-wrap:wrap;margin-top:10px"></div><div id="evlist" style="margin-top:10px"></div><div class="acts"><button class="btn pri" id="evbclose">閉じる</button></div></div></div>
 
+<div id="demo" hidden aria-label="トレーニングの紹介デモ"><div class="dhead"><div><small id="demok"></small><h2 id="demon"></h2><p id="demod"></p></div><span class="dtag">デモ</span></div><canvas id="democv" aria-hidden="true"></canvas><div class="dfoot"><div class="dbar"><i id="demobar"></i></div><div id="demodots"></div><p id="democta"></p></div></div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -409,9 +424,9 @@ const MODES=[
 {id:'focus',name:'苦手克服',skill:'苦手な場所の克服・スピード向上',desc:'測定の記録から苦手な場所を割り出し、そこに多く光を出します。反応できるたびに光が消えるまでの時間が短くなります。',meta:'40回・自動調整',lower:true,unit:'ms',train:true},
 {id:'fieldmap',name:'視野マップ測定',skill:'反応速度・視野の広さ・苦手方向',desc:'中央の＋を見たまま、8方向×3段階の距離に出る光をタッチ。苦手な方向と視野の広さを点数にします。',meta:'48回',unit:'点'}];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const APP_VER='1.7.0',RULE_VER='v1';
+const APP_VER='1.8.0',RULE_VER='v1';
 {const e=document.getElementById('appver');if(e)e.textContent='ver.'+APP_VER}
-const cfg=Object.assign({name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
+const cfg=Object.assign({demo:'120',name:'',aid:'GUEST',lv:'',size:'0.11',dur:'60',snd:'1',env:'モニター 50インチ',place:'',trainer:'',sleep:'未記入',timing:'未記入'},store.get('sv-cfg',{}));
 const ENVMAP={'施設（50インチ）':'モニター 50インチ','移動（23.8インチ）':'PC 23.8インチ','iPad':'タブレット 11インチ','その他':'その他 50インチ'};
 const envOf=x=>{const e=x.env||'施設（50インチ）';return ENVMAP[e]||e};
 const lvOf=x=>x.lv||'2';if(!['1','2','3'].includes(cfg.lv))cfg.lv=({'0.15':'1','0.11':'2','0.075':'3'})[cfg.size]||'2';
@@ -1165,6 +1180,88 @@ $('rbox').innerHTML=`<h2>${m.name}　${esc(who)}</h2><p class="fine" style="marg
 <p class="fine">反応時間は、的が出てから（途中で目印が変わったときは変わってから）タッチまでの時間です。「中央まで残り」は、タッチした位置から中央のエリアまでの残りの距離の割合で、大きいほど早い段階で気づけています。独自スコアは仮の換算です（正タッチの割合60点＋タッチ位置の早さ40点－誤タッチ1回につき4点）。</p>
 ${warn?`<p class="fine warnmsg">${warn}</p>`:''}<div class="acts"><button class="btn pri" id="again">もう一度</button><button class="btn" id="mdgo">マイデータ</button><button class="btn" id="back">メニューへ</button></div>`;
 $('result').hidden=false;beep(660,0.1);setTimeout(()=>beep(990,0.2),120);$('again').onclick=()=>begin('lane');$('back').onclick=home;$('mdgo').onclick=()=>openMy('lane')}
+/* ---------- attract demo: plays after the menu sits idle ---------- */
+const DEMO_T=8;let demoOn=false,demoIdx=0,demoT0=0,demoSt=null,demoRaf=0,idleAt=Date.now();
+const dcv=$('democv'),dctx=dcv.getContext('2d');
+const STARP=new Path2D('M0-46L13-15 46-14 20 7 29 40 0 21-29 40-20 7-46-14-13-15Z');
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+const dlist=()=>MODES.filter(m=>cfg.mode==='event'?m.id!=='focus':cfg.mode==='junior'?!['focus','fieldmap'].includes(m.id):true);
+function pat(kind){const o=document.createElement('canvas');o.width=o.height=16;const c=o.getContext('2d');
+if(kind==='b'){c.fillStyle='#d6e6ff';c.fillRect(0,0,16,16);c.fillStyle='#2f7dff';c.fillRect(0,0,16,8)}
+else if(kind==='y'){c.fillStyle='#4d3b00';c.fillRect(0,0,16,16);c.fillStyle='#ffcc00';c.fillRect(0,0,8,16)}
+else{c.fillStyle='#ffe1e1';c.fillRect(0,0,16,16);c.fillStyle='#e8343a';c.beginPath();c.arc(8,8,4.5,0,7);c.fill()}return dctx.createPattern(o,'repeat')}
+/* drawing helpers */
+function dBg(c,W,H){const g=c.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#124a38');g.addColorStop(1,'#0d3b2c');c.fillStyle=g;c.fillRect(0,0,W,H)}
+function dCross(c,x,y,s){c.strokeStyle='#fff';c.lineWidth=Math.max(3,s/8);c.lineCap='round';c.beginPath();c.moveTo(x-s/2,y);c.lineTo(x+s/2,y);c.moveTo(x,y-s/2);c.lineTo(x,y+s/2);c.stroke()}
+function dTgt(c,x,y,r,col){c.save();c.shadowColor=col;c.shadowBlur=r*.8;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore()}
+function dNo(c,x,y,r){dTgt(c,x,y,r,'#ff6b5a');c.strokeStyle='#fff';c.lineWidth=r*.22;c.lineCap='round';c.beginPath();c.moveTo(x-r*.45,y-r*.45);c.lineTo(x+r*.45,y+r*.45);c.moveTo(x+r*.45,y-r*.45);c.lineTo(x-r*.45,y+r*.45);c.stroke()}
+function dRip(c,x,y,age,r){if(age<0||age>.5)return;c.strokeStyle=`rgba(212,255,63,${1-age*2})`;c.lineWidth=4;c.beginPath();c.arc(x,y,r*(1+age*2.2),0,7);c.stroke()}
+function dHand(c,x,y,press,s){c.save();c.translate(x,y);c.globalAlpha=.95;c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.arc(0,0,s*(press?.55:.7),0,7);c.fill();
+c.fillStyle='#fff';c.strokeStyle='#10301f';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(s*.22,s*.62);c.lineTo(s*.32,s*.38);c.lineTo(s*.58,s*.6);c.lineTo(s*.66,s*.5);c.lineTo(s*.4,s*.28);c.lineTo(s*.62,s*.18);c.closePath();c.fill();c.stroke();c.restore()}
+function dText(c,txt,x,y,sz,col){c.fillStyle=col||'#fff';c.font=`800 ${sz}px "Barlow Condensed","Noto Sans JP",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y)}
+function dStar(c,x,y,s,rot,col){c.save();c.translate(x,y);c.rotate(rot);c.scale(s/100,s/100);c.fillStyle=col||'#ffd24a';c.strokeStyle='#10301f';c.lineWidth=5;c.fill(STARP);c.stroke(STARP);c.fillStyle='#10301f';c.beginPath();c.arc(0,-30,6,0,7);c.fill();c.restore()}
+/* a list of tap events drives most scenes: {x,y (0-1), t0 appear, tt tap time or null, k kind} */
+function tapScene(c,W,H,t,ev,draw){const S2=Math.min(W,H);let hx=W*.5,hy=H*.85,press=false;let prev=null;
+for(const e of ev){if(e.tt==null)continue;if(t<e.tt){const p0=prev?[prev.x*W,prev.y*H]:[W*.5,H*.9];const a=Math.max(prev?prev.tt:0,e.t0),k=Math.min(1,Math.max(0,(t-a)/Math.max(.05,e.tt-a)));hx=p0[0]+(e.x*W-p0[0])*ease(k);hy=p0[1]+(e.y*H-p0[1])*ease(k);break}prev=e;hx=e.x*W;hy=e.y*H}
+ev.forEach(e=>{const end=e.tt!=null?e.tt:e.t0+(e.life||1.2);if(t>=e.t0&&t<end)draw(e,e.x*W,e.y*H,S2);if(e.tt!=null&&t>=e.tt){dRip(c,e.x*W,e.y*H,t-e.tt,S2*.04);if(t-e.tt<.12)press=true}});
+dHand(c,hx,hy,press,S2*.09)}
+function rnds(n,f){const a=[];for(let i=0;i<n;i++)a.push(f(i));return a}
+const DS={
+reaction:{init:()=>rnds(5,i=>({x:.15+Math.random()*.7,y:.18+Math.random()*.64,t0:.6+i*1.45,tt:.6+i*1.45+.55,rt:.24+Math.random()*.14})),
+ draw(c,W,H,t,st){tapScene(c,W,H,t,st,(e,x,y,s)=>dTgt(c,x,y,s*.06,'#d4ff3f'));const l=st.filter(e=>t>=e.tt).pop();if(l&&t-l.tt<.9)dText(c,l.rt.toFixed(2)+'秒',W*.5,H*.1,Math.min(W,H)*.07,'#6fd3ff')}},
+peripheral:{init:()=>rnds(6,i=>{const a=Math.random()*6.28;return{x:.5+Math.cos(a)*.4,y:.5+Math.sin(a)*.38,t0:.5+i*1.2,tt:.5+i*1.2+.6}}),
+ draw(c,W,H,t,st){dCross(c,W/2,H/2,Math.min(W,H)*.08);tapScene(c,W,H,t,st,(e,x,y,s)=>dTgt(c,x,y,s*.045,'#d4ff3f'))}},
+gonogo:{init:()=>rnds(7,i=>{const no=i===2||i===5;const o={x:.15+Math.random()*.7,y:.2+Math.random()*.6,t0:.4+i*1.05,k:no?'no':'go'};o.tt=no?null:o.t0+.55;o.life=.9;return o}),
+ draw(c,W,H,t,st){tapScene(c,W,H,t,st,(e,x,y,s)=>{if(e.k==='no'){dNo(c,x,y,s*.06);dText(c,'見送る',x,y+s*.11,s*.04)}else dTgt(c,x,y,s*.06,'#d4ff3f')})}},
+fieldmap:{init:()=>rnds(7,i=>{const d=Math.floor(Math.random()*8),r=[.15,.27,.4][i%3];const a=-d*Math.PI/4;return{x:.5+Math.cos(a)*r*.9,y:.5+Math.sin(a)*r*1.1,t0:.4+i*1.0,tt:.4+i*1.0+.55}}),
+ draw(c,W,H,t,st){c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=2;[.15,.27,.4].forEach(r=>{c.beginPath();c.ellipse(W/2,H/2,r*W*.9,r*H*1.1,0,0,7);c.stroke()});dCross(c,W/2,H/2,Math.min(W,H)*.07);tapScene(c,W,H,t,st,(e,x,y,s)=>dTgt(c,x,y,s*.04,'#d4ff3f'))}},
+coord:{init:()=>rnds(12,i=>({x:.1+Math.random()*.8,y:.15+Math.random()*.7,t0:.3+i*.6,tt:.3+i*.6+.45})),
+ draw(c,W,H,t,st){c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,H);c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();tapScene(c,W,H,t,st,(e,x,y,s)=>dTgt(c,x,y,s*.055,'#d4ff3f'))}},
+saccade:{init:()=>rnds(9,i=>({x:i%2?.92:.08,y:.5,t0:.4+i*.8,tt:.4+i*.8+.6})),
+ draw(c,W,H,t,st){c.strokeStyle='rgba(111,211,255,.5)';c.setLineDash([12,12]);c.lineWidth=3;c.beginPath();c.moveTo(W*.15,H/2);c.lineTo(W*.85,H/2);c.stroke();c.setLineDash([]);tapScene(c,W,H,t,st,(e,x,y,s)=>dTgt(c,x,y,s*.06,'#d4ff3f'))}},
+focus:{init:()=>{const wk=[6,2];return rnds(9,i=>{const g=i%3===2?Math.floor(Math.random()*9):wk[i%2];return{x:(g%3)/3+.08+Math.random()*.17,y:Math.floor(g/3)/3+.08+Math.random()*.17,t0:.4+i*.82,tt:.4+i*.82+(.6-i*.035),g}})},
+ draw(c,W,H,t,st){[6,2].forEach(g=>{c.fillStyle='rgba(255,107,90,.18)';c.fillRect((g%3)*W/3,Math.floor(g/3)*H/3,W/3,H/3)});c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=2;for(let i=1;i<3;i++){c.beginPath();c.moveTo(i*W/3,0);c.lineTo(i*W/3,H);c.moveTo(0,i*H/3);c.lineTo(W,i*H/3);c.stroke()}
+ dCross(c,W/2,H/2,Math.min(W,H)*.06);tapScene(c,W,H,t,st,(e,x,y,s)=>dTgt(c,x,y,s*.05,'#d4ff3f'));const ms=Math.max(420,900-Math.floor(t)*60);dText(c,'表示時間 '+ms+'ms',W*.5,H*.06,Math.min(W,H)*.05,'#6fd3ff')}},
+sequence:{init:()=>{const n=[...Array(25)].map((_,i)=>i+1).sort(()=>Math.random()-.5);const ev=[];for(let k=1;k<=9;k++){const i=n.indexOf(k);ev.push({x:.5+((i%5)-2)*.12,y:.5+(Math.floor(i/5)-2)*.17,t0:0,tt:.6+k*.75,n:k})}ev.nums=n;return ev},
+ draw(c,W,H,t,st){const s=Math.min(W*.12,H*.17)*.88;st.nums.forEach((n,i)=>{const x=W*(.5+((i%5)-2)*.12),y=H*(.5+(Math.floor(i/5)-2)*.17);const done=st.some(e=>e.n===n&&t>=e.tt);c.fillStyle=done?'rgba(255,255,255,.12)':'#fff';c.beginPath();c.roundRect(x-s/2,y-s/2,s,s,12);c.fill();dText(c,String(n),x,y+2,s*.5,done?'rgba(255,255,255,.35)':'#10301f')});tapScene(c,W,H,t,st,()=>{})}},
+flash:{init:()=>{const d='7392';const ev=[...d,'OK'].map((k,i)=>{const j=k==='OK'?11:k==='0'?10:+k-1;return{x:.5+((j%3)-1)*.11,y:.4+Math.floor(j/3)*.13,t0:2.2,tt:2.8+i*.6,k}});ev.d=d;return ev},
+ draw(c,W,H,t,st){const s=Math.min(W,H);if(t<1.2)dCross(c,W/2,H/2,s*.07);else if(t<1.55){c.fillStyle='#fff';c.fillRect(W*.3,H*.38,W*.4,H*.24);dText(c,st.d,W/2,H/2,s*.16,'#10301f')}
+ else{const typed=st.filter(e=>t>=e.tt&&e.k!=='OK').map(e=>e.k).join('');dText(c,typed||'？',W/2,H*.22,s*.1,'#fff');['1','2','3','4','5','6','7','8','9','消す','0','OK'].forEach((k,j)=>{const x=W*(.5+((j%3)-1)*.11),y=H*(.4+Math.floor(j/3)*.13);c.fillStyle=k==='OK'?'#d4ff3f':'rgba(255,255,255,.14)';c.beginPath();c.roundRect(x-W*.05,y-H*.055,W*.1,H*.11,10);c.fill();dText(c,k,x,y,s*.045,k==='OK'?'#10301f':'#fff')});
+ if(t>st[st.length-1].tt)dText(c,'正解',W/2,H*.1,s*.08,'#d4ff3f');tapScene(c,W,H,t,st.filter(e=>e.t0<=t),()=>{})}}},
+spatial:{init:()=>{const pts=rnds(3,()=>[Math.random(),Math.random()]);const cells=[[0,2],[2,0],[3,2]];return{pts,cells}},
+ draw(c,W,H,t,st){const s=Math.min(W,H);const ctr=([col,row])=>[(col+.5)/4,(3-row+.5)/4];
+ if(t<3.6){const P=(u,v)=>{const w=.3+.5*(1-v);return[W*(.5+(u-.5)*w*1.6),H*(.85-.6*v)]};c.fillStyle='#185c45';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();[[0,0],[1,0],[1,1],[0,1]].forEach(([u,v],i)=>{const q=P(u,v);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.fill();c.stroke();
+ if(t<3){const k=ease(Math.min(1,t/2.4));st.cells.forEach((cl,i)=>{const[u,v]=ctr(cl);const[u0,v0]=st.pts[i];const[x,y]=P(u0+(u-u0)*k,v0+(v-v0)*k);const z=s*.05*(1.3-v*.6);c.fillStyle='#ff9a3c';c.beginPath();c.moveTo(x,y-z);c.lineTo(x+z*.7,y+z*.4);c.lineTo(x-z*.7,y+z*.4);c.closePath();c.fill()});dText(c,'止まった場所を覚える',W/2,H*.08,s*.05)}}
+ else{const g=s*.6/4;const x0=W/2-g*2,y0=H*.2;c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle='#185c45';c.fillRect(x0+i*g,y0+j*g,g,g);c.strokeRect(x0+i*g,y0+j*g,g,g)}
+ const ev=st.cells.map(([col,row],i)=>({x:(x0+col*g+g/2)/W,y:(y0+(3-row)*g+g/2)/H,t0:4,tt:4.8+i*.8}));
+ ev.forEach(e=>{if(t>=e.tt){const cx=W*e.x,cy=H*e.y;c.fillStyle='#ff9a3c';c.beginPath();c.moveTo(cx,cy-g*.3);c.lineTo(cx+g*.28,cy+g*.2);c.lineTo(cx-g*.28,cy+g*.2);c.closePath();c.fill()}});dText(c,'上から見た図で答える',W/2,H*.08,s*.05);tapScene(c,W,H,t,ev,()=>{})}}},
+spin:{init:()=>({fast:Math.floor(Math.random()*6),rot:[0,0,0,0,0,0],last:0,ev:[]}),
+ draw(c,W,H,t,st){const A=[0,50,-50,180,130,230],s=Math.min(W,H);const dt=Math.max(0,t-st.last);st.last=t;dCross(c,W/2,H/2,s*.07);
+ if(t<4.6){const p=.1+.9*Math.min(1,t/4.4);A.forEach((d,i)=>{const fast=i===st.fast&&p>=.5;st.rot[i]+=dt*Math.PI*2*(fast?3:1);const a=d*Math.PI/180;dStar(c,W/2+Math.cos(a)*(W/2-s*.06)*p,H/2-Math.sin(a)*(H/2-s*.06)*p,s*.07,st.rot[i])});dText(c,'中央を見たまま、速く回る星を探す',W/2,H*.07,s*.045)}
+ else{if(!st.ev.length){const a=A[st.fast]*Math.PI/180;st.ev=[{x:.5+Math.cos(a)*.36,y:.5-Math.sin(a)*.36,t0:4.6,tt:5.6}]}A.forEach((d,i)=>{const a=d*Math.PI/180;const x=W/2+Math.cos(a)*W*.36,y=H/2-Math.sin(a)*H*.36;if(i===st.fast&&t>=5.6){c.fillStyle='rgba(212,255,63,.35)';c.beginPath();c.arc(x,y,s*.07,0,7);c.fill()}dStar(c,x,y,s*.08,0)});dText(c,t>=5.6?'正解！':'速く回っていた星をタッチ',W/2,H*.07,s*.05,t>=5.6?'#d4ff3f':'#fff');tapScene(c,W,H,t,st.ev,()=>{})}}},
+lane:{init:()=>{const P={b:pat('b'),r:pat('r'),y:pat('y')};const ks=['b','r','y'];const it=rnds(10,i=>{const side=i%2?1:-1,k=i%3===0?'r':ks[Math.floor(Math.random()*3)];return{side,lane:Math.floor(Math.random()*3),k,t0:i*.65,tt:k==='r'?i*.65+1.1:null}});return{P,it}},
+ draw(c,W,H,t,st){const s=Math.min(W,H),bw=W*.22,edge=(W-bw)/2,sz=Math.min(W/12,H/3*.45);c.fillStyle='rgba(47,125,255,.5)';c.fillRect(edge,0,bw,H);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;for(let i=1;i<3;i++){c.beginPath();c.moveTo(0,H*i/3);c.lineTo(W,H*i/3);c.stroke()}
+ c.fillStyle=st.P.r;c.beginPath();c.arc(W/2,H/2,s*.045,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();
+ const ev=[];st.it.forEach(o=>{const end=o.tt!=null?o.tt:o.t0+3.4;const p=Math.min(1,(Math.min(t,end)-o.t0)/3.4);const x=o.side<0?sz/2+(edge-sz)*p:W-sz/2-(edge-sz)*p,y=H*(o.lane+.5)/3;if(o.tt!=null)ev.push({x:x/W,y:y/H,t0:o.t0,tt:o.tt});if(t<o.t0||t>=end)return;c.fillStyle=st.P[o.k];c.beginPath();c.roundRect(x-sz/2,y-sz/2,sz,sz,12);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke()});
+ dText(c,'中央と同じ柄だけタッチ',W/2,H*.07,s*.045);tapScene(c,W,H,t,ev,()=>{})}}};
+/* overlay control */
+function demoSize(){const r=dcv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);dcv.width=Math.max(1,r.width*d);dcv.height=Math.max(1,r.height*d);dctx.setTransform(d,0,0,d,0,0)}
+function demoScene(i){const L=dlist();demoIdx=(i+L.length)%L.length;const m=L[demoIdx];const j=cfg.mode==='junior'&&JN[m.id];demoT0=performance.now();demoSt=DS[m.id]?DS[m.id].init():null;
+$('demon').textContent=j?j[0]:m.name;$('demod').textContent=j?j[1]:m.desc;$('demok').textContent=m.skill;
+$('demodots').innerHTML=L.map((x,k)=>`<i class="${k===demoIdx?'on':''}"></i>`).join('')}
+function demoLoop(){if(!demoOn)return;const L=dlist();const m=L[demoIdx];const t=(performance.now()-demoT0)/1000;const r=dcv.getBoundingClientRect();const W=r.width,H=r.height;
+dBg(dctx,W,H);if(DS[m.id]&&demoSt)DS[m.id].draw(dctx,W,H,t,demoSt);
+const k=Math.min(1,t/DEMO_T);$('demobar').style.width=(k*100).toFixed(1)+'%';if(t>=DEMO_T)demoScene(demoIdx+1);demoRaf=requestAnimationFrame(demoLoop)}
+function startDemo(){if(demoOn)return;demoOn=true;$('demo').hidden=false;$('democta').textContent=cfg.mode==='event'?'画面にタッチして、チャレンジしよう！':cfg.mode==='junior'?'がめんにタッチして はじめよう！':'画面にタッチすると、メニューにもどります';demoSize();demoScene(0);demoRaf=requestAnimationFrame(demoLoop)}
+function stopDemo(){demoOn=false;cancelAnimationFrame(demoRaf);$('demo').hidden=true;idleAt=Date.now()}
+$('demo').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();stopDemo()});
+window.addEventListener('resize',()=>{if(demoOn)demoSize()});
+['pointerdown','keydown','wheel','input','change'].forEach(ev=>document.addEventListener(ev,()=>{if(!demoOn)idleAt=Date.now()},true));
+const OVL=['play','result','confirm','trbox','mydata','athbox','teambox','evset','evbox','evboard'];
+setInterval(()=>{const sec=parseInt(cfg.demo||'0');if(!sec||demoOn)return;if($('home').hidden||OVL.some(id=>!$(id).hidden)||document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){idleAt=Date.now();return}
+if(Date.now()-idleAt>=sec*1000)startDemo()},1000);
+$('demosel').value=cfg.demo||'0';$('demosel').addEventListener('change',e=>{cfg.demo=e.target.value;saveCfg();idleAt=Date.now()});
+$('demonow').addEventListener('click',e=>{e.stopPropagation();startDemo()});
 /* ---------- my data ---------- */
 const ageBand=a=>a===''||a==null?null:a<12?'12歳未満':a<15?'12〜14歳':a<18?'15〜17歳':a<23?'18〜22歳':a<30?'20代後半':a<40?'30代':a<50?'40代':a<60?'50代':'60歳以上';
 let myMode='coord';
