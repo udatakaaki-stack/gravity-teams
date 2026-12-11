@@ -7,18 +7,18 @@ const { applyTheme } = require("/root/.claude/skills/synced/0b9079fc-a575-434d-b
 
 const OUT = process.argv[2] || "deck.pptx";
 const HEX = {
-  dk1: "2B3A42", lt1: "FFFFFF", dk2: "1D6380", lt2: "F1F8FB",
-  accent1: "18A8B8", accent2: "FFB627", accent3: "FF7A59", accent4: "6C8EF5", accent5: "4CBF83", accent6: "6F7F88",
-  hlink: "0E7480", folHlink: "3B5BC4",
+  dk1: "1E2A3A", lt1: "FFFFFF", dk2: "13294B", lt2: "F2F5FA",
+  accent1: "E63946", accent2: "F2A900", accent3: "E63946", accent4: "2F6FDE", accent5: "0FA3B1", accent6: "6B7A8F",
+  hlink: "2F6FDE", folHlink: "13294B",
 };
 // section colors: m = main, t = tint, d = deep (for text)
 const SC = {
-  "入力": { m: "18A8B8", t: "E2F5F7", d: "0E7480", ic: "FaEye" },
-  "処理": { m: "6C8EF5", t: "EAEFFE", d: "3B5BC4", ic: "FaBrain" },
-  "出力": { m: "FF7A59", t: "FFEDE6", d: "C2492A", ic: "FaRunning" },
-  "活用": { m: "4CBF83", t: "E4F6EC", d: "2B8655", ic: "FaLightbulb" },
+  "入力": { m: "0FA3B1", t: "E3F6F8", d: "0B7380", ic: "FaEye" },
+  "処理": { m: "2F6FDE", t: "EAF1FD", d: "1F4FA8", ic: "FaBrain" },
+  "出力": { m: "E63946", t: "FDECEE", d: "B3202D", ic: "FaRunning" },
+  "活用": { m: "13294B", t: "E8ECF3", d: "13294B", ic: "FaLightbulb" },
 };
-const YT = "FFF4D6";
+const YT = "EEF2F8";
 const THEME = { name: "Vision Lab", headFontFace: "Yu Gothic", bodyFontFace: "Yu Gothic", colors: HEX };
 
 const pres = new pptxgen();
@@ -41,15 +41,15 @@ const FOOT = "ビジョンラボ（仮）　高校硬式野球部向け ビジ�
 pres.defineSlideMaster({
   title: "TITLE", background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.1, w: 7.6, h: 1.9, fontSize: 40, bold: true, color: C.text2, valign: "bottom", margin: 0, align: "left" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.25, w: 7.6, h: 1.2, fontSize: 20, color: C.text1, valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.1, w: 7.6, h: 1.9, fontSize: 44, bold: true, color: C.text2, valign: "bottom", margin: 0, align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.25, w: 6.8, h: 1.2, fontSize: 20, color: C.text1, valign: "top", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
-  title: "SECTION", background: { color: HEX.lt2 },
+  title: "SECTION", background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 3.3, w: 7.4, h: 1.1, fontSize: 38, bold: true, color: C.text2, margin: 0, valign: "top", align: "left" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.5, w: 7.2, h: 1.4, fontSize: 18, color: C.text1, margin: 0, valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 3.3, w: 7.4, h: 1.1, fontSize: 40, bold: true, color: C.text2, margin: 0, valign: "top", align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.5, w: 6.4, h: 1.4, fontSize: 18, color: C.text1, margin: 0, valign: "top" }, text: "" } },
   ],
   slideNumber: { x: 12.1, y: 6.95, w: 0.7, h: 0.35, fontSize: 10, color: C.accent6, align: "right" },
 });
@@ -100,12 +100,27 @@ function bullets(items, o = {}) {
 
 // ---------- baseball deck body ----------
 const AREA = {
-  bat: { m: "FF7A59", t: "FFEDE6", d: "C2492A", ic: "FaBaseballBall" },
-  inf: { m: "18A8B8", t: "E2F5F7", d: "0E7480", ic: "FaMitten" },
-  outf: { m: "4CBF83", t: "E4F6EC", d: "2B8655", ic: "FaExpandArrowsAlt" },
-  bat2: { m: "6C8EF5", t: "EAEFFE", d: "3B5BC4", ic: "FaHandshake" },
-  run: { m: "FFB627", t: "FFF4D6", d: "8F6200", ic: "FaRunning" },
+  bat: { m: "E63946", t: "FDECEE", d: "B3202D", ic: "FaBaseballBall" },
+  inf: { m: "2F6FDE", t: "EAF1FD", d: "1F4FA8", ic: "FaMitten" },
+  outf: { m: "0FA3B1", t: "E3F6F8", d: "0B7380", ic: "FaExpandArrowsAlt" },
+  bat2: { m: "13294B", t: "E8ECF3", d: "13294B", ic: "FaHandshake" },
+  run: { m: "F2A900", t: "FFF6DB", d: "805A00", ic: "FaRunning" },
 };
+const NAVY = "13294B", RED = "E63946";
+async function panel(s, ic, big) {
+  s.addShape(pres.shapes.PARALLELOGRAM, { x: 7.4, y: 0, w: 5.93, h: 7.5, fill: { color: NAVY }, line: { color: NAVY }, objectName: "panel" });
+  s.addShape(pres.shapes.OVAL, { x: 9.15, y: 1.55, w: 3.2, h: 3.2, fill: { color: RED }, line: { color: RED }, objectName: "panel circle" });
+  s.addImage({ data: await icon(ic, HEX.lt1), x: 9.85, y: 2.25, w: 1.8, h: 1.8, altText: "icon", objectName: "panel icon" });
+  if (big) txt(s, big, { x: 7.95, y: 5.3, w: 3.95, h: 1.0, fontSize: 34, bold: true, italic: true, color: C.background1, align: "right", valign: "middle" });
+}
+function label(s, t, y) {
+  txt(s, t, { x: 0.8, y, w: 6.5, h: 0.4, fontSize: 13, bold: true, color: RED, charSpacing: 3 });
+}
+async function secDeco(s, K, num) {
+  label(s, "SECTION " + num, 1.35);
+  txt(s, num, { x: 0.8, y: 1.75, w: 4, h: 1.45, fontSize: 80, bold: true, italic: true, color: RED, valign: "bottom" });
+  await panel(s, K.ic, null);
+}
 const STAGE = {
   "眼球運動": "入力", "周辺視野": "入力", "動きの感知": "入力", "中心視と周辺視の同時処理": "入力",
   "瞬間視・視覚記憶": "処理", "視覚探索": "処理", "空間認識": "処理", "集中の持続": "処理",
@@ -119,14 +134,9 @@ pres.title = "視る力が変わると、プレーが変わる";
   let s = slide("TITLE");
   s.addText("視る力が変わると、\nプレーが変わる", { placeholder: "title" });
   s.addText("高校硬式野球部のためのビジョントレーニング\n選手のみなさん・監督の皆さまへ", { placeholder: "body" });
-  txt(s, "ビジョンラボ（仮）", { x: 0.8, y: 6.3, w: 6, h: 0.5, fontSize: 16, color: C.accent1, bold: true });
-  await iconCircle(s, 9.0, 1.2, 3.2, "FaBaseballBall", HEX.accent3, HEX.lt1, "ball bubble");
-  await iconCircle(s, 8.35, 4.45, 1.35, "FaEye", HEX.accent1, HEX.lt1, "eye bubble");
-  await iconCircle(s, 11.65, 4.55, 1.15, "FaRunning", HEX.accent2, HEX.dk1, "run bubble");
-  await iconCircle(s, 11.9, 0.55, 0.85, "FaMitten", HEX.accent4, HEX.lt1, "mitt bubble");
-  dot(s, 10.15, 5.75, 0.45, HEX.accent5, "dot green");
-  dot(s, 8.55, 0.8, 0.35, "FFD98A", "dot yellow");
-  dot(s, 12.55, 3.3, 0.3, "B9EAEF", "dot teal");
+  txt(s, "ビジョンラボ（仮）", { x: 0.8, y: 6.3, w: 6, h: 0.5, fontSize: 16, color: C.text2, bold: true });
+  label(s, "HIGH SCHOOL BASEBALL × VISION TRAINING", 1.55);
+  await panel(s, "FaBaseballBall", "0.47 sec");
   s.addNotes("今日は「視る力が変わると、プレーが変わる」というテーマで、野球のプレーと視る力の関係、そしてチームでのビジョントレーニングの取り入れ方をお話しします。選手のみなさんにも、監督・指導者の方にも使っていただける内容にしています。");
 
   // 2 purpose
@@ -157,17 +167,17 @@ pres.title = "視る力が変わると、プレーが変わる";
   const sp = [110, 120, 130, 140, 150];
   const tm = sp.map((v) => Math.round((18.44 / (v / 3.6)) * 100) / 100);
   s.addChart(pres.charts.BAR, [{ name: "到達時間（秒）", labels: sp.map((v) => v + "km/h"), values: tm }], {
-    x: 0.6, y: 2.0, w: 7.6, h: 4.7, barDir: "col", chartColors: ["B9EAEF", "8FDCE3", "4FC3CF", "FF7A59", "B9EAEF"],
+    x: 0.6, y: 2.0, w: 7.6, h: 4.7, barDir: "col", chartColors: ["C9D3E3", "AEBBD2", "8A9BBB", "E63946", "C9D3E3"],
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00\"秒\"", dataLabelFontSize: 14, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt",
     valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 0.7, valGridLine: { style: "none" }, catGridLine: { style: "none" },
     catAxisLabelColor: HEX.dk1, catAxisLabelFontSize: 14, catAxisLabelFontFace: "+mn-lt", showLegend: false, barGapWidthPct: 60,
     showTitle: false,
   });
-  card(s, 8.6, 2.0, 4.15, 4.7, AREA.bat.t, "stat card");
-  txt(s, "140km/hなら", { x: 8.95, y: 2.3, w: 3.5, h: 0.5, fontSize: 18, bold: true, color: AREA.bat.d });
-  txt(s, [{ text: "約0.47", options: { fontSize: 60, bold: true } }, { text: "秒", options: { fontSize: 24, bold: true } }], { x: 8.95, y: 2.85, w: 3.6, h: 1.2, color: AREA.bat.d, valign: "middle" });
-  txt(s, "この短い時間で、ボールを視て、球種やコースを判断し、スイングするかを決めています。", { x: 8.95, y: 4.2, w: 3.5, h: 1.4, fontSize: 15, lineSpacingMultiple: 1.2 });
-  txt(s, "※空気抵抗やリリース位置を考えない単純計算です", { x: 8.95, y: 5.85, w: 3.6, h: 0.6, fontSize: 11, color: C.accent6 });
+  card(s, 8.6, 2.0, 4.15, 4.7, NAVY, "stat card");
+  txt(s, "140km/hなら", { x: 8.95, y: 2.3, w: 3.5, h: 0.5, fontSize: 18, bold: true, color: "FF8A93" });
+  txt(s, [{ text: "約0.47", options: { fontSize: 60, bold: true, italic: true } }, { text: "秒", options: { fontSize: 24, bold: true } }], { x: 8.95, y: 2.85, w: 3.6, h: 1.2, color: C.background1, valign: "middle" });
+  txt(s, "この短い時間で、ボールを視て、球種やコースを判断し、スイングするかを決めています。", { x: 8.95, y: 4.2, w: 3.5, h: 1.4, fontSize: 15, lineSpacingMultiple: 1.2, color: C.background1 });
+  txt(s, "※空気抵抗やリリース位置を考えない単純計算です", { x: 8.95, y: 5.85, w: 3.6, h: 0.6, fontSize: 11, color: "C9D3E3" });
   s.addNotes("投手板から本塁までは18.44メートルです。これを球速で割ると、140キロのボールはおよそ0.47秒で届く計算になります。実際には、投手はプレートより前でボールを離しますし、ボールは空気抵抗で少しずつ遅くなるので、この数字はあくまで目安です。いずれにしても、打者はとても短い時間で、視ることと判断することを済ませているということを感じてもらえればと思います。");
 
   // 4 map
@@ -184,7 +194,7 @@ pres.title = "視る力が変わると、プレーが変わる";
   ];
   for (let i = 0; i < 6; i++) {
     const x = 0.6 + (i % 3) * 4.1, y = 2.05 + Math.floor(i / 3) * 2.4;
-    const K = mp[i][0] ? AREA[mp[i][0]] : { m: HEX.accent6, t: "EEF1F3", d: "4A5960", ic: "FaUsers" };
+    const K = mp[i][0] ? AREA[mp[i][0]] : { m: "6B7A8F", t: "F2F5FA", d: "3D4A5C", ic: "FaUsers" };
     card(s, x, y, 3.85, 2.2, K.t, "map " + i);
     await iconCircle(s, x + 0.3, y + 0.3, 0.8, K.ic, K.m, K === AREA.run ? HEX.dk1 : HEX.lt1, mp[i][1]);
     txt(s, mp[i][1], { x: x + 1.3, y: y + 0.35, w: 2.4, h: 0.7, fontSize: 20, bold: true, color: K.d, valign: "middle" });
@@ -195,7 +205,7 @@ pres.title = "視る力が変わると、プレーが変わる";
   // ---------- section 01 ----------
   section("01 プレーの場面で視る");
   s = slide("SECTION");
-  await secDeco(s, { m: HEX.accent3, t: "FFEDE6", d: "C2492A", ic: "FaBaseballBall" }, "01");
+  await secDeco(s, { ic: "FaBaseballBall" }, "01");
   s.addText("プレーの場面で視る", { placeholder: "title" });
   s.addText("打撃・守備・バッテリー・走塁で、どんな視る力が使われているかを見ていきます", { placeholder: "body" });
   s.addNotes("ここからは、プレーの場面ごとに、使われている視る力と、おすすめのドリルをご紹介します。");
@@ -230,7 +240,7 @@ pres.title = "視る力が変わると、プレーが変わる";
   for (const a of AR) {
     const K = AREA[a.k];
     s = slide("CONTENT");
-    s.addText(a.name, { placeholder: "title" });
+    s.addText([{ text: a.name }], { placeholder: "title" });
     s.addText(a.lead, { placeholder: "lead" });
     // scenes
     card(s, 0.6, 2.05, 4.3, 4.6, K.t, "scene card");
@@ -246,13 +256,13 @@ pres.title = "視る力が変わると、プレーが変わる";
         { x: 5.5, y, w: 3.2, h: 0.8, valign: "middle" });
     }
     // drills + tip
-    card(s, 9.2, 2.05, 3.55, 4.6, "F1F8FB", "drill card");
-    await iconCircle(s, 9.45, 2.3, 0.7, "FaListOl", HEX.accent1, HEX.lt1, "drills");
-    txt(s, "おすすめドリル", { x: 10.3, y: 2.35, w: 2.3, h: 0.6, fontSize: 17, bold: true, color: C.text2, valign: "middle" });
+    card(s, 9.2, 2.05, 3.55, 4.6, NAVY, "drill card");
+    await iconCircle(s, 9.45, 2.3, 0.7, "FaListOl", RED, HEX.lt1, "drills");
+    txt(s, "おすすめドリル", { x: 10.3, y: 2.35, w: 2.3, h: 0.6, fontSize: 17, bold: true, color: C.background1, valign: "middle" });
     txt(s, a.drills.map((d, j) => ({ text: (j + 1) + "　" + d, options: { breakLine: j < a.drills.length - 1, paraSpaceAfter: 8, bold: true } })),
-      { x: 9.5, y: 3.15, w: 3.1, h: 1.45, fontSize: 15, color: C.text2 });
-    card(s, 9.45, 4.7, 3.05, 1.75, YT, "tip");
-    txt(s, [{ text: "意識ポイント", options: { bold: true, color: AREA.run.d, breakLine: true, fontSize: 13 } }, { text: a.tip, options: { fontSize: 14 } }],
+      { x: 9.5, y: 3.15, w: 3.1, h: 1.45, fontSize: 15, color: C.background1 });
+    card(s, 9.45, 4.7, 3.05, 1.75, HEX.lt1, "tip");
+    txt(s, [{ text: "意識ポイント", options: { bold: true, color: RED, breakLine: true, fontSize: 13 } }, { text: a.tip, options: { fontSize: 14 } }],
       { x: 9.6, y: 4.8, w: 2.8, h: 1.6, lineSpacingMultiple: 1.1 });
     s.addNotes(a.lead + "。" + a.note);
   }
@@ -260,7 +270,7 @@ pres.title = "視る力が変わると、プレーが変わる";
   // ---------- section 02 ----------
   section("02 チームでの取り入れ方");
   s = slide("SECTION");
-  await secDeco(s, SC["活用"], "02");
+  await secDeco(s, { ic: "FaUsers" }, "02");
   s.addText("チームでの取り入れ方", { placeholder: "title" });
   s.addText("限られた練習時間の中で、無理なく続けるための回し方をご紹介します", { placeholder: "body" });
   s.addNotes("ここからは、チームでどのように取り入れるかをお話しします。大切なのは、無理なく続けられる形にすることです。");
@@ -333,7 +343,7 @@ pres.title = "視る力が変わると、プレーが変わる";
   // ---------- section 03 ----------
   section("03 監督・選手のみなさんへ");
   s = slide("SECTION");
-  await secDeco(s, SC["処理"], "03");
+  await secDeco(s, { ic: "FaUserTie" }, "03");
   s.addText("監督・選手のみなさんへ", { placeholder: "title" });
   s.addText("数値の使い方、取り組み方、そして正しい期待のしかたをお伝えします", { placeholder: "body" });
   s.addNotes("最後に、監督・指導者の方と選手のみなさんに、それぞれお願いしたいことをお伝えします。");
@@ -421,10 +431,9 @@ pres.title = "視る力が変わると、プレーが変わる";
   section("まとめ");
   s = slide("TITLE");
   s.addText("まとめ", { placeholder: "title" });
-  await iconCircle(s, 9.7, 0.9, 2.4, "FaBaseballBall", HEX.accent3, HEX.lt1, "sum bubble");
-  dot(s, 9.1, 3.0, 0.7, HEX.accent2, "sum dot a");
-  dot(s, 12.3, 0.7, 0.45, HEX.accent1, "sum dot b");
-  dot(s, 12.1, 3.2, 0.35, HEX.accent4, "sum dot c");
+  label(s, "SUMMARY", 1.55);
+  s.addShape(pres.shapes.PARALLELOGRAM, { x: 8.6, y: 0, w: 4.73, h: 4.1, fill: { color: NAVY }, line: { color: NAVY }, objectName: "sum panel" });
+  s.addImage({ data: await icon("FaBaseballBall", HEX.lt1), x: 10.3, y: 1.15, w: 1.8, h: 1.8, altText: "ball", objectName: "sum icon" });
   const sum = [["FaEye", "野球は、一瞬で視て決めるスポーツ"], ["FaUsers", "すき間時間とチーム機能で、無理なく続ける"], ["FaBalanceScale", "数値は前回の自分と比べ、正しく期待する"]];
   for (let i = 0; i < 3; i++) {
     const x = 0.8 + i * 4.0, K = Object.values(SC)[i];
