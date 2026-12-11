@@ -7,10 +7,18 @@ const { applyTheme } = require("/root/.claude/skills/synced/0b9079fc-a575-434d-b
 
 const OUT = process.argv[2] || "deck.pptx";
 const HEX = {
-  dk1: "1C2B33", lt1: "FFFFFF", dk2: "0E3B43", lt2: "EDF4F3",
-  accent1: "0E7C7B", accent2: "F2A33A", accent3: "D95D39", accent4: "5B7DB1", accent5: "7FA66B", accent6: "6B7A80",
-  hlink: "0E7C7B", folHlink: "5B7DB1",
+  dk1: "2B3A42", lt1: "FFFFFF", dk2: "1D6380", lt2: "F1F8FB",
+  accent1: "18A8B8", accent2: "FFB627", accent3: "FF7A59", accent4: "6C8EF5", accent5: "4CBF83", accent6: "6F7F88",
+  hlink: "0E7480", folHlink: "3B5BC4",
 };
+// section colors: m = main, t = tint, d = deep (for text)
+const SC = {
+  "入力": { m: "18A8B8", t: "E2F5F7", d: "0E7480", ic: "FaEye" },
+  "処理": { m: "6C8EF5", t: "EAEFFE", d: "3B5BC4", ic: "FaBrain" },
+  "出力": { m: "FF7A59", t: "FFEDE6", d: "C2492A", ic: "FaRunning" },
+  "活用": { m: "4CBF83", t: "E4F6EC", d: "2B8655", ic: "FaLightbulb" },
+};
+const YT = "FFF4D6";
 const THEME = { name: "Vision Lab", headFontFace: "Yu Gothic", bodyFontFace: "Yu Gothic", colors: HEX };
 
 const pres = new pptxgen();
@@ -31,20 +39,19 @@ async function icon(name, color, size = 256) {
 // ---------- layouts ----------
 const FOOT = "ビジョンラボ（仮）　ビジョントレーニング説明資料";
 pres.defineSlideMaster({
-  title: "TITLE", background: { color: HEX.dk2 },
+  title: "TITLE", background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.1, w: 11.7, h: 1.9, fontSize: 40, bold: true, color: C.background1, valign: "bottom", margin: 0, align: "left" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.25, w: 11.7, h: 1.2, fontSize: 20, color: C.background2, valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.1, w: 7.6, h: 1.9, fontSize: 40, bold: true, color: C.text2, valign: "bottom", margin: 0, align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.25, w: 7.6, h: 1.2, fontSize: 20, color: C.text1, valign: "top", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
-  title: "SECTION", background: { color: HEX.dk2 },
+  title: "SECTION", background: { color: HEX.lt2 },
   objects: [
-    { placeholder: { options: { name: "num", type: "body", x: 0.8, y: 1.9, w: 4, h: 1.3, fontSize: 60, bold: true, color: C.accent2, margin: 0, valign: "bottom" }, text: "" } },
-    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 3.3, w: 11.7, h: 1.1, fontSize: 38, bold: true, color: C.background1, margin: 0, valign: "top", align: "left" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.5, w: 11.0, h: 1.4, fontSize: 18, color: C.background2, margin: 0, valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 3.3, w: 7.4, h: 1.1, fontSize: 38, bold: true, color: C.text2, margin: 0, valign: "top", align: "left" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.5, w: 7.2, h: 1.4, fontSize: 18, color: C.text1, margin: 0, valign: "top" }, text: "" } },
   ],
-  slideNumber: { x: 12.1, y: 6.95, w: 0.7, h: 0.35, fontSize: 10, color: C.background2, align: "right" },
+  slideNumber: { x: 12.1, y: 6.95, w: 0.7, h: 0.35, fontSize: 10, color: C.accent6, align: "right" },
 });
 pres.defineSlideMaster({
   title: "CONTENT", background: { color: HEX.lt1 },
@@ -61,12 +68,31 @@ function slide(master) { return pres.addSlide({ masterName: master, sectionTitle
 function section(t) { sec = t; pres.addSection({ title: t }); }
 function txt(s, t, o) { s.addText(t, Object.assign({ isTextBox: true, margin: 0, fontSize: 15, color: C.text1, valign: "top" }, o)); }
 function card(s, x, y, w, h, fill, name) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.12, fill: { color: fill }, line: { color: fill }, objectName: name });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.2, fill: { color: fill }, line: { color: fill }, objectName: name });
 }
 async function iconCircle(s, x, y, d, ic, bg, fg, name) {
   s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: bg }, line: { color: bg }, objectName: name + " circle" });
   const p = d * 0.26;
   s.addImage({ data: await icon(ic, fg), x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p, altText: name, objectName: name + " icon" });
+}
+function dot(s, x, y, d, color, name) {
+  s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color }, line: { color }, objectName: name });
+}
+async function bubbles(s) {
+  await iconCircle(s, 9.0, 1.2, 3.2, "FaEye", HEX.accent1, HEX.lt1, "eye bubble");
+  await iconCircle(s, 8.35, 4.45, 1.35, "FaBolt", HEX.accent2, HEX.dk1, "bolt bubble");
+  await iconCircle(s, 11.65, 4.55, 1.15, "FaRunning", HEX.accent3, HEX.lt1, "run bubble");
+  await iconCircle(s, 11.9, 0.55, 0.85, "FaBrain", HEX.accent4, HEX.lt1, "brain bubble");
+  dot(s, 10.15, 5.75, 0.45, HEX.accent5, "dot green");
+  dot(s, 8.55, 0.8, 0.35, "FFD98A", "dot yellow");
+  dot(s, 12.55, 3.3, 0.3, "FFC2B0", "dot coral");
+}
+async function secDeco(s, K, num) {
+  txt(s, num, { x: 0.8, y: 1.9, w: 4, h: 1.3, fontSize: 60, bold: true, color: K.d, valign: "bottom" });
+  await iconCircle(s, 9.0, 1.6, 3.3, K.ic, K.m, HEX.lt1, "section bubble");
+  dot(s, 8.4, 4.75, 0.8, HEX.accent2, "dot a");
+  dot(s, 12.2, 1.2, 0.5, K.t === "E2F5F7" ? "FFC2B0" : "B9EAEF", "dot b");
+  dot(s, 11.9, 5.2, 0.35, K.m, "dot c");
 }
 function bullets(items, o = {}) {
   return items.map((t, i) => ({ text: t, options: Object.assign({ bullet: { indent: 16 }, breakLine: i < items.length - 1, paraSpaceAfter: 6 }, o) }));
@@ -78,8 +104,8 @@ function bullets(items, o = {}) {
   let s = slide("TITLE");
   s.addText("ビジョントレーニングで\n高まる可能性がある身体機能", { placeholder: "title" });
   s.addText("学校関係者・スポーツ指導者の皆さまへ\n見る力と身体のつながりを、ていねいに解説します", { placeholder: "body" });
-  txt(s, "ビジョンラボ（仮）", { x: 0.8, y: 6.3, w: 6, h: 0.5, fontSize: 16, color: C.accent2, bold: true });
-  await iconCircle(s, 10.9, 0.7, 1.5, "FaEye", HEX.accent1, HEX.lt1, "eye");
+  txt(s, "ビジョンラボ（仮）", { x: 0.8, y: 6.3, w: 6, h: 0.5, fontSize: 16, color: C.accent1, bold: true });
+  await bubbles(s);
   s.addNotes("本日は、ビジョントレーニングによって高まる可能性がある身体機能について、学校の先生方やスポーツの指導者の方に向けてご説明します。専門的な内容も含みますが、できるだけ現場の場面に置き換えてお話しします。");
 
   // 2 Purpose
@@ -130,9 +156,9 @@ function bullets(items, o = {}) {
   ];
   for (let i = 0; i < 3; i++) {
     const x = 0.6 + i * 4.15;
-    card(s, x, 2.1, 3.85, 0.75, map[i][1], "map head " + i);
+    const sc4 = Object.values(SC)[i]; card(s, x, 2.1, 3.85, 0.75, sc4.d, "map head " + i);
     txt(s, map[i][0], { x: x + 0.3, y: 2.1, w: 3.3, h: 0.75, fontSize: 19, bold: true, color: C.background1, valign: "middle" });
-    card(s, x, 2.95, 3.85, 3.6, HEX.lt2, "map body " + i);
+    card(s, x, 2.95, 3.85, 3.6, sc4.t, "map body " + i);
     txt(s, map[i][2].map((t, j) => ({ text: t, options: { breakLine: j < 3, paraSpaceAfter: 24 } })), { x: x + 0.3, y: 3.3, w: 3.4, h: 3.1, fontSize: 17, color: C.text2 });
   }
   s.addNotes("全体像です。入力・処理・出力の3段階に、それぞれ4つの機能を配置しました。実際には、これらは単独で働くのではなく、同時に連携しています。説明の都合上分けていますが、ひとつのドリルが複数の機能を同時に使っていることも多いと考えてください。");
@@ -218,7 +244,7 @@ function bullets(items, o = {}) {
       cur = f.sec;
       section(secInfo[cur][1]);
       const d = slide("SECTION");
-      d.addText(secInfo[cur][0], { placeholder: "num" });
+      await secDeco(d, SC[cur], secInfo[cur][0]);
       d.addText(secInfo[cur][1], { placeholder: "title" });
       d.addText(secInfo[cur][2], { placeholder: "body" });
       d.addNotes("ここからは「" + secInfo[cur][1] + "」の段階です。" + secInfo[cur][2] + "。");
@@ -227,18 +253,19 @@ function bullets(items, o = {}) {
     s.addText(f.n + " " + f.name, { placeholder: "title" });
     s.addText(f.lead, { placeholder: "lead" });
     // left dark card
-    card(s, 0.6, 2.05, 4.2, 4.6, HEX.dk2, "what card");
-    await iconCircle(s, 0.95, 2.35, 0.85, f.ic, HEX.accent2, HEX.dk2, f.name);
-    txt(s, "どんな力？", { x: 1.95, y: 2.5, w: 2.6, h: 0.55, fontSize: 20, bold: true, color: C.background1, valign: "middle" });
-    txt(s, f.what, { x: 0.95, y: 3.4, w: 3.55, h: 2.1, fontSize: 16, color: C.background1, lineSpacingMultiple: 1.2 });
-    card(s, 0.95, 5.6, 3.55, 0.82, HEX.accent1, "drill chip");
+    const K = SC[f.sec];
+    card(s, 0.6, 2.05, 4.2, 4.6, K.t, "what card");
+    await iconCircle(s, 0.95, 2.35, 0.85, f.ic, K.m, HEX.lt1, f.name);
+    txt(s, "どんな力？", { x: 1.95, y: 2.5, w: 2.6, h: 0.55, fontSize: 20, bold: true, color: K.d, valign: "middle" });
+    txt(s, f.what, { x: 0.95, y: 3.4, w: 3.55, h: 2.1, fontSize: 16, lineSpacingMultiple: 1.2 });
+    card(s, 0.95, 5.6, 3.55, 0.82, K.d, "drill chip");
     txt(s, [{ text: "対応ドリル", options: { fontSize: 11, breakLine: true } }, { text: f.drill, options: { fontSize: 15, bold: true } }], { x: 1.15, y: 5.6, w: 3.2, h: 0.82, color: C.background1, valign: "middle" });
     // sport & school
-    const cols = [["FaFutbol", "スポーツの場面", f.sport, HEX.accent1], ["FaSchool", "学校生活の場面", f.school, HEX.accent4]];
+    const cols = [["FaFutbol", "スポーツの場面", f.sport, HEX.accent2, HEX.dk1, YT], ["FaSchool", "学校生活の場面", f.school, HEX.accent5, HEX.lt1, "E4F6EC"]];
     for (let i = 0; i < 2; i++) {
       const x = 5.1 + i * 3.85;
-      card(s, x, 2.05, 3.6, 4.6, HEX.lt2, cols[i][1] + " card");
-      await iconCircle(s, x + 0.3, 2.35, 0.7, cols[i][0], cols[i][3], HEX.lt1, cols[i][1]);
+      card(s, x, 2.05, 3.6, 4.6, cols[i][5], cols[i][1] + " card");
+      await iconCircle(s, x + 0.3, 2.35, 0.7, cols[i][0], cols[i][3], cols[i][4], cols[i][1]);
       txt(s, cols[i][1], { x: x + 1.15, y: 2.4, w: 2.3, h: 0.6, fontSize: 18, bold: true, color: C.text2, valign: "middle" });
       txt(s, bullets(cols[i][2], { paraSpaceAfter: 14 }), { x: x + 0.3, y: 3.3, w: 3.05, h: 3.2, fontSize: 16, lineSpacingMultiple: 1.15 });
     }
@@ -259,19 +286,19 @@ function bullets(items, o = {}) {
     txt(s, senses[i][1], { x: 2.0, y: y + 0.18, w: 4.8, h: 0.45, fontSize: 18, bold: true, color: C.text2 });
     txt(s, senses[i][2], { x: 2.0, y: y + 0.65, w: 4.8, h: 0.6, fontSize: 15 });
   }
-  card(s, 7.4, 2.05, 5.3, 4.45, HEX.dk2, "balance note");
-  txt(s, "指導の現場で考えたいこと", { x: 7.75, y: 2.3, w: 4.7, h: 0.5, fontSize: 19, bold: true, color: C.accent2 });
+  card(s, 7.4, 2.05, 5.3, 4.45, YT, "balance note");
+  txt(s, "指導の現場で考えたいこと", { x: 7.75, y: 2.3, w: 4.7, h: 0.5, fontSize: 19, bold: true, color: SC["出力"].d });
   txt(s, bullets([
     "周りを早く正確に見られると、次の動きの準備を早めに始められる可能性があります",
     "片足立ちなど、眼を使ったバランス練習と組み合わせる工夫が考えられます",
     "ただし、画面上のトレーニングがバランス能力を直接高めるかどうかは、現時点ではわかっていません",
-  ], { color: C.background1, paraSpaceAfter: 12 }), { x: 7.75, y: 2.95, w: 4.7, h: 3.4, fontSize: 15, lineSpacingMultiple: 1.15 });
+  ], { paraSpaceAfter: 12 }), { x: 7.75, y: 2.95, w: 4.7, h: 3.4, fontSize: 15, lineSpacingMultiple: 1.15 });
   s.addNotes("姿勢を保つときには、視覚、内耳にある前庭感覚、足裏や筋肉からの体性感覚の3つの情報が使われています。眼を閉じると片足立ちが難しくなるのは、視覚の役割が大きいためです。一方で、ビジョントレーニングがバランス能力そのものを高めるかは、確かな根拠を私たちは持っていません。可能性のひとつとして、他の運動と組み合わせて活用することをおすすめします。");
 
   // ---------- section 4 ----------
   section("現場での活かし方");
   s = slide("SECTION");
-  s.addText("04", { placeholder: "num" });
+  await secDeco(s, SC["活用"], "04");
   s.addText("現場での活かし方", { placeholder: "title" });
   s.addText("競技・学校・測定・安全の4つの視点から、取り入れ方をご紹介します", { placeholder: "body" });
   s.addNotes("ここからは、実際に学校や部活動、スポーツの現場でどう活用するかをお話しします。");
@@ -280,7 +307,7 @@ function bullets(items, o = {}) {
   s = slide("CONTENT");
   s.addText("競技別に見た活用の例", { placeholder: "title" });
   s.addText("競技によって、特に使われる見る力の組み合わせが異なります", { placeholder: "lead" });
-  const H = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: HEX.dk2 }, fontSize: 15 } });
+  const H = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: SC["活用"].d }, fontSize: 15 } });
   const rows = [
     [H("競技"), H("特に関わる機能"), H("場面の例")],
     ["野球・ソフトボール", "眼球運動、判断と抑制、空間認識", "球種の見極め、打つか見送るか、打球の落下点予測"],
@@ -289,8 +316,8 @@ function bullets(items, o = {}) {
     ["テニス・卓球・バドミントン", "眼球運動、反応速度、眼と手の協応", "速い打球への反応、ラケット面の合わせ"],
     ["武道・格闘技", "動きの感知、判断と抑制、反応速度", "相手の動き出しの察知、フェイントへの対応"],
   ];
-  s.addTable(rows.map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { fontSize: 14, bold: j === 0, color: j === 0 ? C.text2 : C.text1, fill: { color: i % 2 ? HEX.lt2 : HEX.lt1 } } }))),
-    { x: 0.6, y: 2.05, w: 12.1, colW: [3.3, 4.0, 4.8], rowH: 0.72, border: { type: "solid", pt: 0.75, color: "C9D8D6" }, valign: "middle", margin: [0.06, 0.12, 0.06, 0.12] });
+  s.addTable(rows.map((r, i) => i === 0 ? r : r.map((c, j) => ({ text: c, options: { fontSize: 14, bold: j === 0, color: j === 0 ? C.text2 : C.text1, fill: { color: i % 2 ? SC["活用"].t : HEX.lt1 } } }))),
+    { x: 0.6, y: 2.05, w: 12.1, colW: [3.3, 4.0, 4.8], rowH: 0.72, border: { type: "solid", pt: 0.75, color: "CFE6D9" }, valign: "middle", margin: [0.06, 0.12, 0.06, 0.12] });
   s.addNotes("競技ごとの例です。ここに挙げた組み合わせは、各競技の場面から考えた目安であり、研究で順位づけされたものではありません。選手の課題や指導者の観察に合わせて、重点を置くドリルを選んでください。");
 
   // school
@@ -320,13 +347,14 @@ function bullets(items, o = {}) {
     ["FaDumbbell", "3  トレーニング", "レベル設定・苦手克服"], ["FaRedo", "4  再測定", "同じ条件で比べる"]];
   for (let i = 0; i < 4; i++) {
     const x = 0.6 + i * 3.1;
-    card(s, x, 2.15, 2.75, 2.6, i % 2 ? HEX.lt2 : HEX.dk2, "step " + i);
-    await iconCircle(s, x + 0.95, 2.35, 0.85, cyc[i][0], HEX.accent2, HEX.dk2, cyc[i][1]);
-    txt(s, cyc[i][1], { x: x + 0.15, y: 3.35, w: 2.45, h: 0.5, fontSize: 19, bold: true, align: "center", color: i % 2 ? C.text2 : C.background1 });
-    txt(s, cyc[i][2], { x: x + 0.15, y: 3.9, w: 2.45, h: 0.75, fontSize: 15, align: "center", color: i % 2 ? C.text1 : C.background1 });
+    const K = Object.values(SC)[i];
+    card(s, x, 2.15, 2.75, 2.6, K.t, "step " + i);
+    await iconCircle(s, x + 0.95, 2.35, 0.85, cyc[i][0], K.m, HEX.lt1, cyc[i][1]);
+    txt(s, cyc[i][1], { x: x + 0.15, y: 3.35, w: 2.45, h: 0.5, fontSize: 19, bold: true, align: "center", color: K.d });
+    txt(s, cyc[i][2], { x: x + 0.15, y: 3.9, w: 2.45, h: 0.75, fontSize: 15, align: "center" });
     if (i < 3) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 2.78, y: 3.25, w: 0.29, h: 0.4, fill: { color: HEX.accent2 }, line: { color: HEX.accent2 }, objectName: "cyc arrow " + i });
   }
-  card(s, 0.6, 5.05, 12.1, 1.55, HEX.lt2, "compare note");
+  card(s, 0.6, 5.05, 12.1, 1.55, YT, "compare note");
   txt(s, "比べるときのポイント", { x: 0.9, y: 5.2, w: 4, h: 0.45, fontSize: 17, bold: true, color: C.text2 });
   txt(s, "機器・画面からの距離・時間帯をそろえて測ります。左右や方向ごとの差も記録されるため、苦手な方向を知り、トレーニングの重点を決める材料になります。スコアは施設独自の基準で、医学的な検査ではありません。",
     { x: 0.9, y: 5.65, w: 11.5, h: 0.9, fontSize: 15, lineSpacingMultiple: 1.15 });
@@ -377,13 +405,18 @@ function bullets(items, o = {}) {
   section("まとめ");
   s = slide("TITLE");
   s.addText("まとめ", { placeholder: "title" });
-  const sum = [["FaEye", "見る力は、入力・処理・出力のひとつながり"], ["FaBalanceScale", "効果は「可能性」として、正しく期待する"], ["FaRedo", "同じ条件で測り、変化を本人と一緒に確かめる"]];
+  await iconCircle(s, 9.7, 0.9, 2.4, "FaEye", HEX.accent1, HEX.lt1, "sum bubble");
+  dot(s, 9.1, 3.0, 0.7, HEX.accent2, "sum dot a");
+  dot(s, 12.3, 0.7, 0.45, HEX.accent3, "sum dot b");
+  dot(s, 12.1, 3.2, 0.35, HEX.accent4, "sum dot c");
+  const sum = [["FaEye", "見る力は、入力・処理・出力のひとつながり"], ["FaBalanceScale", "効果は「可能性」として、正しく期待する"], ["FaRedo", "同じ条件で測り、本人と変化を確かめる"]];
   for (let i = 0; i < 3; i++) {
-    const x = 0.8 + i * 4.05;
-    await iconCircle(s, x, 4.35, 0.8, sum[i][0], HEX.accent2, HEX.dk2, "sum " + i);
-    txt(s, sum[i][1], { x: x + 0.95, y: 4.3, w: 2.85, h: 1.0, fontSize: 16, color: C.background1, bold: true, valign: "middle" });
+    const x = 0.8 + i * 4.0, K = Object.values(SC)[i];
+    card(s, x, 4.45, 3.75, 1.45, K.t, "sum card " + i);
+    await iconCircle(s, x + 0.25, 4.75, 0.85, sum[i][0], K.m, HEX.lt1, "sum " + i);
+    txt(s, sum[i][1], { x: x + 1.25, y: 4.55, w: 2.35, h: 1.25, fontSize: 16, color: K.d, bold: true, valign: "middle" });
   }
-  txt(s, "ご質問・ご相談は ビジョンラボ（仮） までお気軽にどうぞ", { x: 0.8, y: 6.2, w: 11, h: 0.5, fontSize: 15, color: C.background2 });
+  txt(s, "ご質問・ご相談は ビジョンラボ（仮） までお気軽にどうぞ", { x: 0.8, y: 6.3, w: 11, h: 0.5, fontSize: 15, color: C.accent6 });
   s.addNotes("まとめです。見る力は眼だけでなく、脳と身体のつながりで成り立っています。効果は可能性として正しく期待し、同じ条件で測りながら、本人と一緒に変化を確かめていくことが大切です。ご清聴ありがとうございました。");
 
   await pres.writeFile({ fileName: OUT });
