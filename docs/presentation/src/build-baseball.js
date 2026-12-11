@@ -7,18 +7,18 @@ const { applyTheme } = require("/root/.claude/skills/synced/0b9079fc-a575-434d-b
 
 const OUT = process.argv[2] || "deck.pptx";
 const HEX = {
-  dk1: "1E2A3A", lt1: "FFFFFF", dk2: "13294B", lt2: "F2F5FA",
-  accent1: "E63946", accent2: "F2A900", accent3: "E63946", accent4: "2F6FDE", accent5: "0FA3B1", accent6: "6B7A8F",
-  hlink: "2F6FDE", folHlink: "13294B",
+  dk1: "1E2A3A", lt1: "FFFFFF", dk2: "0B2E6B", lt2: "F2F6FB",
+  accent1: "1050A8", accent2: "F5B800", accent3: "F5B800", accent4: "3A9BDC", accent5: "5C7A99", accent6: "6B7A8F",
+  hlink: "1050A8", folHlink: "0B2E6B",
 };
 // section colors: m = main, t = tint, d = deep (for text)
 const SC = {
-  "入力": { m: "0FA3B1", t: "E3F6F8", d: "0B7380", ic: "FaEye" },
-  "処理": { m: "2F6FDE", t: "EAF1FD", d: "1F4FA8", ic: "FaBrain" },
-  "出力": { m: "E63946", t: "FDECEE", d: "B3202D", ic: "FaRunning" },
-  "活用": { m: "13294B", t: "E8ECF3", d: "13294B", ic: "FaLightbulb" },
+  "入力": { m: "3A9BDC", t: "E5F3FC", d: "17689F", ic: "FaEye" },
+  "処理": { m: "1050A8", t: "E6EEFA", d: "0D3F87", ic: "FaBrain" },
+  "出力": { m: "F5B800", t: "FFF6D5", d: "0B2E6B", ic: "FaRunning" },
+  "活用": { m: "0B2E6B", t: "E7EBF3", d: "0B2E6B", ic: "FaLightbulb" },
 };
-const YT = "EEF2F8";
+const YT = "FFF6D5";
 const THEME = { name: "Vision Lab", headFontFace: "Yu Gothic", bodyFontFace: "Yu Gothic", colors: HEX };
 
 const pres = new pptxgen();
@@ -71,6 +71,7 @@ function card(s, x, y, w, h, fill, name) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.2, fill: { color: fill }, line: { color: fill }, objectName: name });
 }
 async function iconCircle(s, x, y, d, ic, bg, fg, name) {
+  if (bg === "F5B800" && fg === HEX.lt1) fg = "0B2E6B";
   s.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: bg }, line: { color: bg }, objectName: name + " circle" });
   const p = d * 0.26;
   s.addImage({ data: await icon(ic, fg), x: x + p, y: y + p, w: d - 2 * p, h: d - 2 * p, altText: name, objectName: name + " icon" });
@@ -100,25 +101,25 @@ function bullets(items, o = {}) {
 
 // ---------- baseball deck body ----------
 const AREA = {
-  bat: { m: "E63946", t: "FDECEE", d: "B3202D", ic: "FaBaseballBall" },
-  inf: { m: "2F6FDE", t: "EAF1FD", d: "1F4FA8", ic: "FaMitten" },
-  outf: { m: "0FA3B1", t: "E3F6F8", d: "0B7380", ic: "FaExpandArrowsAlt" },
-  bat2: { m: "13294B", t: "E8ECF3", d: "13294B", ic: "FaHandshake" },
-  run: { m: "F2A900", t: "FFF6DB", d: "805A00", ic: "FaRunning" },
+  bat: { m: "F5B800", t: "FFF6D5", d: "0B2E6B", ic: "FaBaseballBall" },
+  inf: { m: "1050A8", t: "E6EEFA", d: "0D3F87", ic: "FaMitten" },
+  outf: { m: "3A9BDC", t: "E5F3FC", d: "17689F", ic: "FaExpandArrowsAlt" },
+  bat2: { m: "0B2E6B", t: "E7EBF3", d: "0B2E6B", ic: "FaHandshake" },
+  run: { m: "5C7A99", t: "EDF1F6", d: "3E5670", ic: "FaRunning" },
 };
-const NAVY = "13294B", RED = "E63946";
+const NAVY = "1050A8", RED = "F5B800", INK = "0B2E6B";
 async function panel(s, ic, big) {
   s.addShape(pres.shapes.PARALLELOGRAM, { x: 7.4, y: 0, w: 5.93, h: 7.5, fill: { color: NAVY }, line: { color: NAVY }, objectName: "panel" });
   s.addShape(pres.shapes.OVAL, { x: 9.15, y: 1.55, w: 3.2, h: 3.2, fill: { color: RED }, line: { color: RED }, objectName: "panel circle" });
-  s.addImage({ data: await icon(ic, HEX.lt1), x: 9.85, y: 2.25, w: 1.8, h: 1.8, altText: "icon", objectName: "panel icon" });
-  if (big) txt(s, big, { x: 7.95, y: 5.3, w: 3.95, h: 1.0, fontSize: 34, bold: true, italic: true, color: C.background1, align: "right", valign: "middle" });
+  s.addImage({ data: await icon(ic, INK), x: 9.85, y: 2.25, w: 1.8, h: 1.8, altText: "icon", objectName: "panel icon" });
+  if (big) txt(s, big, { x: 7.95, y: 5.3, w: 3.95, h: 1.0, fontSize: 34, bold: true, italic: true, color: RED, align: "right", valign: "middle" });
 }
 function label(s, t, y) {
-  txt(s, t, { x: 0.8, y, w: 6.5, h: 0.4, fontSize: 13, bold: true, color: RED, charSpacing: 3 });
+  txt(s, t, { x: 0.8, y, w: 6.5, h: 0.4, fontSize: 13, bold: true, color: NAVY, charSpacing: 3 });
 }
 async function secDeco(s, K, num) {
   label(s, "SECTION " + num, 1.35);
-  txt(s, num, { x: 0.8, y: 1.75, w: 4, h: 1.45, fontSize: 80, bold: true, italic: true, color: RED, valign: "bottom" });
+  txt(s, num, { x: 0.8, y: 1.75, w: 4, h: 1.45, fontSize: 80, bold: true, italic: true, color: NAVY, valign: "bottom" });
   await panel(s, K.ic, null);
 }
 const STAGE = {
@@ -167,17 +168,17 @@ pres.title = "視る力が変わると、プレーが変わる";
   const sp = [110, 120, 130, 140, 150];
   const tm = sp.map((v) => Math.round((18.44 / (v / 3.6)) * 100) / 100);
   s.addChart(pres.charts.BAR, [{ name: "到達時間（秒）", labels: sp.map((v) => v + "km/h"), values: tm }], {
-    x: 0.6, y: 2.0, w: 7.6, h: 4.7, barDir: "col", chartColors: ["C9D3E3", "AEBBD2", "8A9BBB", "E63946", "C9D3E3"],
+    x: 0.6, y: 2.0, w: 7.6, h: 4.7, barDir: "col", chartColors: ["C8D6EA", "A9BEDC", "86A3CE", "F5B800", "C8D6EA"],
     showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00\"秒\"", dataLabelFontSize: 14, dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt",
     valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 0.7, valGridLine: { style: "none" }, catGridLine: { style: "none" },
     catAxisLabelColor: HEX.dk1, catAxisLabelFontSize: 14, catAxisLabelFontFace: "+mn-lt", showLegend: false, barGapWidthPct: 60,
     showTitle: false,
   });
   card(s, 8.6, 2.0, 4.15, 4.7, NAVY, "stat card");
-  txt(s, "140km/hなら", { x: 8.95, y: 2.3, w: 3.5, h: 0.5, fontSize: 18, bold: true, color: "FF8A93" });
-  txt(s, [{ text: "約0.47", options: { fontSize: 60, bold: true, italic: true } }, { text: "秒", options: { fontSize: 24, bold: true } }], { x: 8.95, y: 2.85, w: 3.6, h: 1.2, color: C.background1, valign: "middle" });
+  txt(s, "140km/hなら", { x: 8.95, y: 2.3, w: 3.5, h: 0.5, fontSize: 18, bold: true, color: "FFD54F" });
+  txt(s, [{ text: "約0.47", options: { fontSize: 60, bold: true, italic: true } }, { text: "秒", options: { fontSize: 24, bold: true } }], { x: 8.95, y: 2.85, w: 3.6, h: 1.2, color: "FFC72C", valign: "middle" });
   txt(s, "この短い時間で、ボールを視て、球種やコースを判断し、スイングするかを決めています。", { x: 8.95, y: 4.2, w: 3.5, h: 1.4, fontSize: 15, lineSpacingMultiple: 1.2, color: C.background1 });
-  txt(s, "※空気抵抗やリリース位置を考えない単純計算です", { x: 8.95, y: 5.85, w: 3.6, h: 0.6, fontSize: 11, color: "C9D3E3" });
+  txt(s, "※空気抵抗やリリース位置を考えない単純計算です", { x: 8.95, y: 5.85, w: 3.6, h: 0.6, fontSize: 11, color: "D6E2F3" });
   s.addNotes("投手板から本塁までは18.44メートルです。これを球速で割ると、140キロのボールはおよそ0.47秒で届く計算になります。実際には、投手はプレートより前でボールを離しますし、ボールは空気抵抗で少しずつ遅くなるので、この数字はあくまで目安です。いずれにしても、打者はとても短い時間で、視ることと判断することを済ませているということを感じてもらえればと思います。");
 
   // 4 map
@@ -194,9 +195,9 @@ pres.title = "視る力が変わると、プレーが変わる";
   ];
   for (let i = 0; i < 6; i++) {
     const x = 0.6 + (i % 3) * 4.1, y = 2.05 + Math.floor(i / 3) * 2.4;
-    const K = mp[i][0] ? AREA[mp[i][0]] : { m: "6B7A8F", t: "F2F5FA", d: "3D4A5C", ic: "FaUsers" };
+    const K = mp[i][0] ? AREA[mp[i][0]] : { m: "6B7A8F", t: "F2F6FB", d: "3D4A5C", ic: "FaUsers" };
     card(s, x, y, 3.85, 2.2, K.t, "map " + i);
-    await iconCircle(s, x + 0.3, y + 0.3, 0.8, K.ic, K.m, K === AREA.run ? HEX.dk1 : HEX.lt1, mp[i][1]);
+    await iconCircle(s, x + 0.3, y + 0.3, 0.8, K.ic, K.m, HEX.lt1, mp[i][1]);
     txt(s, mp[i][1], { x: x + 1.3, y: y + 0.35, w: 2.4, h: 0.7, fontSize: 20, bold: true, color: K.d, valign: "middle" });
     txt(s, mp[i][2], { x: x + 0.3, y: y + 1.15, w: 3.4, h: 0.95, fontSize: 14, lineSpacingMultiple: 1.0 });
   }
@@ -244,7 +245,7 @@ pres.title = "視る力が変わると、プレーが変わる";
     s.addText(a.lead, { placeholder: "lead" });
     // scenes
     card(s, 0.6, 2.05, 4.3, 4.6, K.t, "scene card");
-    await iconCircle(s, 0.9, 2.3, 0.8, K.ic, K.m, a.k === "run" ? HEX.dk1 : HEX.lt1, a.name);
+    await iconCircle(s, 0.9, 2.3, 0.8, K.ic, K.m, HEX.lt1, a.name);
     txt(s, "こんな場面で", { x: 1.85, y: 2.4, w: 2.9, h: 0.6, fontSize: 19, bold: true, color: K.d, valign: "middle" });
     txt(s, bullets(a.scenes, { paraSpaceAfter: 14 }), { x: 0.95, y: 3.3, w: 3.75, h: 3.2, fontSize: 16, lineSpacingMultiple: 1.15 });
     // funcs
@@ -262,7 +263,7 @@ pres.title = "視る力が変わると、プレーが変わる";
     txt(s, a.drills.map((d, j) => ({ text: (j + 1) + "　" + d, options: { breakLine: j < a.drills.length - 1, paraSpaceAfter: 8, bold: true } })),
       { x: 9.5, y: 3.15, w: 3.1, h: 1.45, fontSize: 15, color: C.background1 });
     card(s, 9.45, 4.7, 3.05, 1.75, HEX.lt1, "tip");
-    txt(s, [{ text: "意識ポイント", options: { bold: true, color: RED, breakLine: true, fontSize: 13 } }, { text: a.tip, options: { fontSize: 14 } }],
+    txt(s, [{ text: "意識ポイント", options: { bold: true, color: NAVY, breakLine: true, fontSize: 13 } }, { text: a.tip, options: { fontSize: 14 } }],
       { x: 9.6, y: 4.8, w: 2.8, h: 1.6, lineSpacingMultiple: 1.1 });
     s.addNotes(a.lead + "。" + a.note);
   }
@@ -433,7 +434,7 @@ pres.title = "視る力が変わると、プレーが変わる";
   s.addText("まとめ", { placeholder: "title" });
   label(s, "SUMMARY", 1.55);
   s.addShape(pres.shapes.PARALLELOGRAM, { x: 8.6, y: 0, w: 4.73, h: 4.1, fill: { color: NAVY }, line: { color: NAVY }, objectName: "sum panel" });
-  s.addImage({ data: await icon("FaBaseballBall", HEX.lt1), x: 10.3, y: 1.15, w: 1.8, h: 1.8, altText: "ball", objectName: "sum icon" });
+  s.addImage({ data: await icon("FaBaseballBall", "FFC72C"), x: 10.3, y: 1.15, w: 1.8, h: 1.8, altText: "ball", objectName: "sum icon" });
   const sum = [["FaEye", "野球は、一瞬で視て決めるスポーツ"], ["FaUsers", "すき間時間とチーム機能で、無理なく続ける"], ["FaBalanceScale", "数値は前回の自分と比べ、正しく期待する"]];
   for (let i = 0; i < 3; i++) {
     const x = 0.8 + i * 4.0, K = Object.values(SC)[i];
