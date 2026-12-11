@@ -23,7 +23,7 @@ const THEME = { name: "Vision Lab", headFontFace: "Yu Gothic", bodyFontFace: "Yu
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
-pres.title = "ビジョントレーニングで高まる可能性がある身体機能";
+pres.title = "視る力が変わると、動きが変わる";
 pres.author = "ビジョンラボ（仮）";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
@@ -102,16 +102,16 @@ function bullets(items, o = {}) {
   // 1 Title
   section("はじめに");
   let s = slide("TITLE");
-  s.addText("ビジョントレーニングで\n高まる可能性がある身体機能", { placeholder: "title" });
-  s.addText("学校関係者・スポーツ指導者の皆さまへ\n見る力と身体のつながりを、ていねいに解説します", { placeholder: "body" });
+  s.addText("視る力が変わると、\n動きが変わる", { placeholder: "title" });
+  s.addText("学校とスポーツの現場で活かすビジョントレーニング\n学校関係者・スポーツ指導者の皆さまへ", { placeholder: "body" });
   txt(s, "ビジョンラボ（仮）", { x: 0.8, y: 6.3, w: 6, h: 0.5, fontSize: 16, color: C.accent1, bold: true });
   await bubbles(s);
-  s.addNotes("本日は、ビジョントレーニングによって高まる可能性がある身体機能について、学校の先生方やスポーツの指導者の方に向けてご説明します。専門的な内容も含みますが、できるだけ現場の場面に置き換えてお話しします。");
+  s.addNotes("本日のテーマは「視る力が変わると、動きが変わる」です。ビジョントレーニングによって高まる可能性がある身体機能について、学校の先生方やスポーツの指導者の方に向けてご説明します。専門的な内容も含みますが、できるだけ現場の場面に置き換えてお話しします。");
 
   // 2 Purpose
   s = slide("CONTENT");
   s.addText("この資料の目的と読み方", { placeholder: "title" });
-  s.addText("「見る力」がどのように身体の動きにつながるのかを、整理してお伝えします", { placeholder: "lead" });
+  s.addText("「視る力」がどのように身体の動きにつながるのかを、整理してお伝えします", { placeholder: "lead" });
   const p2 = [
     ["FaBullseye", "目的", "ビジョントレーニングで扱う12の機能を、仕組み・スポーツの場面・学校生活の場面に分けて説明します。"],
     ["FaUsers", "対象", "体育・部活動の指導者、養護教諭、学校管理職、地域スポーツのコーチの方を想定しています。"],
@@ -119,16 +119,20 @@ function bullets(items, o = {}) {
   ];
   for (let i = 0; i < 3; i++) {
     const x = 0.6 + i * 4.15;
-    card(s, x, 2.15, 3.85, 4.4, HEX.lt2, "purpose card " + i);
-    await iconCircle(s, x + 0.35, 2.5, 0.9, p2[i][0], HEX.accent1, HEX.lt1, "purpose " + i);
-    txt(s, p2[i][1], { x: x + 0.35, y: 3.6, w: 3.2, h: 0.5, fontSize: 20, bold: true, color: C.text2 });
-    txt(s, p2[i][2], { x: x + 0.35, y: 4.2, w: 3.2, h: 2.2, fontSize: 16, lineSpacingMultiple: 1.25 });
+    card(s, x, 2.05, 3.85, 3.75, HEX.lt2, "purpose card " + i);
+    await iconCircle(s, x + 0.35, 2.3, 0.8, p2[i][0], HEX.accent1, HEX.lt1, "purpose " + i);
+    txt(s, p2[i][1], { x: x + 1.3, y: 2.4, w: 2.3, h: 0.6, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
+    txt(s, p2[i][2], { x: x + 0.35, y: 3.35, w: 3.2, h: 2.3, fontSize: 16, lineSpacingMultiple: 1.25 });
   }
-  s.addNotes("最初に、この資料の立ち位置をお伝えします。ビジョントレーニングは魅力的な取り組みですが、効果の大きさには個人差があり、研究によって結果が分かれている部分もあります。ですので、この資料では一貫して「向上する可能性がある」という言い方をしています。過度な期待を持たせず、正しく活用していただくためです。");
+  card(s, 0.6, 6.0, 12.15, 0.75, YT, "definition band");
+  await iconCircle(s, 0.8, 6.07, 0.6, "FaEye", HEX.accent2, HEX.dk1, "definition");
+  txt(s, [{ text: "用語について　", options: { bold: true, color: C.text2 } }, { text: "この資料では、注意を向けてしっかり見る力のことを「視（み）る力」と呼びます。" }],
+    { x: 1.6, y: 6.0, w: 11.0, h: 0.75, fontSize: 16, valign: "middle" });
+  s.addNotes("最初に、この資料の立ち位置をお伝えします。ビジョントレーニングは魅力的な取り組みですが、効果の大きさには個人差があり、研究によって結果が分かれている部分もあります。ですので、この資料では一貫して「向上する可能性がある」という言い方をしています。過度な期待を持たせず、正しく活用していただくためです。また、この資料では、ただ目に入るのではなく、注意を向けてしっかり見る力のことを「視る力」と呼びます。「視」は視覚・視野・視線の「視」です。");
 
   // 3 Input-process-output
   s = slide("CONTENT");
-  s.addText("「見る」は眼だけの仕事ではありません", { placeholder: "title" });
+  s.addText("「視る」は眼だけの仕事ではありません", { placeholder: "title" });
   s.addText("眼でとらえ、脳で理解し、身体で応える。この3段階のどこかが遅れると、動きも遅れます", { placeholder: "lead" });
   const ipo = [
     ["FaEye", "入力", "眼でとらえる", "視線を動かす、周りを見る、動きに気づく", HEX.accent1],
@@ -143,7 +147,7 @@ function bullets(items, o = {}) {
     txt(s, ipo[i][3], { x: x + 0.2, y: 5.2, w: 3.0, h: 1.0, fontSize: 15, align: "center" });
     if (i < 2) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + 3.4, y: 2.85, w: 0.7, h: 0.45, fill: { color: HEX.accent2 }, line: { color: HEX.accent2 }, objectName: "arrow " + i });
   }
-  s.addNotes("「見る力」というと視力を思い浮かべがちですが、実際の運動では、眼で情報をとらえ、脳で意味を理解し、身体で動くという流れがひとつながりになっています。視力が良くても、情報の処理や身体への伝達に時間がかかれば、動き出しは遅れます。ビジョントレーニングは、この流れ全体に働きかけることをねらっています。");
+  s.addNotes("「視る力」というと視力を思い浮かべがちですが、実際の運動では、眼で情報をとらえ、脳で意味を理解し、身体で動くという流れがひとつながりになっています。視力が良くても、情報の処理や身体への伝達に時間がかかれば、動き出しは遅れます。ビジョントレーニングは、この流れ全体に働きかけることをねらっています。");
 
   // 4 Map
   s = slide("CONTENT");
@@ -306,7 +310,7 @@ function bullets(items, o = {}) {
   // sport table
   s = slide("CONTENT");
   s.addText("競技別に見た活用の例", { placeholder: "title" });
-  s.addText("競技によって、特に使われる見る力の組み合わせが異なります", { placeholder: "lead" });
+  s.addText("競技によって、特に使われる視る力の組み合わせが異なります", { placeholder: "lead" });
   const H = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: SC["活用"].d }, fontSize: 15 } });
   const rows = [
     [H("競技"), H("特に関わる機能"), H("場面の例")],
@@ -325,7 +329,7 @@ function bullets(items, o = {}) {
   s.addText("学校での活用場面", { placeholder: "title" });
   s.addText("短時間・省スペースで取り組めるため、さまざまな場面に組み込めます", { placeholder: "lead" });
   const sc = [
-    ["FaRunning", "体育の授業", "準備運動の一部として数分取り入れ、「見ること」を意識させるきっかけにします。"],
+    ["FaRunning", "体育の授業", "準備運動の一部として数分取り入れ、「視ること」を意識させるきっかけにします。"],
     ["FaTrophy", "部活動", "測定記録を残し、選手ごとの得意・苦手を把握します。チーム単位での記録の比較も可能です。"],
     ["FaShieldAlt", "安全教育", "周りを見る大切さを、体験を通して伝えます。周辺視野の体験は、気づきを促す教材になります。"],
     ["FaBookOpen", "学習場面との関わり", "読む・書き写す場面にも眼の動きは使われます。ただし学習面への効果は、現時点ではわかっていません。"],
@@ -367,7 +371,7 @@ function bullets(items, o = {}) {
   const ev = [["FaCheckCircle", "期待できること", HEX.accent1, [
     "練習したドリルの成績は、慣れや見方の工夫も含めて伸びやすい",
     "自分の見え方の特徴（左右差・苦手方向）を数字で知ることができる",
-    "「見ること」を意識するきっかけになり、練習の振り返りがしやすくなる",
+    "「視ること」を意識するきっかけになり、練習の振り返りがしやすくなる",
     "短い時間・少ないスペースで、楽しく取り組める"]],
     ["FaQuestionCircle", "まだわからないこと", HEX.accent3, [
     "画面上で伸びた力が、試合の成績にどこまで結びつくか（研究でも結果が分かれています）",
@@ -409,7 +413,7 @@ function bullets(items, o = {}) {
   dot(s, 9.1, 3.0, 0.7, HEX.accent2, "sum dot a");
   dot(s, 12.3, 0.7, 0.45, HEX.accent3, "sum dot b");
   dot(s, 12.1, 3.2, 0.35, HEX.accent4, "sum dot c");
-  const sum = [["FaEye", "見る力は、入力・処理・出力のひとつながり"], ["FaBalanceScale", "効果は「可能性」として、正しく期待する"], ["FaRedo", "同じ条件で測り、本人と変化を確かめる"]];
+  const sum = [["FaEye", "視る力は、入力・処理・出力のひとつながり"], ["FaBalanceScale", "効果は「可能性」として、正しく期待する"], ["FaRedo", "同じ条件で測り、本人と変化を確かめる"]];
   for (let i = 0; i < 3; i++) {
     const x = 0.8 + i * 4.0, K = Object.values(SC)[i];
     card(s, x, 4.45, 3.75, 1.45, K.t, "sum card " + i);
@@ -417,7 +421,7 @@ function bullets(items, o = {}) {
     txt(s, sum[i][1], { x: x + 1.25, y: 4.55, w: 2.35, h: 1.25, fontSize: 16, color: K.d, bold: true, valign: "middle" });
   }
   txt(s, "ご質問・ご相談は ビジョンラボ（仮） までお気軽にどうぞ", { x: 0.8, y: 6.3, w: 11, h: 0.5, fontSize: 15, color: C.accent6 });
-  s.addNotes("まとめです。見る力は眼だけでなく、脳と身体のつながりで成り立っています。効果は可能性として正しく期待し、同じ条件で測りながら、本人と一緒に変化を確かめていくことが大切です。ご清聴ありがとうございました。");
+  s.addNotes("まとめです。視る力が変わると、動きが変わる。視る力は眼だけでなく、脳と身体のつながりで成り立っています。効果は可能性として正しく期待し、同じ条件で測りながら、本人と一緒に変化を確かめていくことが大切です。ご清聴ありがとうございました。");
 
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
