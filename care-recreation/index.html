@@ -146,6 +146,19 @@
     background:var(--go); color:#fff; border:none; border-radius:20px; padding:18px; cursor:pointer;
   }
 
+  /* ---------- 指折り ---------- */
+  .fingerRow{ display:flex; align-items:center; justify-content:center; gap:clamp(10px,3vmin,40px); height:100%; max-height:100%; }
+  .handBox{ display:flex; flex-direction:column; align-items:center; gap:4px; transition:opacity .3s; height:100%; justify-content:center; }
+  .handBox svg{ height:min(40vh,320px); width:auto; }
+  .handBox.dim{ opacity:.25; }
+  .handBox b{ font-size:clamp(22px,4vmin,40px); color:var(--hand); }
+  .fingerNum{ font-size:clamp(90px,22vmin,220px); font-weight:800; color:var(--hand); min-width:1.2em; text-align:center; line-height:1; }
+  .kira{ position:relative; display:flex; align-items:center; justify-content:center; width:min(70vmin,560px); height:100%; }
+  .kira .icon{ animation:wiggle .35s ease-in-out infinite alternate; }
+  .kira i{ position:absolute; font-style:normal; font-size:clamp(36px,8vmin,80px); animation:twinkle 1s ease-in-out infinite; }
+  @keyframes wiggle{ from{ transform:rotate(-7deg); } to{ transform:rotate(7deg); } }
+  @keyframes twinkle{ 0%,100%{ transform:scale(.4); opacity:.2; } 50%{ transform:scale(1.15); opacity:1; } }
+
   /* ---------- 終わりのふりかえり ---------- */
   .moodWrap{ display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vmin,16px); }
   .moodWrap .icon{ font-size:clamp(56px,12vmin,120px); }
@@ -176,7 +189,7 @@
   #logCopyBox{ width:100%; min-height:160px; font:inherit; font-size:15px; margin-bottom:12px; display:none; }
 
   @media (prefers-reduced-motion: reduce){
-    .pop, .bump{ animation:none; }
+    .pop, .bump, .kira .icon, .kira i{ animation:none; }
   }
 </style>
 </head>
@@ -573,6 +586,7 @@
   add({ cat:'seated', type:'move', icon:'🌀', reps:6, text:'足首をぐるっと回す', sub:'片足ずつ、つま先で円をかきます' });
 
   // ---- 手と指 ----
+  add({ cat:'hand', type:'fingers', special:true, text:'指折り数えて、バンザイ キラキラ', sub:'両手 → 右手 → 左手の順に、指を折って数えます' });
   add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'グーとパーをくり返す', sub:'パーで指を大きく開きます' });
   add({ cat:'hand', type:'move', icon:'🖐️', reps:10, text:'指を1本ずつ折って数える', sub:'親指から小指へ、また開いていきます' });
   add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'右手はグー、左手はパー。合図で入れかえ！', sub:'かけ声のたびに左右を入れかえます' });
@@ -650,7 +664,8 @@
       r.push(breaths[0]);                                   // 準備：呼吸
       r = r.concat([orientFixed[2], orientFixed[3]]);       // 曜日・季節
       r = r.concat(pickCat(p,'seated',4));                  // 座って体操
-      r = r.concat(pickCat(p,'hand',2));                    // 手と指
+      r = r.concat(p.filter(function(i){ return i.type === 'fingers'; }));
+      r = r.concat(pickCat(p.filter(function(i){ return i.type !== 'fingers'; }),'hand',1));                    // 手と指
       r = r.concat(pickCat(p,'eye',2));                     // 目と手
       r = r.concat(pickCat(p,'brain',3));                   // 頭の体操
       r = r.concat(pickCat(p,'smile',2));                   // 笑顔と声
@@ -683,6 +698,7 @@
       case 'stroop': body = it.n * s.beat * 3.2; break;
       case 'quiz': body = s.beat * 7; break;
       case 'talk': body = it.lines.length * s.beat * 2.5 + s.beat; break;
+      case 'fingers': body = fingerBeats() * s.beat * 1.15; break;
     }
     return ready + body + s.rest;
   }
@@ -735,6 +751,8 @@
         v.innerHTML = '<div class="big" id="stroopWord">あか</div>'; break;
       case 'quiz':
         v.innerHTML = '<div class="icon pop">🤔</div>'; break;
+      case 'fingers':
+        v.innerHTML = fingerMarkup(5, 5, false, false, ''); break;
       case 'mouth':
         v.innerHTML = '<div class="answer pop" id="mouthChar" style="color:'+CAT_HEX[it.cat]+'">'+it.disp.join('・')+'</div>'; break;
       default:
@@ -760,6 +778,46 @@
     { k:'みどり', word:'みどり', hex:'#1f8a3b' },
     { k:'くろ',   word:'くろ',   hex:'#222222' }
   ];
+
+  // ---- 指折り：手の絵（n本の指を立てる。1は人さし指、4は親指を折る）----
+  var FINGER_VOICE = { 1:'いち', 2:'に', 3:'さん', 4:'よん', 5:'ご' };
+  function handSvg(n, side){
+    var up = { thumb:n>=5, index:n>=1, middle:n>=2, ring:n>=3, little:n>=4 };
+    var skin = '#f6c9a0', fold = '#e2a77a', edge = '#b97a4e';
+    var f = [ ['index',30,52], ['middle',49,60], ['ring',68,54], ['little',87,42] ];
+    var g = f.map(function(x){
+      var h = up[x[0]] ? x[2] : 12, y = up[x[0]] ? 74 - x[2] : 66;
+      return '<rect x="'+x[1]+'" y="'+y+'" width="16" height="'+(h+10)+'" rx="8" fill="'+(up[x[0]]?skin:fold)+'" stroke="'+edge+'" stroke-width="2.5"/>';
+    }).join('');
+    var thumb = up.thumb
+      ? '<rect x="16" y="82" width="18" height="50" rx="9" fill="'+skin+'" stroke="'+edge+'" stroke-width="2.5" transform="rotate(-32 33 130)"/>'
+      : '<rect x="30" y="98" width="44" height="15" rx="7.5" fill="'+fold+'" stroke="'+edge+'" stroke-width="2.5"/>';
+    var palm = '<rect x="26" y="70" width="80" height="78" rx="22" fill="'+skin+'" stroke="'+edge+'" stroke-width="2.5"/>';
+    var inner = up.thumb ? (thumb + g + palm) : (g + palm + thumb);   // 立てた親指は手のひらの下に、折った親指は上に描く
+    // 右手は親指が内側（画面中央）に来るよう、そのまま。左手は左右反転。
+    var body = side === 'left' ? '<g transform="translate(130,0) scale(-1,1)">'+inner+'</g>' : inner;
+    return '<svg viewBox="-12 0 154 160" overflow="visible" aria-hidden="true">'+body+'</svg>';
+  }
+  function fingerMarkup(L, R, dimL, dimR, num){
+    return '<div class="fingerRow">' +
+      '<div class="handBox'+(dimL?' dim':'')+'" id="handL">'+handSvg(L,'left')+'<b>左手</b></div>' +
+      '<div class="fingerNum" id="fingerNum">'+(num||'')+'</div>' +
+      '<div class="handBox'+(dimR?' dim':'')+'" id="handR">'+handSvg(R,'right')+'<b>右手</b></div></div>';
+  }
+  // 流れ：両手 5→1→5、右手 5→1、左手 1→5、バンザイ、キラキラ
+  function fingerEvents(){
+    var ev = [];
+    ev.push({ k:'intro', hand:'both', say:'りょうてで', label:'両手で　5 → 1 → 5' });
+    [5,4,3,2,1,2,3,4,5].forEach(function(n){ ev.push({ k:'count', hand:'both', n:n }); });
+    ev.push({ k:'intro', hand:'right', say:'みぎてで', label:'右手で　5 → 1' });
+    [5,4,3,2,1].forEach(function(n){ ev.push({ k:'count', hand:'right', n:n }); });
+    ev.push({ k:'intro', hand:'left', say:'ひだりてで', label:'左手で　1 → 5' });
+    [1,2,3,4,5].forEach(function(n){ ev.push({ k:'count', hand:'left', n:n }); });
+    ev.push({ k:'banzai', beats:2 });
+    ev.push({ k:'kira', beats:3 });
+    return ev;
+  }
+  function fingerBeats(){ return fingerEvents().reduce(function(a,e){ return a + (e.beats || 1); }, 0); }
 
   // ---- 種目ごとの進め方 ----
   function runItem(it, done){
@@ -911,6 +969,52 @@
           speak(ans.say, 0.9);
         });
         after(beat*7, done);
+        break;
+      }
+
+      case 'fingers': {
+        var fb = beat * 1.15, evs = fingerEvents(), L = 5, R = 5, at = 0, ci = 0;
+        var nCount = evs.filter(function(e){ return e.k === 'count'; }).length;
+        buildDots(nCount);
+        evs.forEach(function(e){
+          var start = at;
+          at += (e.beats || 1) * fb;
+          if(e.k === 'intro'){
+            after(start, function(){
+              v.innerHTML = fingerMarkup(L, R, e.hand === 'right', e.hand === 'left', '');
+              exEls.sub.textContent = e.label;
+              speak(e.say, 0.9);
+            });
+          } else if(e.k === 'count'){
+            var myDot = ci++;
+            after(start, function(){
+              if(e.hand !== 'right') L = e.n;
+              if(e.hand !== 'left')  R = e.n;
+              v.innerHTML = fingerMarkup(L, R, e.hand === 'right', e.hand === 'left', e.n);
+              restartAnim($('fingerNum'), 'bump');
+              if(e.hand !== 'right') restartAnim($('handL'), 'bump');
+              if(e.hand !== 'left')  restartAnim($('handR'), 'bump');
+              fillDot(myDot); tick();
+              speak(FINGER_VOICE[e.n], 1.0);
+            });
+          } else if(e.k === 'banzai'){
+            after(start, function(){
+              v.innerHTML = '<div class="kira"><div class="icon pop">🙌</div></div>';
+              exEls.sub.textContent = '両手を上げて、バンザーイ！';
+              goSound(); speak('ばんざーい', 0.95);
+            });
+          } else if(e.k === 'kira'){
+            after(start, function(){
+              var pos = [[8,20],[82,14],[18,70],[76,72],[48,4],[50,86],[4,46],[90,44]];
+              v.innerHTML = '<div class="kira"><div class="icon">🙌</div>' +
+                pos.map(function(q,i){ return '<i style="left:'+q[0]+'%;top:'+q[1]+'%;animation-delay:'+(i*0.12)+'s">✨</i>'; }).join('') + '</div>';
+              exEls.sub.textContent = '手を上げたまま、指をキラキラキラキラー ✨';
+              speak('きらきら、きらきらー', 0.95);
+              for(var t=1;t<=5;t++){ (function(t){ after(t*fb*0.5, function(){ tone(1200 + t*120, 0.12, 'sine', 0.1); }); })(t); }
+            });
+          }
+        });
+        after(at, done);
         break;
       }
 
