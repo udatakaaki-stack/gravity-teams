@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>目・手・声の いきいき体操</title>
-<meta name="claude:search" content="介護レクリエーション用の体操ツール。画面の絵と大きな文字、日本語の音声のかけ声に合わせて、座ったままの体操、手指体操、口の体操（パタカラ）、なぞり運動、脳トレ、後出しじゃんけんを行う。高齢者施設のデイサービスや集団体操で、プロジェクターやテレビに映して使う。">
+<meta name="claude:search" content="介護レクリエーション用の体操ツール。すべて座ったまま、日本語の文字と音声のかけ声に合わせて、手指体操、口の体操（パタカラ）、なぞり運動、頭の体操、笑顔と声、後出しじゃんけんを行う。ほめ言葉や安心の声かけ、終わりの気分のふりかえり、実施記録とメモの機能がある。">
 <style>
   :root{
     --bg:#fdf8ef; --bg2:#f4ecdd; --card:#ffffff; --line:#e3d5bd;
     --ink:#2b2730; --sub:#5a5361;
-    --breath:#1f7a9c; --orient:#b5492f; --seated:#8f5500; --stand:#b0263f;
+    --breath:#1f7a9c; --orient:#b5492f; --seated:#8f5500; --stand:#b0263f; --smile:#c2410c;
     --hand:#5a4dbf; --eye:#1f6fb8; --brain:#2b7a47; --mouth:#a33f7f;
     --go:#2b7a47; --ready:#f2c14e; --rest:#1f7a9c;
   }
@@ -146,6 +146,35 @@
     background:var(--go); color:#fff; border:none; border-radius:20px; padding:18px; cursor:pointer;
   }
 
+  /* ---------- 終わりのふりかえり ---------- */
+  .moodWrap{ display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vmin,16px); }
+  .moodWrap .icon{ font-size:clamp(56px,12vmin,120px); }
+  .moodQ{ font-size:clamp(22px,4vmin,40px); font-weight:800; }
+  .moods{ display:flex; gap:clamp(10px,2vmin,20px); flex-wrap:wrap; justify-content:center; }
+  .moodBtn{
+    display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;
+    background:#fff; border:4px solid var(--line); border-radius:24px; padding:12px 22px;
+    font-size:clamp(18px,2.8vmin,26px); font-weight:800; color:var(--ink); min-width:140px;
+  }
+  .moodBtn span{ font-size:clamp(44px,8vmin,80px); line-height:1.1; }
+  .moodBtn.chosen{ border-color:var(--go); background:#e9f6ee; }
+  .staffNote{ font-size:clamp(14px,2vmin,18px); color:var(--sub); font-weight:700; }
+
+  /* ---------- きろく ---------- */
+  .logWrap{ flex:1 1 auto; min-height:0; overflow:auto; width:100%; max-width:1000px; margin:0 auto; padding:6px 18px 24px; }
+  .logHead{ display:flex; gap:16px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px; }
+  .logHead h2{ margin:0 0 6px; font-size:clamp(24px,3.6vmin,34px); }
+  .logHead p{ margin:0; color:var(--sub); font-size:clamp(15px,2vmin,18px); line-height:1.7; max-width:620px; }
+  .logBtns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .logBtns button{ font-size:17px; font-weight:700; min-height:50px; padding:8px 18px; border-radius:999px; border:2px solid var(--line); background:#fbf3e4; color:var(--ink); cursor:pointer; }
+  .logItem{ background:#fff; border:2px solid var(--line); border-radius:18px; padding:14px 16px; margin-bottom:10px; }
+  .logTop{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-weight:800; font-size:clamp(16px,2.2vmin,20px); }
+  .logMeta{ color:var(--sub); font-weight:700; margin:4px 0 8px; font-size:clamp(15px,2vmin,18px); }
+  .logItem input{ width:100%; font:inherit; font-size:17px; padding:10px 12px; border:2px solid var(--line); border-radius:12px; }
+  .logDel{ background:none; border:none; color:var(--stand); font-weight:700; font-size:16px; cursor:pointer; min-height:36px; }
+  .logEmpty{ color:var(--sub); font-size:20px; text-align:center; padding:40px 0; }
+  #logCopyBox{ width:100%; min-height:160px; font:inherit; font-size:15px; margin-bottom:12px; display:none; }
+
   @media (prefers-reduced-motion: reduce){
     .pop, .bump{ animation:none; }
   }
@@ -163,7 +192,8 @@
     <ul>
       <li>当日の体調（顔色、血圧、熱、痛み）を確認してください。</li>
       <li>椅子には深く腰かけ、足の裏を床にしっかりつけます。肘かけ付きの安定した椅子がおすすめです。</li>
-      <li>「立って体操」は、初期設定では出てきません。見守りの職員がそばにいる時だけ、姿勢の設定を「立位もふくむ」にしてください。</li>
+      <li>すべての種目は、椅子に座ったまま行います。車いすの方は、ブレーキをかけてから参加してください。</li>
+      <li>うまくできなくても大丈夫です。「見ているだけ」「声だけ」の参加も、笑顔でほめて迎えてください。</li>
       <li>痛み、息切れ、めまい、気分の悪さが出たら、すぐに中止します。</li>
       <li>息を止めずに、声を出しながら行うと安全です。</li>
       <li>終わったら水分補給をうながしてください。</li>
@@ -180,6 +210,7 @@
     <button class="tab active" data-mode="modeExercise">💪 体操タイム</button>
     <button class="tab" data-mode="modeTrace">👁️✋🗣️ なぞって体操</button>
     <button class="tab" data-mode="modeJanken">✊ 後出しじゃんけん</button>
+    <button class="tab" data-mode="modeLog">📒 きろく</button>
   </div>
   <div class="topRight">
     <span class="pill" id="counter">0 / 0</span>
@@ -199,7 +230,6 @@
     <div class="visual" id="exVisual"><div class="icon">🌸</div></div>
     <div class="mainText" id="exMain">「はじめる」を押してください</div>
     <div class="subText" id="exSub"></div>
-    <div class="enText" id="exEn"></div>
     <div class="dots" id="exDots"></div>
   </div>
   <div class="controls">
@@ -209,22 +239,16 @@
       <button id="exShuffle">並べかえ 🔀</button>
       <span class="setting">コース
         <select id="exCourse" data-save>
-          <option value="recommend" selected>おすすめの流れ（準備→体操→整理）</option>
+          <option value="recommend" selected>おすすめの流れ（あいさつ→体操→ふりかえり）</option>
           <option value="all">ぜんぶ（ランダム）</option>
           <option value="seated">座って体操</option>
-          <option value="stand">立って体操（椅子につかまる）</option>
           <option value="hand">手と指の体操</option>
           <option value="eye">目と手（なぞる）</option>
-          <option value="brain">脳トレ（ながら運動）</option>
+          <option value="brain">頭の体操（ながら運動）</option>
           <option value="mouth">お口の体操</option>
+          <option value="smile">笑顔と声</option>
           <option value="orient">今日のこと（日付・季節）</option>
           <option value="breath">呼吸・リラックス</option>
-        </select>
-      </span>
-      <span class="setting">姿勢
-        <select id="exPosture" data-save>
-          <option value="seated" selected>座ったまま</option>
-          <option value="stand">立位もふくむ（見守りあり）</option>
         </select>
       </span>
       <span class="setting">種目数
@@ -248,16 +272,16 @@
           <option value="off">なし</option>
         </select>
       </span>
-      <span class="setting">脳トレのヒント
+      <span class="setting">頭の体操のヒント
         <select id="exHint" data-save>
           <option value="on" selected>あり</option>
           <option value="off">なし</option>
         </select>
       </span>
-      <span class="setting">英語
-        <select id="exLang" data-save>
-          <option value="ja" selected>日本語のみ</option>
-          <option value="jaen">英語も表示</option>
+      <span class="setting">ほめ言葉
+        <select id="exPraise" data-save>
+          <option value="on" selected>あり</option>
+          <option value="off">なし</option>
         </select>
       </span>
     </div>
@@ -337,6 +361,24 @@
         </select>
       </span>
     </div>
+  </div>
+</section>
+
+<!-- ======== きろく ======== -->
+<section class="mode" id="modeLog">
+  <div class="logWrap">
+    <div class="logHead">
+      <div>
+        <h2>実施のきろく</h2>
+        <p>体操やじゃんけんを最後まで行うと、自動で記録されます。参加の様子や気づいたことをメモに残せば、申し送りや次回のフォローに使えます。記録はこの端末のブラウザの中だけに保存され、外には送られません。</p>
+      </div>
+      <div class="logBtns">
+        <button id="logCopy">記録をコピー</button>
+        <button id="logClear">すべて消す</button>
+      </div>
+    </div>
+    <textarea id="logCopyBox" readonly></textarea>
+    <div id="logList"></div>
   </div>
 </section>
 
@@ -433,16 +475,16 @@
      なぞる形（SVG）
      ================================================================ */
   var SHAPES = {
-    wave:     { name:'なみ',     en:'Wave',     d:'M20,150 Q80,60 150,150 T280,150' },
-    mountain: { name:'やま',     en:'Mountain', d:'M20,220 L90,80 L150,220 L220,80 L280,220' },
-    circle:   { name:'まる',     en:'Circle',   d:'M150,50 A100,100 0 1 1 150,250 A100,100 0 1 1 150,50' },
-    rainbow:  { name:'にじ',     en:'Rainbow',  d:'M40,220 A110,110 0 0 1 260,220' },
-    zigzag:   { name:'ギザギザ', en:'Zigzag',   d:'M20,150 L70,80 L120,150 L170,80 L220,150 L270,80' },
-    square:   { name:'しかく',   en:'Square',   d:'M70,70 L230,70 L230,230 L70,230 Z' },
-    triangle: { name:'さんかく', en:'Triangle', d:'M150,60 L240,230 L60,230 Z' },
-    loop:     { name:'8の字',    en:'Figure eight', d:'M60,150 C60,100 140,100 150,150 C160,200 240,200 240,150 C240,100 160,100 150,150 C140,200 60,200 60,150 Z' },
-    heart:    { name:'ハート',   en:'Heart',    d:'M150,90 C120,40 40,60 40,120 C40,180 100,210 150,260 C200,210 260,180 260,120 C260,60 180,40 150,90 Z' },
-    star:     { name:'ほし',     en:'Star',     d:'M150,40 L172,110 L245,110 L186,152 L208,222 L150,180 L92,222 L114,152 L55,110 L128,110 Z' }
+    wave:     { name:'なみ',     d:'M20,150 Q80,60 150,150 T280,150' },
+    mountain: { name:'やま', d:'M20,220 L90,80 L150,220 L220,80 L280,220' },
+    circle:   { name:'まる',   d:'M150,50 A100,100 0 1 1 150,250 A100,100 0 1 1 150,50' },
+    rainbow:  { name:'にじ',  d:'M40,220 A110,110 0 0 1 260,220' },
+    zigzag:   { name:'ギザギザ',   d:'M20,150 L70,80 L120,150 L170,80 L220,150 L270,80' },
+    square:   { name:'しかく',   d:'M70,70 L230,70 L230,230 L70,230 Z' },
+    triangle: { name:'さんかく', d:'M150,60 L240,230 L60,230 Z' },
+    loop:     { name:'8の字', d:'M60,150 C60,100 140,100 150,150 C160,200 240,200 240,150 C240,100 160,100 150,150 C140,200 60,200 60,150 Z' },
+    heart:    { name:'ハート',    d:'M150,90 C120,40 40,60 40,120 C40,180 100,210 150,260 C200,210 260,180 260,120 C260,60 180,40 150,90 Z' },
+    star:     { name:'ほし',     d:'M150,40 L172,110 L245,110 L186,152 L208,222 L150,180 L92,222 L114,152 L55,110 L128,110 Z' }
   };
   var SHAPE_ORDER = ['wave','mountain','circle','rainbow','zigzag','square','triangle','loop','heart','star'];
 
@@ -485,92 +527,97 @@
     breath:{ label:'呼吸',       color:'var(--breath)' },
     orient:{ label:'今日のこと', color:'var(--orient)' },
     seated:{ label:'座って体操', color:'var(--seated)' },
-    stand: { label:'立って体操', color:'var(--stand)'  },
+    smile: { label:'笑顔と声',   color:'var(--smile)'  },
+    greet: { label:'ごあいさつ', color:'var(--smile)'  },
     hand:  { label:'手と指',     color:'var(--hand)'   },
     eye:   { label:'目と手',     color:'var(--eye)'    },
-    brain: { label:'脳トレ',     color:'var(--brain)'  },
+    brain: { label:'頭の体操',   color:'var(--brain)'  },
     mouth: { label:'お口の体操', color:'var(--mouth)'  }
   };
-  var CAT_HEX = { breath:'#1f7a9c', orient:'#b5492f', seated:'#8f5500', stand:'#b0263f', hand:'#5a4dbf', eye:'#1f6fb8', brain:'#2b7a47', mouth:'#a33f7f' };
+  var CAT_HEX = { breath:'#1f7a9c', orient:'#b5492f', seated:'#8f5500', smile:'#c2410c', greet:'#c2410c', hand:'#5a4dbf', eye:'#1f6fb8', brain:'#2b7a47', mouth:'#a33f7f' };
 
   var BANK = [];
   function add(o){ BANK.push(o); }
 
   // ---- 呼吸 ----
-  add({ cat:'breath', type:'breath', icon:'🌬️', reps:3, text:'ゆっくり深呼吸', sub:'鼻から吸って、口から細く長く吐きます', en:'Take a deep breath' });
-  add({ cat:'breath', type:'breath', icon:'🙆', reps:3, text:'腕を広げて深呼吸', sub:'吸いながら腕を広げ、吐きながら下ろします', en:'Open your arms and breathe' });
+  add({ cat:'breath', type:'breath', icon:'🌬️', reps:3, text:'ゆっくり深呼吸', sub:'鼻から吸って、口から細く長く吐きます' });
+  add({ cat:'breath', type:'breath', icon:'🙆', reps:3, text:'腕を広げて深呼吸', sub:'吸いながら腕を広げ、吐きながら下ろします' });
 
   // ---- 今日のこと（見当識）----
   var WEEK = ['日','月','火','水','木','金','土'];
-  var WEEK_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  var MONTH_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   function season(m){ return (m>=3&&m<=5)?'春':(m>=6&&m<=8)?'夏':(m>=9&&m<=11)?'秋':'冬'; }
   var SEASON_THINGS = { '春':'さくら、たけのこ、いちご など', '夏':'ひまわり、すいか、うちわ など', '秋':'もみじ、くり、さつまいも など', '冬':'みかん、はくさい、こたつ など' };
-  var SEASON_EN = { '春':'Spring', '夏':'Summer', '秋':'Autumn', '冬':'Winter' };
-  add({ cat:'orient', type:'quiz', text:'今日は 何月 でしょう？', en:'What month is it?',
-        a:function(){ var m=new Date().getMonth()+1; return { show:m+'月', say:m+'がつ です', en:MONTH_EN[m-1] }; } });
-  add({ cat:'orient', type:'quiz', text:'今日は 何日 でしょう？', en:'What is the date today?',
-        a:function(){ var d=new Date().getDate(); return { show:d+'日', say:d+'にち です', en:'The '+d+(d%10===1&&d!==11?'st':d%10===2&&d!==12?'nd':d%10===3&&d!==13?'rd':'th') }; } });
-  add({ cat:'orient', type:'quiz', text:'今日は 何曜日 でしょう？', en:'What day is it today?',
-        a:function(){ var w=new Date().getDay(); return { show:WEEK[w]+'曜日', say:WEEK[w]+'ようび です', en:WEEK_EN[w] }; } });
-  add({ cat:'orient', type:'quiz', text:'今の季節は 何でしょう？', en:'What season is it now?',
-        a:function(){ var s=season(new Date().getMonth()+1); return { show:s, say:s+' です', en:SEASON_EN[s] }; } });
-  add({ cat:'orient', type:'quiz', text:'この季節のもの、何が思いうかびますか？', en:'What reminds you of this season?',
-        a:function(){ var s=season(new Date().getMonth()+1); return { show:SEASON_THINGS[s], say:SEASON_THINGS[s].replace(' など',' などがありますね'), en:'' }; } });
+  add({ cat:'orient', type:'quiz', text:'今日は 何月 でしょう？',
+        a:function(){ var m=new Date().getMonth()+1; return { show:m+'月', say:m+'がつ です' }; } });
+  add({ cat:'orient', type:'quiz', text:'今日は 何日 でしょう？',
+        a:function(){ var d=new Date().getDate(); return { show:d+'日', say:d+'にち です' }; } });
+  add({ cat:'orient', type:'quiz', text:'今日は 何曜日 でしょう？',
+        a:function(){ var w=new Date().getDay(); return { show:WEEK[w]+'曜日', say:WEEK[w]+'ようび です' }; } });
+  add({ cat:'orient', type:'quiz', text:'今の季節は 何でしょう？',
+        a:function(){ var s=season(new Date().getMonth()+1); return { show:s, say:s+' です' }; } });
+  add({ cat:'orient', type:'quiz', text:'この季節のもの、何が思いうかびますか？',
+        a:function(){ var s=season(new Date().getMonth()+1); return { show:SEASON_THINGS[s], say:SEASON_THINGS[s].replace(' など',' などがありますね') }; } });
 
   // ---- 座って体操 ----
-  add({ cat:'seated', type:'move', icon:'🙆', reps:4, text:'両腕を上にのばす', sub:'吐きながら、ゆっくり下ろします', en:'Reach up high' });
-  add({ cat:'seated', type:'move', icon:'🤷', reps:4, text:'肩をすくめて、ストンと下ろす', sub:'肩を耳に近づけてから力をぬきます', en:'Shrug and drop your shoulders' });
-  add({ cat:'seated', type:'move', icon:'🔄', reps:4, text:'肩を前から後ろへ回す', sub:'大きく、ゆっくり回します', en:'Roll your shoulders back' });
-  add({ cat:'seated', type:'move', icon:'🙂', reps:4, text:'首をゆっくり右・左にかたむける', sub:'痛くない範囲で、反動をつけずに', en:'Tilt your head gently' });
-  add({ cat:'seated', type:'move', icon:'👣', reps:8, text:'座ったまま足ぶみ', sub:'太ももをしっかり上げましょう', en:'March in your seat' });
-  add({ cat:'seated', type:'move', icon:'🦶', reps:8, text:'かかとを上げ下げ', sub:'つま先は床につけたまま', en:'Heel raises' });
-  add({ cat:'seated', type:'move', icon:'🦶', reps:8, text:'つま先を上げ下げ', sub:'かかとは床につけたまま', en:'Toe raises' });
-  add({ cat:'seated', type:'move', icon:'🦵', reps:6, text:'ひざをのばして、ゆっくり下ろす', sub:'右と左、交互に行います', en:'Straighten one knee at a time' });
-  add({ cat:'seated', type:'move', icon:'↔️', reps:4, text:'上半身を左右にひねる', sub:'背もたれから背中を少しはなして', en:'Twist your upper body' });
-  add({ cat:'seated', type:'move', icon:'👏', reps:8, text:'胸の前と頭の上で、交互に手をたたく', sub:'腕を大きく動かしましょう', en:'Clap in front, then up high' });
-  add({ cat:'seated', type:'move', icon:'💪', reps:5, text:'ひざを閉じて、ぎゅっと力を入れる', sub:'息を止めずに、数を声に出して', en:'Squeeze your knees together' });
-  add({ cat:'seated', type:'move', icon:'🌀', reps:6, text:'足首をぐるっと回す', sub:'片足ずつ、つま先で円をかきます', en:'Circle your ankles' });
-
-  // ---- 立って体操（椅子の背につかまる。見守りが必要）----
-  add({ cat:'stand', stand:true, type:'move', icon:'🪑', reps:8, text:'椅子につかまって、かかとの上げ下げ', sub:'背すじをのばしたまま', en:'Hold the chair, heel raises' });
-  add({ cat:'stand', stand:true, type:'move', icon:'🦩', reps:5, text:'椅子につかまって、片足立ち', sub:'足を少し浮かせるだけで十分です。左右行います', en:'Stand on one leg, holding the chair' });
-  add({ cat:'stand', stand:true, type:'move', icon:'🧍', reps:4, text:'椅子から立って、ゆっくり座る', sub:'おじぎをするように前かがみで立ち上がります', en:'Stand up and sit down slowly' });
-  add({ cat:'stand', stand:true, type:'move', icon:'↔️', reps:6, text:'椅子につかまって、足を横に開く', sub:'体はまっすぐのまま。左右交互に', en:'Lift your leg to the side' });
-  add({ cat:'stand', stand:true, type:'move', icon:'👣', reps:8, text:'椅子につかまって足ぶみ', sub:'ももを無理のない高さまで', en:'March in place, holding the chair' });
-  add({ cat:'stand', stand:true, type:'move', icon:'🪑', reps:5, text:'椅子につかまって、ひざを軽く曲げのばし', sub:'ひざがつま先より前に出ないように', en:'Mini squats, holding the chair' });
+  add({ cat:'seated', type:'move', icon:'🙆', reps:4, text:'両腕を上にのばす', sub:'吐きながら、ゆっくり下ろします' });
+  add({ cat:'seated', type:'move', icon:'🤷', reps:4, text:'肩をすくめて、ストンと下ろす', sub:'肩を耳に近づけてから力をぬきます' });
+  add({ cat:'seated', type:'move', icon:'🔄', reps:4, text:'肩を前から後ろへ回す', sub:'大きく、ゆっくり回します' });
+  add({ cat:'seated', type:'move', icon:'🙂', reps:4, text:'首をゆっくり右・左にかたむける', sub:'痛くない範囲で、反動をつけずに' });
+  add({ cat:'seated', type:'move', icon:'👣', reps:8, text:'座ったまま足ぶみ', sub:'太ももをしっかり上げましょう' });
+  add({ cat:'seated', type:'move', icon:'🦶', reps:8, text:'かかとを上げ下げ', sub:'つま先は床につけたまま' });
+  add({ cat:'seated', type:'move', icon:'🦶', reps:8, text:'つま先を上げ下げ', sub:'かかとは床につけたまま' });
+  add({ cat:'seated', type:'move', icon:'🦵', reps:6, text:'ひざをのばして、ゆっくり下ろす', sub:'右と左、交互に行います' });
+  add({ cat:'seated', type:'move', icon:'↔️', reps:4, text:'上半身を左右にひねる', sub:'背もたれから背中を少しはなして' });
+  add({ cat:'seated', type:'move', icon:'👏', reps:8, text:'胸の前と頭の上で、交互に手をたたく', sub:'腕を大きく動かしましょう' });
+  add({ cat:'seated', type:'move', icon:'💪', reps:5, text:'ひざを閉じて、ぎゅっと力を入れる', sub:'息を止めずに、数を声に出して' });
+  add({ cat:'seated', type:'move', icon:'🌀', reps:6, text:'足首をぐるっと回す', sub:'片足ずつ、つま先で円をかきます' });
 
   // ---- 手と指 ----
-  add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'グーとパーをくり返す', sub:'パーで指を大きく開きます', en:'Make a fist, then open wide' });
-  add({ cat:'hand', type:'move', icon:'🖐️', reps:10, text:'指を1本ずつ折って数える', sub:'親指から小指へ、また開いていきます', en:'Count by folding your fingers' });
-  add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'右手はグー、左手はパー。合図で入れかえ！', sub:'かけ声のたびに左右を入れかえます', en:'Right fist, left open. Switch!' });
-  add({ cat:'hand', type:'move', icon:'✌️', reps:9, text:'グー・チョキ・パーを順番に', sub:'両手で同じ形を出します', en:'Rock, scissors, paper in order' });
-  add({ cat:'hand', type:'move', icon:'👌', reps:8, text:'親指と指先をくっつけて、順番に輪をつくる', sub:'人さし指、中指、くすり指、小指の順に', en:'Touch your thumb to each finger' });
-  add({ cat:'hand', type:'move', icon:'🤲', reps:6, text:'手首をぶらぶらと振る', sub:'力をぬいて、やさしく', en:'Shake your wrists loosely' });
+  add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'グーとパーをくり返す', sub:'パーで指を大きく開きます' });
+  add({ cat:'hand', type:'move', icon:'🖐️', reps:10, text:'指を1本ずつ折って数える', sub:'親指から小指へ、また開いていきます' });
+  add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'右手はグー、左手はパー。合図で入れかえ！', sub:'かけ声のたびに左右を入れかえます' });
+  add({ cat:'hand', type:'move', icon:'✌️', reps:9, text:'グー・チョキ・パーを順番に', sub:'両手で同じ形を出します' });
+  add({ cat:'hand', type:'move', icon:'👌', reps:8, text:'親指と指先をくっつけて、順番に輪をつくる', sub:'人さし指、中指、くすり指、小指の順に' });
+  add({ cat:'hand', type:'move', icon:'🤲', reps:6, text:'手首をぶらぶらと振る', sub:'力をぬいて、やさしく' });
 
   // ---- 目と手（なぞる）----
   ['wave','mountain','circle','rainbow','zigzag','loop','heart','star'].forEach(function(k){
-    add({ cat:'eye', type:'trace', shape:k, reps:4, text:SHAPES[k].name+'をなぞる', sub:'動く丸を目で追いながら、腕を大きく', en:'Trace the '+SHAPES[k].en.toLowerCase() });
+    add({ cat:'eye', type:'trace', shape:k, reps:4, text:SHAPES[k].name+'をなぞる', sub:'動く丸を目で追いながら、腕を大きく' });
   });
 
-  // ---- 脳トレ（ながら運動）----
-  add({ cat:'brain', type:'multiple', upto:15, mult:3, text:'数を数えて、3の倍数で手をたたく', sub:'3、6、9…のときは声を出さずに手拍子', en:'Count, and clap on multiples of 3' });
-  add({ cat:'brain', type:'multiple', upto:20, mult:5, text:'足ぶみしながら数え、5の倍数で手をたたく', sub:'5、10、15、20 で手拍子', en:'March, count, and clap on multiples of 5' });
-  add({ cat:'brain', type:'colorgame', n:6, colors:['red','blue'], text:'赤なら右手、青なら左手を上げる', en:'Red: right hand. Blue: left hand.' });
-  add({ cat:'brain', type:'colorgame', n:8, colors:['red','blue','yellow'], text:'赤は右手、青は左手、黄色は両手を上げる', en:'Red: right. Blue: left. Yellow: both hands.' });
-  add({ cat:'brain', type:'stroop', n:5, text:'文字の「色」を声に出して言いましょう', sub:'書いてある文字ではなく、色を答えます', en:'Say the color of the ink, not the word' });
-  add({ cat:'brain', type:'move', icon:'🥕', reps:8, text:'手をたたきながら、野菜の名前を言う', sub:'一回たたくごとに、一つずつ', en:'Clap and name vegetables' });
-  add({ cat:'brain', type:'move', icon:'🐟', reps:8, text:'ひざをたたきながら、魚の名前を言う', sub:'まわりの人と順番につなげても楽しいです', en:'Pat your knees and name fish' });
+  // ---- 頭の体操（ながら運動）----
+  add({ cat:'brain', type:'multiple', upto:15, mult:3, text:'数を数えて、3の倍数で手をたたく', sub:'3、6、9…のときは声を出さずに手拍子' });
+  add({ cat:'brain', type:'multiple', upto:20, mult:5, text:'足ぶみしながら数え、5の倍数で手をたたく', sub:'5、10、15、20 で手拍子' });
+  add({ cat:'brain', type:'colorgame', n:6, colors:['red','blue'], text:'赤なら右手、青なら左手を上げる' });
+  add({ cat:'brain', type:'colorgame', n:8, colors:['red','blue','yellow'], text:'赤は右手、青は左手、黄色は両手を上げる' });
+  add({ cat:'brain', type:'stroop', n:5, text:'文字の「色」を声に出して言いましょう', sub:'書いてある文字ではなく、色を答えます' });
+  add({ cat:'brain', type:'move', icon:'🥕', reps:8, text:'手をたたきながら、野菜の名前を言う', sub:'一回たたくごとに、一つずつ' });
+  add({ cat:'brain', type:'move', icon:'🐟', reps:8, text:'ひざをたたきながら、魚の名前を言う', sub:'まわりの人と順番につなげても楽しいです' });
 
   // ---- お口の体操 ----
-  add({ cat:'mouth', type:'mouth', reps:8, seq:['ぱ'], disp:['パ'], text:'「パ」をはっきり言う', sub:'くちびるをしっかり閉じてから', en:'Say "pa" clearly' });
-  add({ cat:'mouth', type:'mouth', reps:8, seq:['た'], disp:['タ'], text:'「タ」をはっきり言う', sub:'舌先を上の歯の裏につけて', en:'Say "ta" clearly' });
-  add({ cat:'mouth', type:'mouth', reps:8, seq:['か'], disp:['カ'], text:'「カ」をはっきり言う', sub:'のどの奥を使って', en:'Say "ka" clearly' });
-  add({ cat:'mouth', type:'mouth', reps:8, seq:['ら'], disp:['ラ'], text:'「ラ」をはっきり言う', sub:'舌を丸めて、はじくように', en:'Say "ra" clearly' });
-  add({ cat:'mouth', type:'mouth', reps:8, seq:['ぱ','た','か','ら'], disp:['パ','タ','カ','ラ'], text:'「パ・タ・カ・ラ」を続けて', sub:'一音ずつ、口を大きく動かします', en:'Pa, ta, ka, ra' });
-  add({ cat:'mouth', type:'mouth', reps:5, seq:['あ','い','う','え','お'], disp:['あ','い','う','え','お'], text:'「あ・い・う・え・お」口を大きく', sub:'顔全体を動かすつもりで', en:'A, i, u, e, o with a big mouth' });
-  add({ cat:'mouth', type:'move', icon:'😛', reps:5, text:'舌を前に出して、引っこめる', sub:'ゆっくり大きく動かします', en:'Stick your tongue out and pull it back' });
-  add({ cat:'mouth', type:'move', icon:'😗', reps:5, text:'ほっぺをふくらませて、すぼめる', sub:'空気をためて、ふっと吐きます', en:'Puff your cheeks, then suck them in' });
+  add({ cat:'mouth', type:'mouth', reps:8, seq:['ぱ'], disp:['パ'], text:'「パ」をはっきり言う', sub:'くちびるをしっかり閉じてから' });
+  add({ cat:'mouth', type:'mouth', reps:8, seq:['た'], disp:['タ'], text:'「タ」をはっきり言う', sub:'舌先を上の歯の裏につけて' });
+  add({ cat:'mouth', type:'mouth', reps:8, seq:['か'], disp:['カ'], text:'「カ」をはっきり言う', sub:'のどの奥を使って' });
+  add({ cat:'mouth', type:'mouth', reps:8, seq:['ら'], disp:['ラ'], text:'「ラ」をはっきり言う', sub:'舌を丸めて、はじくように' });
+  add({ cat:'mouth', type:'mouth', reps:8, seq:['ぱ','た','か','ら'], disp:['パ','タ','カ','ラ'], text:'「パ・タ・カ・ラ」を続けて', sub:'一音ずつ、口を大きく動かします' });
+  add({ cat:'mouth', type:'mouth', reps:5, seq:['あ','い','う','え','お'], disp:['あ','い','う','え','お'], text:'「あ・い・う・え・お」口を大きく', sub:'顔全体を動かすつもりで' });
+  add({ cat:'mouth', type:'move', icon:'😛', reps:5, text:'舌を前に出して、引っこめる', sub:'ゆっくり大きく動かします' });
+  add({ cat:'mouth', type:'move', icon:'😗', reps:5, text:'ほっぺをふくらませて、すぼめる', sub:'空気をためて、ふっと吐きます' });
+
+  // ---- 笑顔と声（元気づけ）----
+  add({ cat:'smile', type:'move',  icon:'😊', reps:4, text:'にっこり笑顔をつくる', sub:'口の両はしを上げて、目を細めます' });
+  add({ cat:'smile', type:'mouth', reps:3, seq:['わっはっは'], disp:['わっはっは'], text:'おなかから「わっはっは」と笑う', sub:'作り笑いでも大丈夫です' });
+  add({ cat:'smile', type:'mouth', reps:3, seq:['ばんざーい'], disp:['ばんざーい'], text:'両手を上げて「ばんざーい」', sub:'上がるところまでで大丈夫です' });
+  add({ cat:'smile', type:'mouth', reps:2, seq:['ありがとう'], disp:['ありがとう'], text:'となりの方に「ありがとう」と言ってみましょう', sub:'手をふったり、うなずくだけでも大丈夫です' });
+  add({ cat:'smile', type:'move',  icon:'👏', reps:6, text:'自分に大きな拍手！', sub:'今日もよくがんばっています' });
+
+  // はじまりのあいさつ（おすすめの流れの最初に入る）
+  function greetingItem(){
+    var h = new Date().getHours();
+    var hello = h < 11 ? 'おはようございます' : (h < 17 ? 'こんにちは' : 'こんばんは');
+    return { cat:'greet', type:'talk', icon:'👋', text:'みなさん、' + hello + '！', sub:'今日もいっしょに、楽しく体を動かしましょう',
+             lines:['できるところだけで、大丈夫ですよ', 'つらいときは、手をあげて教えてくださいね'] };
+  }
 
   /* ================================================================
      モード1：体操タイム
@@ -578,9 +625,9 @@
   var ex = { rounds:[], idx:0, running:false };
   var exEls = {
     phase:$('exPhase'), cat:$('exCat'), visual:$('exVisual'), main:$('exMain'),
-    sub:$('exSub'), en:$('exEn'), dots:$('exDots'), play:$('exPlay'), next:$('exNext'),
-    shuffle:$('exShuffle'), course:$('exCourse'), posture:$('exPosture'), count:$('exCount'),
-    speed:$('exSpeed'), voice:$("exVoice"), hint:$('exHint'), lang:$('exLang')
+    sub:$('exSub'), dots:$('exDots'), play:$('exPlay'), next:$('exNext'),
+    shuffle:$('exShuffle'), course:$('exCourse'), count:$('exCount'),
+    speed:$('exSpeed'), voice:$("exVoice"), hint:$('exHint'), praise:$('exPraise')
   };
   var counter = $('counter');
 
@@ -591,10 +638,7 @@
   };
   function sp(){ return SPEED[exEls.speed.value] || SPEED.slow; }
 
-  function pool(){
-    var standOk = exEls.posture.value === 'stand';
-    return BANK.filter(function(i){ return standOk || !i.stand; });
-  }
+  function pool(){ return BANK.slice(); }
   function pickCat(p, cat, n){ return shuffle(p.filter(function(i){ return i.cat === cat; })).slice(0, n); }
 
   function buildRounds(){
@@ -602,15 +646,15 @@
     if(course === 'recommend'){
       var breaths = shuffle(p.filter(function(i){ return i.cat==='breath'; }));
       var orientFixed = p.filter(function(i){ return i.cat==='orient'; });
-      var r = [];
+      var r = [greetingItem()];                            // あいさつ
       r.push(breaths[0]);                                   // 準備：呼吸
       r = r.concat([orientFixed[2], orientFixed[3]]);       // 曜日・季節
-      r = r.concat(pickCat(p,'seated',5));                  // 座って体操
+      r = r.concat(pickCat(p,'seated',4));                  // 座って体操
       r = r.concat(pickCat(p,'hand',2));                    // 手と指
       r = r.concat(pickCat(p,'eye',2));                     // 目と手
-      r = r.concat(pickCat(p,'brain',3));                   // 脳トレ
-      if(exEls.posture.value === 'stand') r = r.concat(pickCat(p,'stand',2));
-      r = r.concat(pickCat(p,'mouth',3));                   // お口の体操
+      r = r.concat(pickCat(p,'brain',3));                   // 頭の体操
+      r = r.concat(pickCat(p,'smile',2));                   // 笑顔と声
+      r = r.concat(pickCat(p,'mouth',2));                   // お口の体操
       r.push(breaths[1] || breaths[0]);                     // 整理：呼吸
       r = r.filter(Boolean);
       if(count < r.length){
@@ -638,6 +682,7 @@
       case 'colorgame': body = it.n * s.beat * 2; break;
       case 'stroop': body = it.n * s.beat * 3.2; break;
       case 'quiz': body = s.beat * 7; break;
+      case 'talk': body = it.lines.length * s.beat * 2.5 + s.beat; break;
     }
     return ready + body + s.rest;
   }
@@ -665,9 +710,6 @@
     var d = exEls.dots.children[i]; if(d) d.classList.add('on');
   }
 
-  function showEn(text){
-    exEls.en.textContent = (exEls.lang.value === 'jaen' && text) ? text : '';
-  }
 
   function renderBase(it){
     exEls.cat.textContent = CAT[it.cat].label;
@@ -676,7 +718,6 @@
     exEls.main.textContent = it.text;
     exEls.main.style.color = 'var(--ink)';
     exEls.sub.textContent = it.sub || '';
-    showEn(it.en);
     exEls.dots.innerHTML = '';
     var v = exEls.visual;
     switch(it.type){
@@ -695,7 +736,7 @@
       case 'quiz':
         v.innerHTML = '<div class="icon pop">🤔</div>'; break;
       case 'mouth':
-        v.innerHTML = '<div class="big pop" id="mouthChar" style="color:'+CAT_HEX.mouth+'">'+it.disp.join('')+'</div>'; break;
+        v.innerHTML = '<div class="answer pop" id="mouthChar" style="color:'+CAT_HEX[it.cat]+'">'+it.disp.join('・')+'</div>'; break;
       default:
         v.innerHTML = '<div class="icon pop" id="exIcon">'+it.icon+'</div>';
     }
@@ -748,7 +789,7 @@
             after(m*beat, function(){
               fillDot(m); tick();
               var k = m % it.seq.length;
-              ch.textContent = it.disp[k]; restartAnim(ch, 'bump');
+              ch.textContent = it.disp[k]; ch.className = it.disp[k].length > 2 ? 'answer' : 'big'; restartAnim(ch, 'bump');
               speak(it.seq[k], 0.9);
             });
           })(m);
@@ -867,15 +908,32 @@
         after(beat*4.5, function(){
           v.innerHTML = '<div class="answer pop" style="color:'+CAT_HEX.orient+'">'+ans.show+'</div>';
           exEls.sub.textContent = 'こたえ';
-          showEn(ans.en ? it.en + '  ' + ans.en : it.en);
           speak(ans.say, 0.9);
         });
         after(beat*7, done);
         break;
       }
 
+      case 'talk': {
+        var gap = beat * 2.5;
+        it.lines.forEach(function(line, i){
+          after(i*gap, function(){ exEls.sub.textContent = line; speak(line, 0.88); restartAnim($('exIcon'), 'bump'); });
+        });
+        after(it.lines.length*gap + beat, done);
+        break;
+      }
+
       default: after(beat, done);
     }
+  }
+
+  var PRAISE = ['いいですね！','おじょうずです！','その調子です！','すてきです！','ばっちりです！','さすがです！','お見事です！'];
+  var cheerCount = 0;
+  function cheerWord(){
+    if(exEls.praise.value !== 'on') return '';
+    cheerCount++;
+    if(cheerCount % 5 === 0) return '疲れたら、休んでも大丈夫ですよ';
+    return pick(PRAISE);
   }
 
   function playItem(){
@@ -894,7 +952,9 @@
         setPhase('rest');
         var nxt = ex.rounds[ex.idx+1];
         exEls.sub.style.color = '';
-        exEls.sub.textContent = nxt ? 'つぎは：' + nxt.text : 'これで最後です';
+        var cheer = (it.type === 'talk') ? '' : cheerWord();
+        if(cheer) speak(cheer, 0.95);
+        exEls.sub.textContent = (cheer ? cheer + '　' : '') + (nxt ? 'つぎは：' + nxt.text : 'これで最後です');
         after(s.rest, function(){ ex.idx++; playItem(); });
       });
     });
@@ -906,10 +966,13 @@
     exEls.play.textContent = 'もう一度 ▶'; exEls.play.classList.remove('pause');
     setPhase('wait');
     exEls.cat.classList.remove('show');
-    exEls.visual.innerHTML = '<div class="icon pop">🎉</div>';
+    var logId = addLog({ mode:'体操タイム', course:selText(exEls.course), done:ex.rounds.length, total:ex.rounds.length, unit:'種目', start:ex.startedAt });
+    exEls.visual.innerHTML = '<div class="moodWrap"><div class="icon pop">🎉</div>' +
+      '<div class="moodQ">今日の体操は いかがでしたか？</div><div class="moods">' +
+      MOODS.map(function(m){ return '<button class="moodBtn" data-mood="'+m.k+'" data-log="'+logId+'"><span>'+m.e+'</span>'+m.t+'</button>'; }).join('') +
+      '</div><div class="staffNote">職員の方へ：痛みや気分の悪さがないか、お一人ずつ声をかけてください</div></div>';
     exEls.main.textContent = 'おつかれさまでした！';
     exEls.sub.textContent = 'お水やお茶で、水分をとりましょう';
-    showEn('Great job! Please have some water.');
     exEls.dots.innerHTML = '';
     tone(523,0.15,'triangle',0.18); after(160,function(){ tone(659,0.15,'triangle',0.18); }); after(320,function(){ tone(784,0.3,'triangle',0.2); });
     after(500, function(){ speak('おつかれさまでした。お水やお茶で、水分をとりましょう', 0.88); });
@@ -924,7 +987,6 @@
     var total = 0; ex.rounds.forEach(function(i){ total += itemMs(i); });
     exEls.sub.textContent = ex.rounds.length ? ('全' + ex.rounds.length + '種目・約' + Math.max(1, Math.round(total/60000)) + '分') : '';
     exEls.sub.style.color = '';
-    exEls.en.textContent = '';
     exEls.dots.innerHTML = '';
   }
 
@@ -932,7 +994,7 @@
     stopExercise(true);
     ex.rounds = buildRounds(); ex.idx = 0;
     if(ex.rounds.length === 0){
-      exIdle(exEls.course.value === 'stand' ? '「立って体操」は、姿勢を「立位もふくむ」にすると選べます' : 'この組み合わせには種目がありません');
+      exIdle('この組み合わせには種目がありません');
       counter.textContent = '0 / 0';
       return;
     }
@@ -943,6 +1005,7 @@
   function startExercise(){
     if(ex.rounds.length === 0){ regenerate(); if(ex.rounds.length === 0) return; }
     if(ex.idx >= ex.rounds.length) ex.idx = 0;
+    if(ex.idx === 0){ ex.startedAt = Date.now(); cheerCount = 0; }
     ex.running = true;
     document.body.classList.add('running');
     exEls.play.textContent = '一時停止 ⏸'; exEls.play.classList.add('pause');
@@ -972,8 +1035,23 @@
     else { renderBase(ex.rounds[ex.idx]); setPhase('wait'); updateCounter(); }
   });
   exEls.shuffle.addEventListener('click', function(){ regenerate('並べかえました。「はじめる」を押してください'); });
-  [exEls.course, exEls.posture, exEls.count, exEls.speed].forEach(function(sel){
+  [exEls.course, exEls.count, exEls.speed].forEach(function(sel){
     sel.addEventListener('change', function(){ regenerate(); });
+  });
+
+  // 終わりのふりかえり（みんなの気分）
+  var MOODS = [
+    { k:'fun',   e:'😊', t:'たのしかった', say:'よかったです。また いっしょに やりましょうね' },
+    { k:'ok',    e:'🙂', t:'ふつう',       say:'ありがとうございました。また やりましょうね' },
+    { k:'tired', e:'😌', t:'つかれた',     say:'おつかれさまでした。ゆっくり 休んでくださいね' }
+  ];
+  exEls.visual.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.moodBtn') : null;
+    if(!b) return;
+    var m = MOODS.filter(function(x){ return x.k === b.getAttribute('data-mood'); })[0];
+    exEls.visual.querySelectorAll('.moodBtn').forEach(function(x){ x.classList.toggle('chosen', x === b); });
+    updateLog(b.getAttribute('data-log'), { mood: m.e + ' ' + m.t });
+    speak(m.say, 0.88);
   });
 
   /* ================================================================
@@ -1022,13 +1100,14 @@
     });
   }
   function trStart(){
-    tr.running = true; tr.pass = 0; tr.altRight = true;
+    tr.running = true; tr.pass = 0; tr.altRight = true; tr.startedAt = Date.now();
     document.body.classList.add('running');
     trEls.play.textContent = '一時停止 ⏸'; trEls.play.classList.add('pause');
     keepAwake();
     trPass();
   }
   function trStop(){
+    if(tr.running && tr.pass >= 3){ addLog({ mode:'なぞって体操', course:selText(trEls.hand), done:tr.pass, unit:'回', start:tr.startedAt }); }
     cancelAll(); tr.running = false;
     document.body.classList.remove('running');
     trEls.play.textContent = 'はじめる ▶'; trEls.play.classList.remove('pause');
@@ -1094,6 +1173,7 @@
       jkEls.visual.innerHTML = '<div class="handBig pop">🎉</div>';
       jkEls.name.textContent = ''; jkEls.answer.textContent = '';
       jkEls.leader.textContent = '';
+      addLog({ mode:'後出しじゃんけん', course:selText(jkEls.mode), done:jk.total, total:jk.total, unit:'回', start:jk.startedAt });
       speak('おつかれさまでした', 0.9);
       counter.textContent = jk.total + ' / ' + jk.total + '　おしまい';
       return;
@@ -1127,7 +1207,7 @@
     after(t1 + 1200 + s.think + s.show, function(){ jk.round++; jkRound(); });
   }
   function jkStart(){
-    if(jk.round >= jk.total || !jk.wasPaused){ jk.round = 0; jk.prevRule = null; }
+    if(jk.round >= jk.total || !jk.wasPaused){ jk.round = 0; jk.prevRule = null; jk.startedAt = Date.now(); }
     jk.total = parseInt(jkEls.rounds.value, 10);
     jk.running = true; jk.wasPaused = false;
     document.body.classList.add('running');
@@ -1152,6 +1232,78 @@
   });
 
   /* ================================================================
+     きろく（この端末のブラウザにだけ保存）
+     ================================================================ */
+  var LOGKEY = 'care-rec-log-v1', memLog = [];
+  function selText(sel){ return sel.options[sel.selectedIndex].textContent; }
+  function loadLog(){
+    try{ var v = JSON.parse(localStorage.getItem(LOGKEY) || '[]'); return Array.isArray(v) ? v : memLog; }catch(e){ return memLog; }
+  }
+  function saveLog(list){ memLog = list; try{ localStorage.setItem(LOGKEY, JSON.stringify(list)); }catch(e){} }
+  function addLog(o){
+    var now = Date.now();
+    o.id = String(now) + Math.floor(Math.random()*1000);
+    o.at = now;
+    o.min = o.start ? Math.max(1, Math.round((now - o.start)/60000)) : null;
+    delete o.start;
+    o.mood = ''; o.note = '';
+    var list = loadLog(); list.push(o); saveLog(list);
+    return o.id;
+  }
+  function updateLog(id, patch){
+    var list = loadLog();
+    list.forEach(function(e){ if(e.id === id){ for(var k in patch) e[k] = patch[k]; } });
+    saveLog(list);
+  }
+  function fmtDate(t){
+    var d = new Date(t), mm = ('0'+d.getMinutes()).slice(-2);
+    return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+WEEK[d.getDay()]+'） '+d.getHours()+':'+mm;
+  }
+  function logSummary(e){
+    var cnt = e.total ? (e.done + ' / ' + e.total + e.unit) : (e.done + e.unit);
+    return e.mode + '（' + e.course + '）　' + cnt + (e.min ? '・約' + e.min + '分' : '');
+  }
+  function renderLog(){
+    var list = loadLog(), el = $('logList');
+    el.innerHTML = '';
+    counter.textContent = '記録 ' + list.length + '件';
+    if(!list.length){ el.innerHTML = '<p class="logEmpty">まだ記録はありません。</p>'; return; }
+    list.slice().reverse().forEach(function(e){
+      var box = document.createElement('div'); box.className = 'logItem';
+      var top = document.createElement('div'); top.className = 'logTop';
+      var when = document.createElement('span'); when.textContent = fmtDate(e.at);
+      var del = document.createElement('button'); del.className = 'logDel'; del.textContent = '削除';
+      del.addEventListener('click', function(){
+        if(del.dataset.armed){ saveLog(loadLog().filter(function(x){ return x.id !== e.id; })); renderLog(); }
+        else { del.dataset.armed = '1'; del.textContent = 'もう一度押すと削除'; setTimeout(function(){ delete del.dataset.armed; del.textContent = '削除'; }, 4000); }
+      });
+      top.appendChild(when); top.appendChild(del);
+      var meta = document.createElement('div'); meta.className = 'logMeta';
+      meta.textContent = logSummary(e) + (e.mood ? '　みんなの気分：' + e.mood : '');
+      var note = document.createElement('input'); note.type = 'text'; note.value = e.note || '';
+      note.placeholder = 'メモ：参加の様子、表情、気づいたことなど';
+      note.addEventListener('input', function(){ updateLog(e.id, { note: note.value }); });
+      box.appendChild(top); box.appendChild(meta); box.appendChild(note);
+      el.appendChild(box);
+    });
+  }
+  $('logCopy').addEventListener('click', function(){
+    var text = loadLog().map(function(e){
+      return fmtDate(e.at) + '　' + logSummary(e) + (e.mood ? '　気分：' + e.mood : '') + (e.note ? '　メモ：' + e.note : '');
+    }).join('\n');
+    var box = $('logCopyBox'), btn = $('logCopy');
+    function fallback(){ box.style.display = 'block'; box.value = text; box.select(); btn.textContent = '下の文字を選んでコピーしてください'; }
+    try{
+      navigator.clipboard.writeText(text).then(function(){ btn.textContent = 'コピーしました'; setTimeout(function(){ btn.textContent = '記録をコピー'; }, 2500); }, fallback);
+    }catch(e){ fallback(); }
+  });
+  $('logClear').addEventListener('click', function(){
+    var b = $('logClear');
+    if(b.dataset.armed){ saveLog([]); renderLog(); delete b.dataset.armed; b.textContent = 'すべて消す'; }
+    else { b.dataset.armed = '1'; b.textContent = 'もう一度押すと全部消えます'; setTimeout(function(){ delete b.dataset.armed; b.textContent = 'すべて消す'; }, 4000); }
+  });
+
+  /* ================================================================
      モード切りかえ・共通ボタン
      ================================================================ */
   var current = 'modeExercise';
@@ -1168,6 +1320,7 @@
     document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-mode') === id); });
     if(id === 'modeExercise'){ ex.rounds.length ? updateCounter() : (counter.textContent = '0 / 0'); }
     if(id === 'modeTrace'){ counter.textContent = '目・手・声'; requestAnimationFrame(trPreview); }
+    if(id === 'modeLog'){ renderLog(); }
     if(id === 'modeJanken'){ counter.textContent = jk.round + ' / ' + jkEls.rounds.value; }
   }
   document.querySelectorAll('.tab').forEach(function(t){
@@ -1196,9 +1349,11 @@
 
   document.addEventListener('keydown', function(e){
     if(!$('safetyOverlay').classList.contains('hidden')) return;
-    if(e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT')) return;
+    if(e.target && /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if(current === 'modeLog') return;
     if(e.code === 'Space'){
       e.preventDefault();
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
       if(current === 'modeExercise') exEls.play.click();
       else if(current === 'modeTrace') trEls.play.click();
       else jkEls.play.click();
