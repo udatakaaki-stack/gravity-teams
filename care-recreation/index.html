@@ -159,6 +159,18 @@
   @keyframes wiggle{ from{ transform:rotate(-7deg); } to{ transform:rotate(7deg); } }
   @keyframes twinkle{ 0%,100%{ transform:scale(.4); opacity:.2; } 50%{ transform:scale(1.15); opacity:1; } }
 
+  /* ---------- 親指スタンプ ---------- */
+  .handBox{ position:relative; }
+  .stampName{ font-size:clamp(36px,8vmin,90px); font-weight:800; color:#c0262d; min-width:4.2em; text-align:center; line-height:1.1; }
+  .stampMark{
+    position:absolute; left:50%; top:46%; width:clamp(70px,13vmin,120px); height:clamp(70px,13vmin,120px);
+    margin:calc(clamp(70px,13vmin,120px) / -2) 0 0 calc(clamp(70px,13vmin,120px) / -2);
+    border:6px solid #c0262d; border-radius:50%; color:#c0262d; background:rgba(255,255,255,.75);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:clamp(24px,4.6vmin,42px);
+    transform:rotate(-12deg); animation:stamp .35s ease-out;
+  }
+  @keyframes stamp{ 0%{ transform:scale(2.2) rotate(-12deg); opacity:0; } 70%{ transform:scale(.92) rotate(-12deg); opacity:1; } 100%{ transform:scale(1) rotate(-12deg); } }
+
   /* ---------- 終わりのふりかえり ---------- */
   .moodWrap{ display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vmin,16px); }
   .moodWrap .icon{ font-size:clamp(56px,12vmin,120px); }
@@ -189,7 +201,7 @@
   #logCopyBox{ width:100%; min-height:160px; font:inherit; font-size:15px; margin-bottom:12px; display:none; }
 
   @media (prefers-reduced-motion: reduce){
-    .pop, .bump, .kira .icon, .kira i{ animation:none; }
+    .pop, .bump, .kira .icon, .kira i, .stampMark{ animation:none; }
   }
 </style>
 </head>
@@ -591,7 +603,7 @@
   add({ cat:'hand', type:'move', icon:'🖐️', reps:10, text:'指を1本ずつ折って数える', sub:'親指から小指へ、また開いていきます' });
   add({ cat:'hand', type:'move', icon:'✊', reps:8, text:'右手はグー、左手はパー。合図で入れかえ！', sub:'かけ声のたびに左右を入れかえます' });
   add({ cat:'hand', type:'move', icon:'✌️', reps:9, text:'グー・チョキ・パーを順番に', sub:'両手で同じ形を出します' });
-  add({ cat:'hand', type:'move', icon:'👌', reps:8, text:'親指と指先をくっつけて、順番に輪をつくる', sub:'人さし指、中指、くすり指、小指の順に' });
+  add({ cat:'hand', type:'stamp', text:'親指スタンプ！', sub:'親指と指先を合わせて、はんこを押すように「ポン」' });
   add({ cat:'hand', type:'move', icon:'🤲', reps:6, text:'手首をぶらぶらと振る', sub:'力をぬいて、やさしく' });
 
   // ---- 目と手（なぞる）----
@@ -664,8 +676,7 @@
       r.push(breaths[0]);                                   // 準備：呼吸
       r = r.concat([orientFixed[2], orientFixed[3]]);       // 曜日・季節
       r = r.concat(pickCat(p,'seated',4));                  // 座って体操
-      r = r.concat(p.filter(function(i){ return i.type === 'fingers'; }));
-      r = r.concat(pickCat(p.filter(function(i){ return i.type !== 'fingers'; }),'hand',1));                    // 手と指
+      r = r.concat(p.filter(function(i){ return i.type === 'fingers' || i.type === 'stamp'; }));   // 指折り・親指スタンプは毎回                    // 手と指
       r = r.concat(pickCat(p,'eye',2));                     // 目と手
       r = r.concat(pickCat(p,'brain',3));                   // 頭の体操
       r = r.concat(pickCat(p,'smile',2));                   // 笑顔と声
@@ -699,6 +710,7 @@
       case 'quiz': body = s.beat * 7; break;
       case 'talk': body = it.lines.length * s.beat * 2.5 + s.beat; break;
       case 'fingers': body = fingerBeats() * s.beat * 1.15; break;
+      case 'stamp': body = stampBeats() * s.beat; break;
     }
     return ready + body + s.rest;
   }
@@ -753,6 +765,8 @@
         v.innerHTML = '<div class="icon pop">🤔</div>'; break;
       case 'fingers':
         v.innerHTML = fingerMarkup(5, 5, false, false, ''); break;
+      case 'stamp':
+        v.innerHTML = stampMarkup('right', 'index', '', false); break;
       case 'mouth':
         v.innerHTML = '<div class="answer pop" id="mouthChar" style="color:'+CAT_HEX[it.cat]+'">'+it.disp.join('・')+'</div>'; break;
       default:
@@ -818,6 +832,60 @@
     return ev;
   }
   function fingerBeats(){ return fingerEvents().reduce(function(a,e){ return a + (e.beats || 1); }, 0); }
+
+  // ---- 親指スタンプ：親指と、ねらいの指先をつないで見せる ----
+  var STAMP_FINGERS = [
+    { k:'index',  name:'人さし指', say:'ひとさしゆび', short:'ひとさし' },
+    { k:'middle', name:'中指',     say:'なかゆび',     short:'なか' },
+    { k:'ring',   name:'くすり指', say:'くすりゆび',   short:'くすり' },
+    { k:'little', name:'小指',     say:'こゆび',       short:'こ' }
+  ];
+  function stampHandSvg(side, target){
+    var skin = '#f6c9a0', edge = '#b97a4e', hot = '#ffd6dc', red = '#c0262d';
+    var f = [ ['index',30,52], ['middle',49,60], ['ring',68,54], ['little',87,42] ];
+    var tip = null;
+    var g = f.map(function(x){
+      var on = x[0] === target, y = 74 - x[2];
+      if(on) tip = [x[1] + 8, y + 9];
+      return '<rect x="'+x[1]+'" y="'+y+'" width="16" height="'+(x[2]+10)+'" rx="8" fill="'+(on?hot:skin)+'" stroke="'+(on?red:edge)+'" stroke-width="'+(on?3.5:2.5)+'"/>';
+    }).join('');
+    var thumb = '<rect x="16" y="82" width="18" height="50" rx="9" fill="'+(target?hot:skin)+'" stroke="'+(target?red:edge)+'" stroke-width="'+(target?3.5:2.5)+'" transform="rotate(-32 33 130)"/>';
+    var palm = '<rect x="26" y="70" width="80" height="78" rx="22" fill="'+skin+'" stroke="'+edge+'" stroke-width="2.5"/>';
+    var link = '';
+    if(tip){
+      var th = [6, 101];
+      link = '<path d="M'+th[0]+','+th[1]+' Q'+((th[0]+tip[0])/2 - 6)+','+(Math.min(th[1],tip[1]) - 26)+' '+tip[0]+','+tip[1]+'" fill="none" stroke="'+red+'" stroke-width="3" stroke-dasharray="5 6"/>' +
+             '<circle cx="'+th[0]+'" cy="'+th[1]+'" r="7" fill="'+red+'"/><circle cx="'+tip[0]+'" cy="'+tip[1]+'" r="7" fill="'+red+'"/>';
+    }
+    var inner = thumb + g + palm + link;
+    var body = side === 'left' ? '<g transform="translate(130,0) scale(-1,1)">'+inner+'</g>' : inner;
+    return '<svg viewBox="-12 0 154 160" overflow="visible" aria-hidden="true">'+body+'</svg>';
+  }
+  function stampMarkup(active, target, center, pressed){
+    function box(side, label){
+      var on = active === 'both' || active === side;
+      return '<div class="handBox'+(on?'':' dim')+'">' + stampHandSvg(side, on ? target : null) +
+             (on && pressed ? '<div class="stampMark">ポン</div>' : '') + '<b>'+label+'</b></div>';
+    }
+    return '<div class="fingerRow">' + box('left','左手') + '<div class="stampName" id="stampName">'+(center||'')+'</div>' + box('right','右手') + '</div>';
+  }
+  // 流れ：右手 → 左手 → 両手 → 少し速く両手（2回）
+  function stampEvents(){
+    var ev = [];
+    function phase(hand, say, label, speed, rounds){
+      ev.push({ k:'intro', hand:hand, say:say, label:label, beats:2 });
+      for(var r=0;r<rounds;r++){
+        STAMP_FINGERS.forEach(function(fg){ ev.push({ k:'stamp', hand:hand, fg:fg, fast:speed < 1, label:label, beats:speed }); });
+      }
+    }
+    phase('right', 'みぎてで、おやゆびスタンプ', '右手で 親指スタンプ', 1.6, 1);
+    phase('left',  'ひだりても、スタンプ',       '左手で 親指スタンプ', 1.6, 1);
+    phase('both',  'りょうてで、おやゆびスタンプ', '両手で 親指スタンプ', 1.6, 1);
+    phase('both',  'すこし、はやくしますよ',       '少し速く！ 両手で',   0.85, 2);
+    return ev;
+  }
+  function stampBeats(){ return stampEvents().reduce(function(a,e){ return a + e.beats; }, 0); }
+  function stampSound(){ tone(150, 0.16, 'triangle', 0.28); after(20, function(){ tone(90, 0.12, 'sine', 0.2); }); }
 
   // ---- 種目ごとの進め方 ----
   function runItem(it, done){
@@ -1015,6 +1083,37 @@
           }
         });
         after(at, done);
+        break;
+      }
+
+      case 'stamp': {
+        var sev = stampEvents(), sat = 0, si = 0;
+        buildDots(sev.filter(function(e){ return e.k === 'stamp'; }).length);
+        sev.forEach(function(e){
+          var start = sat;
+          sat += e.beats * beat;
+          if(e.k === 'intro'){
+            after(start, function(){
+              v.innerHTML = stampMarkup(e.hand, null, '', false);
+              exEls.sub.textContent = e.label;
+              speak(e.say, 0.95);
+            });
+          } else {
+            var myDot = si++;
+            // まず「どの指か」を見せ、少しあとに「ポン」と押す
+            after(start, function(){
+              v.innerHTML = stampMarkup(e.hand, e.fg.k, e.fg.name, false);
+              exEls.sub.textContent = e.label + '　親指と' + e.fg.name + 'を…';
+              speak(e.fast ? e.fg.short : e.fg.say + '、すたんぷ', e.fast ? 1.15 : 1.0);
+            });
+            after(start + e.beats * beat * (e.fast ? 0.45 : 0.55), function(){
+              v.innerHTML = stampMarkup(e.hand, e.fg.k, e.fg.name, true);
+              exEls.sub.textContent = e.label + '　親指と' + e.fg.name + '、ポン！';
+              fillDot(myDot); stampSound();
+            });
+          }
+        });
+        after(sat, done);
         break;
       }
 
