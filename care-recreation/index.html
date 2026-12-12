@@ -171,6 +171,9 @@
   }
   @keyframes stamp{ 0%{ transform:scale(2.2) rotate(-12deg); opacity:0; } 70%{ transform:scale(.92) rotate(-12deg); opacity:1; } 100%{ transform:scale(1) rotate(-12deg); } }
 
+  .svgStamp{ transform-box:fill-box; transform-origin:center; animation:stampS .35s ease-out; }
+  @keyframes stampS{ 0%{ transform:scale(2.2); opacity:0; } 70%{ transform:scale(.9); opacity:1; } 100%{ transform:scale(1); } }
+
   /* ---------- 終わりのふりかえり ---------- */
   .moodWrap{ display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vmin,16px); }
   .moodWrap .icon{ font-size:clamp(56px,12vmin,120px); }
@@ -201,7 +204,7 @@
   #logCopyBox{ width:100%; min-height:160px; font:inherit; font-size:15px; margin-bottom:12px; display:none; }
 
   @media (prefers-reduced-motion: reduce){
-    .pop, .bump, .kira .icon, .kira i, .stampMark{ animation:none; }
+    .pop, .bump, .kira .icon, .kira i, .stampMark, .svgStamp{ animation:none; }
   }
 </style>
 </head>
@@ -861,11 +864,40 @@
     var body = side === 'left' ? '<g transform="translate(130,0) scale(-1,1)">'+inner+'</g>' : inner;
     return '<svg viewBox="-12 0 154 160" overflow="visible" aria-hidden="true">'+body+'</svg>';
   }
+  // スタンプした瞬間：親指と指先がくっついた「OKマーク（輪）」の形
+  var OK_F = { index:[38,52], middle:[57,60], ring:[76,54], little:[95,42] };   // 指の中心x、長さ
+  var OK_R = 24;   // 輪の大きさ
+  function okHandSvg(side, target){
+    var skin = '#f6c9a0', edge = '#b97a4e', hot = '#ffd6dc', red = '#c0262d';
+    var fx = OK_F[target][0];
+    var hx = fx - OK_R - 2, hy = 62, r = OK_R;          // 輪の中心
+    var mx = hx - r, my = hy;                     // 親指と指先が合わさる点（輪の外側）
+    var others = Object.keys(OK_F).filter(function(k){ return k !== target; }).map(function(k){
+      var x = OK_F[k][0], h = OK_F[k][1];
+      return '<rect x="'+(x-8)+'" y="'+(74-h)+'" width="16" height="'+(h+10)+'" rx="8" fill="'+skin+'" stroke="'+edge+'" stroke-width="2.5"/>';
+    }).join('');
+    var palm = '<rect x="26" y="70" width="80" height="78" rx="22" fill="'+skin+'" stroke="'+edge+'" stroke-width="2.5"/>';
+    // 指：付け根から輪の上半分をまわって合わさる点へ
+    var finger = 'M'+fx+',80 L'+(hx+r)+','+hy+' A'+r+','+r+' 0 0 0 '+mx+','+my;
+    // 親指：付け根から輪の下へ、下半分をまわって合わさる点へ
+    var thumb  = 'M34,124 Q'+((34+hx)/2 - 4)+','+(hy+r+22)+' '+hx+','+(hy+r)+' A'+r+','+r+' 0 0 1 '+mx+','+my;
+    function line(d, color, w){ return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"/>'; }
+    var ring = line(thumb, red, 17) + line(finger, red, 17) + line(thumb, hot, 11.5) + line(finger, hot, 11.5) +
+               '<circle cx="'+mx+'" cy="'+my+'" r="5" fill="'+red+'"/>';
+    var inner = others + palm + ring;
+    var body = side === 'left' ? '<g transform="translate(130,0) scale(-1,1)">'+inner+'</g>' : inner;
+    // 「ポン」の判子は文字が左右反転しないよう、反転の外に描く
+    var sx = side === 'left' ? 130 - (mx - 8) : (mx - 8), sy = my - 36;
+    var stamp = '<g class="svgStamp"><g transform="rotate(-12 '+sx+' '+sy+')">' +
+      '<circle cx="'+sx+'" cy="'+sy+'" r="18" fill="rgba(255,255,255,.9)" stroke="'+red+'" stroke-width="3.5"/>' +
+      '<text x="'+sx+'" y="'+(sy+4.5)+'" text-anchor="middle" font-size="13" font-weight="800" fill="'+red+'">ポン</text></g></g>';
+    return '<svg viewBox="-12 0 154 160" overflow="visible" aria-hidden="true">'+body+stamp+'</svg>';
+  }
   function stampMarkup(active, target, center, pressed){
     function box(side, label){
       var on = active === 'both' || active === side;
-      return '<div class="handBox'+(on?'':' dim')+'">' + stampHandSvg(side, on ? target : null) +
-             (on && pressed ? '<div class="stampMark">ポン</div>' : '') + '<b>'+label+'</b></div>';
+      var svg = (on && pressed && target) ? okHandSvg(side, target) : stampHandSvg(side, on ? target : null);
+      return '<div class="handBox'+(on?'':' dim')+'">' + svg + '<b>'+label+'</b></div>';
     }
     return '<div class="fingerRow">' + box('left','左手') + '<div class="stampName" id="stampName">'+(center||'')+'</div>' + box('right','右手') + '</div>';
   }
@@ -1108,7 +1140,7 @@
             });
             after(start + e.beats * beat * (e.fast ? 0.45 : 0.55), function(){
               v.innerHTML = stampMarkup(e.hand, e.fg.k, e.fg.name, true);
-              exEls.sub.textContent = e.label + '　親指と' + e.fg.name + '、ポン！';
+              exEls.sub.textContent = e.label + '　親指と' + e.fg.name + 'で輪をつくって、ポン！';
               fillDot(myDot); stampSound();
             });
           }
