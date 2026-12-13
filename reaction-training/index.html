@@ -109,6 +109,17 @@ input[type=range]{width:min(320px,100%);accent-color:var(--acc)}
 .sch button{aspect-ratio:1;font:inherit;font-weight:800;font-size:clamp(18px,5.5vw,30px);border:2px solid #333;border-radius:8px;background:#fff;color:#16181d;cursor:pointer}
 .sch button.hit{background:#e7f5ec;color:#9bb}.sch button.bad{animation:shake .3s}
 #p-title{font-size:16px}
+.chip2{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.12em;margin:0 3px;border:1px solid #333}
+.exp{margin:16px auto 0;max-width:520px;background:#fff6d6;border:2px solid #e9c46a;border-radius:12px;padding:10px 14px;font-size:16px}
+.exp b{color:#d6372c}
+.sw.key,.tag.key{box-shadow:0 0 0 4px #2f7ae5}
+.ana{margin-top:18px;border-top:2px solid #eee;padding-top:8px}
+.ana h4{margin:14px 0 6px;font-size:16px}
+.arow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:4px 0;font-variant-numeric:tabular-nums}
+.arow div{background:#f1f1f1;border-radius:4px;height:14px}.arow i{display:block;height:100%;border-radius:4px;background:#2f7ae5}.arow i.ng{background:#d6372c}
+.strip{display:flex;align-items:flex-end;gap:3px;height:80px;background:#fafafa;border-radius:8px;padding:4px}
+.strip i{flex:1;background:#2f7ae5;border-radius:2px 2px 0 0}.strip i.ng{background:#d6372c}
+.coach{background:#eef5ff;border-radius:12px;padding:10px 14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -373,27 +384,38 @@ const swHTML=l=>`<div class="choices">${l.map(i=>`<button class="sw" data-a="${i
 const word=(m,i)=>`<div class="big huge" style="color:${C[i].c}">${C[m].w}</div>`;
 const tagsHTML=tags=>`<div class="tags">${tags.map((t,k)=>`<button class="tag${t.blk?' blk':''}" data-a="${k}" style="color:${C[t.ink].c}">${C[t.word].w}</button>`).join('')}</div>`;
 const L_=(a,L)=>a[L-1];
+const chip=i=>`<i class="chip2" style="background:${C[i].c}"></i>`;
 
 const T=[
 {n:'インク色さがし',aim:'文字を読んでしまう反射をおさえ、色だけを見て判断する力',
  how:L=>`大きな文字の「インクの色」の名前が書かれた札をタップ。札は${L_([3,3,4,4,5,6,6,7,8,8],L)}枚。${L>=3?'大きな文字と同じ色で書かれた、ひっかけの札が混ざります。':''}`,
- gen(L){const q=make(L_([3,3,4,4,5,6,6,7,8,8],L),L>=3);return{html:word(q.mean,q.ink)+tagsHTML(q.tags),key:q.tags.findIndex(t=>t.ans)}}},
-{n:'意味の色さがし',aim:'読んだ意味を色に置きかえる、逆向きの切りかえ',
+ teach:true,
+ gen(L){const q=make(L_([3,3,4,4,5,6,6,7,8,8],L),L>=3),nm=C[q.ink].w;
+  return{html:word(q.mean,q.ink)+tagsHTML(q.tags),key:q.tags.findIndex(t=>t.ans),
+   ex:`インクの色は${chip(q.ink)}${nm}。だから「${nm}」と書かれた札が正解です。`,
+   why:a=>{const t=q.tags[a];return t.word===q.mean?'読みにつられた':t.ink===q.ink?'同じ色につられた':'その他'}}}},
+{n:'意味の色さがし',teach:true,aim:'読んだ意味を色に置きかえる、逆向きの切りかえ',
  how:L=>`大きな文字を「読み」、その色で書かれた札をタップ（札の文字は関係なし）。札は${L_([3,3,4,4,5,5,6,6,7,7],L)}枚。${L>=3?'大きな文字と同じことばの札がひっかけで入ります。':''}`,
  gen(L){const nt=L_([3,3,4,4,5,5,6,6,7,7],L),M=pick(BIG),I=pick(others(BIG,M));
   const ws=shuf(others(C.map((_,i)=>i),M));const tags=[{word:ws[0],ink:M,blk:false,ans:true}];
   const rest=ws.slice(1);if(L>=3)rest.unshift(M);
   for(let j=0;tags.length<nt;j++){const w=rest[j],blk=Math.random()<.3;tags.push({word:w,blk,ink:pick((blk?ONBLACK:ONWHITE).filter(x=>x!==M&&x!==w))})}
-  shuf(tags);return{html:word(M,I)+tagsHTML(tags),key:tags.findIndex(t=>t.ans)}}},
-{n:'色ボタン',aim:'見た色をそのまま手の動きに変える、すばやい選択反応',
+  shuf(tags);return{html:word(M,I)+tagsHTML(tags),key:tags.findIndex(t=>t.ans),
+   ex:`読みは「${C[M].w}」。${chip(M)}${C[M].w}色で書かれた札が正解です（札の文字は関係ありません）。`,
+   why:a=>{const t=tags[a];return t.word===M?'札の文字につられた':t.ink===I?'インクの色につられた':'その他'}}}},
+{n:'色ボタン',teach:true,aim:'見た色をそのまま手の動きに変える、すばやい選択反応',
  how:L=>`大きな文字のインクの色と同じ色の丸ボタンをタップ。ボタンは${L_([3,4,4,5,5,6,6,7,7,7],L)}個。レベルが上がるほど、読みと色がちがう問題が増えます。`,
  gen(L){const M=pick(BIG),I=Math.random()<L_([.5,.4,.3,.25,.2,.15,.1,.1,0,0],L)?M:pick(others(BIG,M));
-  return{html:word(M,I)+swHTML(pickN(SW,L_([3,4,4,5,5,6,6,7,7,7],L),[I,M])),key:I}}},
-{n:'ルール切りかえ',aim:'合図を見て、答え方のルールを瞬時に入れかえる力',
+  return{html:word(M,I)+swHTML(pickN(SW,L_([3,4,4,5,5,6,6,7,7,7],L),[I,M])),key:I,cat:I===M?'読みと色が一致':'読みと色が不一致',
+   ex:`インクの色は${chip(I)}${C[I].w}。${I!==M?`読みの「${C[M].w}」ではありません。`:''}`,
+   why:a=>+a===M?'読みにつられた':'その他'}}},
+{n:'ルール切りかえ',teach:true,aim:'合図を見て、答え方のルールを瞬時に入れかえる力',
  how:L=>`上の合図が「いろ」ならインクの色、「よみ」なら読んだ色の丸ボタンをタップ。${L>=9?'合図は一瞬で消えるので、最初に見て覚えます。':'合図は問題ごとに変わることがあります。'}`,
- gen(L,P){if(!P.rule||Math.random()<L_([.1,.15,.2,.25,.3,.35,.4,.45,.5,.5],L))P.rule=P.rule==='c'?'r':(P.rule?'c':pick(['c','r']));
+ gen(L,P){const prev=P.rule;if(!P.rule||Math.random()<L_([.1,.15,.2,.25,.3,.35,.4,.45,.5,.5],L))P.rule=P.rule==='c'?'r':(P.rule?'c':pick(['c','r']));
   const M=pick(BIG),I=pick(others(BIG,M)),r=P.rule;
-  return{html:`<div class="cue ${r}${L>=9?' stim':''}">${r==='c'?'いろ':'よみ'}</div>`+word(M,I)+swHTML(pickN(SW,L_([4,4,4,5,5,5,6,6,7,7],L),[I,M])),key:r==='c'?I:M,hide:L>=9?350:0}}},
+  return{html:`<div class="cue ${r}${L>=9?' stim':''}">${r==='c'?'いろ':'よみ'}</div>`+word(M,I)+swHTML(pickN(SW,L_([4,4,4,5,5,5,6,6,7,7],L),[I,M])),key:r==='c'?I:M,hide:L>=9?350:0,cat:prev?(prev!==r?'ルール切りかえ直後':'同じルールが続く'):null,
+   ex:`合図は「${r==='c'?'いろ':'よみ'}」。${r==='c'?'インクの色':'読んだ色'}の${chip(r==='c'?I:M)}${C[r==='c'?I:M].w}が正解です。`,
+   why:a=>+a===(r==='c'?M:I)?'ルールを取りちがえた':'その他'}}},
 {n:'一致ならタップ',aim:'「押さない」判断で、手が先に出るのをおさえる力',
  how:L=>`読みとインクの色が同じときだけ「一致」をタップ。ちがうときは何も押さずに待ちます。${L>=8?'文字は途中で消えます。':''}`,
  gen(L){const M=pick(BIG),go=Math.random()<.5,I=go?M:pick(others(BIG,M));
@@ -446,19 +468,19 @@ function intro(pid){
  $('p-title').textContent=`No.${pid}　${ty.n}　Lv${L}（${BAND[L-1]}）`;
  const cond=ty.schulte?`制限時間内に最後までタップし、正確さ${L_(ACC,L)}%以上`:`${L_(NT,L)}問・1問${L_(LIM,L)/1000}秒以内、正解率${L_(ACC,L)}%以上`;
  $('p-stage').className='stage';
- $('p-stage').innerHTML=`<div class="intro"><p><b>ねらい</b>　${ty.aim}</p><p><b>やり方</b>　${ty.how(L)}</p><p><b>クリア条件</b>　${cond}</p><button class="btn go" id="p-go">スタート</button></div>`;
- $('p-info').textContent='';playView(true);$('p-go').onclick=()=>run(pid);
+ $('p-stage').innerHTML=`<div class="intro"><p><b>ねらい</b>　${ty.aim}</p><p><b>やり方</b>　${ty.how(L)}</p><p><b>クリア条件</b>　${cond}</p>${ty.teach?'<p class="note">はじめての人は「練習」から。時間制限なしの5問で、まちがえると理由が出ます。記録には残りません。</p>':''}<div class="bar"><button class="btn go" id="p-go">スタート</button>${ty.teach?'<button class="btn ghost" id="p-pr">練習（5問）</button>':''}</div></div>`;
+ $('p-info').textContent='';playView(true);$('p-go').onclick=()=>run(pid);if(ty.teach)$('p-pr').onclick=()=>run(pid,true);
 }
 $('p-back').onclick=()=>{P&&clearTimeout(P.to);P=null;playView(false);renderProg()};
-function run(pid){
- const{t,L}=tlOf(pid);P={pid,t,L,i:0,ok:0,ms:[],to:0,wait:false};const me=P;let c=3;
+function run(pid,prac=false){
+ const{t,L}=tlOf(pid);P={pid,t,L,i:0,ok:0,ms:[],log:[],to:0,wait:false,prac};const me=P;let c=3;
  const cd=()=>{if(P!==me)return;if(c===0)return T[t].schulte?schStart():pNext();$('p-stage').innerHTML=`<div class="cd">${c}</div>`;c--;P.to=setTimeout(cd,600)};cd();
 }
 function bar(ms){const b=$('p-bar');b.style.transition='none';b.style.transform='scaleX(1)';void b.offsetWidth;b.style.transition=`transform ${ms}ms linear`;b.style.transform='scaleX(0)'}
 function pNext(){
- const n=L_(NT,P.L);if(P.i>=n)return pEnd();
- P.i++;P.tr=T[P.t].gen(P.L,P);const lim=P.tr.limit||L_(LIM,P.L);
- $('p-stage').className='stage';$('p-stage').innerHTML=P.tr.html;$('p-info').textContent=`${P.i} / ${n}　正解 ${P.ok}`;
+ const n=P.prac?5:L_(NT,P.L);if(P.i>=n)return pEnd();
+ P.i++;P.tr=T[P.t].gen(P.L,P);const lim=P.prac?600000:(P.tr.limit||L_(LIM,P.L));P.lim=lim;
+ $('p-stage').className='stage';$('p-stage').innerHTML=P.tr.html;$('p-info').textContent=`${P.prac?'練習　':''}${P.i} / ${n}　正解 ${P.ok}`;
  P.t0=performance.now();P.wait=true;bar(lim);
  if(P.tr.hide){const me=P;setTimeout(()=>{if(P===me)$('p-stage').querySelectorAll('.stim').forEach(e=>e.classList.add('gone'))},P.tr.hide)}
  P.to=setTimeout(()=>pAns(null),lim);
@@ -467,7 +489,12 @@ function pAns(a){
  if(!P||!P.wait)return;P.wait=false;clearTimeout(P.to);
  const ms=performance.now()-P.t0,k=P.tr.key,ok=k===null?a===null:String(a)===String(k);
  if(ok){P.ok++;if(a!==null)P.ms.push(ms)}
- $('p-stage').classList.add(ok?'ok':'ng');P.to=setTimeout(pNext,ok?250:550);
+ const tr=P.tr,why=ok?null:a===null?(k===null?null:'時間切れ'):(tr.why?tr.why(a):'その他');
+ P.log.push({ms:a===null?null:ms,ok,why,cat:tr.cat||null});
+ const st=$('p-stage');st.classList.add(ok?'ok':'ng');let wait=ok?250:550;
+ if(!ok&&tr.ex){st.querySelectorAll('[data-a]').forEach(b=>{b.disabled=true;if(b.dataset.a===String(k))b.classList.add('key')});
+  st.insertAdjacentHTML('beforeend',`<div class="exp">${why?`<b>${why}</b>　`:''}${tr.ex}</div>`);wait=P.prac?2600:1500}
+ P.to=setTimeout(pNext,wait);
 }
 function schStart(){
  const L=P.L,g=L_([3,3,4,4,5,5,5,5,5,5],L),n=g*g,rev=[7,8,10].includes(L),tl=L_([40,30,60,45,90,70,90,75,120,100],L)*1000;
@@ -484,9 +511,37 @@ $('p-stage').onclick=e=>{
  if(s.done.length===s.n){clearTimeout(P.to);return pEnd(false)}
  schDraw();
 };
+const COACH={
+ '読みにつられた':'文字を読んでしまうミスが多めです。文字の形ではなく「色のかたまり」として目に入れることを意識してみましょう。',
+ '同じ色につられた':'大きな文字と同じ色の札に手が伸びています。色をいったん名前に置きかえてから、その名前の札を探す順番を意識しましょう。',
+ '札の文字につられた':'札に書かれた文字に引っぱられています。この課題で札について見るのは色だけです。',
+ 'インクの色につられた':'大きな文字のインクの色に引っぱられています。まず文字を読み、その色を探しましょう。',
+ 'ルールを取りちがえた':'合図と逆のルールで答えています。答える前に、合図をもう一度見るクセをつけましょう。',
+ '時間切れ':'時間切れが多めです。正解率に余裕があるなら、迷ったときも思い切って選ぶ練習をしましょう。',
+ 'その他':'どのひっかけとも関係のないミスがあります。あせって押していないか、1問ずつ落ち着いて確認しましょう。'};
+const avgOf=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+function analysis(P,st){
+ const lg=P.log;if(!lg.length)return '';let h='<div class="ana">';
+ const cnt={};lg.forEach(r=>{if(r.why)cnt[r.why]=(cnt[r.why]||0)+1});const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+ if(T[P.t].teach||ks.length){h+='<h4>ミスの内訳</h4>';
+  h+=ks.length?ks.map(k=>`<div class="arow"><span>${k}</span><div><i class="ng" style="width:${cnt[k]/Math.max(...Object.values(cnt))*100}%"></i></div><span>${cnt[k]}回</span></div>`).join(''):'<p>ミスはありませんでした。</p>'}
+ const cats=[...new Set(lg.map(r=>r.cat).filter(Boolean))];let dline='';
+ if(cats.length>=2){const av=cats.map(c=>[c,avgOf(lg.filter(r=>r.cat===c&&r.ok&&r.ms).map(r=>r.ms))]).filter(x=>x[1]);
+  if(av.length>=2){const mx=Math.max(...av.map(x=>x[1]));h+='<h4>問題のタイプ別の反応時間（正解のみ）</h4>'+av.map(([c,v])=>`<div class="arow"><span>${c}</span><div><i style="width:${v/mx*100}%"></i></div><span>${v}ms</span></div>`).join('');
+   const sl=av.find(x=>/不一致|直後/.test(x[0])),fa=av.find(x=>!/不一致|直後/.test(x[0]));
+   if(sl&&fa){const df=sl[1]-fa[1];h+=`<p>「${sl[0]}」の問題は、もう一方より平均 ${df>=0?'+':''}${df}ミリ秒。${df<=30?'差はほとんどなく、ずれにまどわされずに答えられています。':P.t===3?'この遅れを「切りかえコスト」と呼びます。':'この遅れが、読みと色のずれによる迷いの大きさの目安です。'}</p>`;
+    if(df>150)dline=P.t===3?'切りかえ直後に時間がかかっています。合図を見た瞬間に、心の中でルールを言い直してから答えてみましょう。':'読みと色がずれた問題で時間がかかっています。この差を縮めることが次の目標です。'}}}
+ const lim=P.lim||L_(LIM,P.L);
+ h+='<h4>1問ごとの反応時間</h4><div class="strip">'+lg.map((r,i)=>`<i class="${r.ok?'':'ng'}" title="${i+1}問目 ${r.ms?Math.round(r.ms)+'ms':'押さず'}" style="height:${r.ms?Math.max(6,Math.min(100,r.ms/lim*100)):100}%"></i>`).join('')+'</div><p class="note">棒が低いほど速い。赤はミス。</p>';
+ const tip=ks.length?COACH[ks[0]]:st===3?'ミスなしで速さも十分です。次のレベルに進みましょう。':'ミスなしです。次は、全問正解のまま速さを上げて星3つを狙いましょう。';
+ h+=`<p class="coach"><b>コーチのひとこと</b>　${tip}${dline?'<br>'+dline:''}</p>`;
+ return h+'</div>';
+}
 function pEnd(timeout){
  P.wait=false;clearTimeout(P.to);
  const{pid,t,L}=P;let acc,avg,s=0,line;
+ if(P.prac){$('p-stage').className='stage';$('p-stage').innerHTML=`<div class="intro"><div class="cd">${P.ok} / 5</div><p>練習おわり。${P.ok===5?'ばっちりです。本番に進みましょう。':'まちがえた理由を思い出しながら、もう一度練習してもかまいません。'}</p><div class="bar" style="justify-content:center"><button class="btn ghost" id="p-re">もう一度練習</button><button class="btn go" id="p-nx">本番スタート</button></div></div>`;
+  $('p-info').textContent='';$('p-re').onclick=()=>run(pid,true);$('p-nx').onclick=()=>run(pid);P=null;return}
  if(P.s){const S=P.s,sec=(performance.now()-P.t0)/1000;acc=Math.round(S.n/(S.n+S.err)*100);avg=Math.round(sec*1000/S.n);
   if(!timeout&&acc>=L_(ACC,L)){s=1;if(S.err<=1&&sec*1000<=S.tl*.75)s=2;if(S.err===0&&sec*1000<=S.tl*.5)s=3}
   line=timeout?`時間切れ（${S.done.length}/${S.n}まで）。`:`${sec.toFixed(1)}秒でクリアまでタップ、ミス${S.err}回。`}
@@ -498,7 +553,7 @@ function pEnd(timeout){
  d.plog.unshift({at:stamp(),pid,acc,avg,s});d.plog=d.plog.slice(0,100);save(d);
  const nx=Math.min(pid+1,100);
  $('p-stage').className='stage';
- $('p-stage').innerHTML=`<div class="intro"><div class="cd" style="color:${s?'#1d8a4a':'#d6372c'}">${s?stars(s):'もう一歩'}</div><p>${line}</p><p>${s?'クリアです。':`クリアには正解率${L_(ACC,L)}%以上が必要です。`}${s&&s<3?'星3つは、ミスなしでさらに速く答えると取れます。':''}</p><div class="bar" style="justify-content:center"><button class="btn ghost" id="p-re">もう一度</button>${s?`<button class="btn go" id="p-nx">次へ（No.${nx}）</button>`:''}</div></div>`;
+ $('p-stage').innerHTML=`<div class="intro"><div class="cd" style="color:${s?'#1d8a4a':'#d6372c'}">${s?stars(s):'もう一歩'}</div><p>${line}</p><p>${s?'クリアです。':`クリアには正解率${L_(ACC,L)}%以上が必要です。`}${s&&s<3?'星3つは、ミスなしでさらに速く答えると取れます。':''}</p><div class="bar" style="justify-content:center"><button class="btn ghost" id="p-re">もう一度</button>${s?`<button class="btn go" id="p-nx">次へ（No.${nx}）</button>`:''}</div>${P.s||!T[t].teach?'':analysis(P,s)}</div>`;
  $('p-info').textContent='';$('p-re').onclick=()=>run(pid);if(s)$('p-nx').onclick=()=>intro(nx);P=null;
 }
 
