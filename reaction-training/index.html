@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>判断・反応トレーニング</title>
-<meta name="claude:search" content="色の名前を色違いの文字で書いた問題シートを使い、大きな文字のインクの色を名前に持つ小さな札を素早く探してタップする判断・反応トレーニング。シート全体を解くモードと1問ずつ時間制限つきで解くフラッシュモード、左右の絵を寄り目で1つに重ねる両眼トレーニング、記録画面がある。ストループ課題に似た脳トレ・ビジョントレーニング。">
+<meta name="claude:search" content="判断と反応の課題10種類をそれぞれ10段階に分けた100プログラムと、色の名前を色違いの文字で書いた問題シートを使い、大きな文字のインクの色を名前に持つ小さな札を素早く探してタップする判断・反応トレーニング。シート全体を解くモードと1問ずつ時間制限つきで解くフラッシュモード、左右の絵を寄り目で1つに重ねる両眼トレーニング、記録画面がある。ストループ課題に似た脳トレ・ビジョントレーニング。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
 <style>
@@ -72,22 +72,77 @@ input[type=range]{width:min(320px,100%);accent-color:var(--acc)}
 .kpi b{font-size:30px;display:block;line-height:1.1}
 .kpi span{font-size:13px;color:var(--sub)}
 @media(max-width:560px){.grid{--cols:2 !important}.stats b{font-size:22px}}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px}
+.chip{flex:none;font:inherit;font-weight:700;font-size:14px;min-height:44px;padding:8px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.pc .no{font-size:13px;color:var(--sub)}.pc .st,.rec .st{color:#e0a000;letter-spacing:2px}
+.pc.recm{border-color:var(--acc)}
+.kpi small{font-size:16px;color:var(--sub)}.kpi.rec{text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-color:var(--acc)}
+.pbar{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+.stage{background:#fff;color:#16181d;border-radius:14px;min-height:380px;padding:16px 10px;transition:box-shadow .1s}
+.stage.ok{box-shadow:0 0 0 5px var(--ok)}.stage.ng{box-shadow:0 0 0 5px var(--acc)}
+.intro{max-width:560px;margin:0 auto;padding:8px}.intro .btn{margin-top:6px}
+.cd{font-size:72px;font-weight:800;text-align:center;line-height:1.2;padding-top:40px;color:#16181d}
+.big.huge{font-size:clamp(48px,13vw,76px);margin:10px 0 16px}
+.stage .tag{font-size:20px;padding:8px 12px;min-height:52px}
+.choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+.sw{width:60px;height:60px;border-radius:50%;border:2px solid #333;cursor:pointer}
+.ans{font:inherit;font-weight:800;font-size:30px;min-width:72px;min-height:64px;border-radius:14px;border:2px solid #333;background:#fff;color:#16181d;cursor:pointer}
+.ans.wide{min-width:220px;background:var(--acc);border-color:var(--acc);color:#fff;font-size:26px}
+.cue{width:max-content;margin:0 auto;padding:4px 18px;border-radius:20px;font-weight:800;font-size:22px;color:#fff}
+.cue.c{background:#f08a1c}.cue.r{background:#1e63d6}
+.gone{visibility:hidden}
+.arrows{display:flex;justify-content:center;gap:2px;font-size:clamp(34px,9vw,56px);font-weight:800;margin:40px 0 10px}
+.arrows .rv{color:#e0302a}
+.nums{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;min-height:220px}
+.num{font:inherit;font-weight:800;width:110px;height:110px;border:2px solid #ccc;border-radius:14px;background:#fff;cursor:pointer;line-height:1}
+.ring{position:relative;width:min(340px,86vw);aspect-ratio:1;margin:0 auto}
+.ring .pos{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;border:2px dashed #bbb;background:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;color:#16181d;cursor:pointer}
+.fix{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#16181d}
+.ball{display:block;width:34px;height:34px;border-radius:50%;background:#e0302a}
+.sz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(300px,78vw);aspect-ratio:1;margin:10px auto 0}
+.sz i{border:1px solid #eee;display:grid;place-items:center}.sz i.z{background:#fbe8c8;border-color:#e6c98f}
+.sz .ball{width:70%;height:70%;background:#fff;border:3px solid #16181d}.sz .ball.red{background:#e0302a;border-color:#e0302a}
+.sch{display:grid;gap:6px;grid-template-columns:repeat(var(--g),minmax(0,1fr));max-width:420px;margin:0 auto}
+.sch button{aspect-ratio:1;font:inherit;font-weight:800;font-size:clamp(18px,5.5vw,30px);border:2px solid #333;border-radius:8px;background:#fff;color:#16181d;cursor:pointer}
+.sch button.hit{background:#e7f5ec;color:#9bb}.sch button.bad{animation:shake .3s}
+#p-title{font-size:16px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>判断・反応トレーニング</h1>
-<p>大きな文字の「インクの色」を、小さな札の中からすばやく探す。</p>
+<p>初心者からアスリートまで、10種類×10段階の100プログラム。</p>
 <nav role="tablist">
-<button role="tab" data-v="sheet" aria-selected="true">色ことばシート</button>
+<button role="tab" data-v="prog" aria-selected="true">100プログラム</button>
+<button role="tab" data-v="sheet" aria-selected="false">色ことばシート</button>
 <button role="tab" data-v="flash" aria-selected="false">1問フラッシュ</button>
 <button role="tab" data-v="fuse" aria-selected="false">寄り目で重ねる</button>
 <button role="tab" data-v="log" aria-selected="false">記録</button>
 </nav></div></header>
 <main class="wrap">
 
-<section id="v-sheet">
+<section id="v-prog">
+<div id="p-home">
+<div class="kpis" id="p-sum"></div>
+<div class="chips" id="p-band"></div>
+<div class="plist" id="p-list"></div>
+<div class="how"><h3>100プログラムの組み立て</h3>
+<p>判断と反応の課題が10種類、それぞれにLv1からLv10まであります（10種類×10段階＝100本）。番号は、同じレベルの10種類が並ぶ順についています。No.1からNo.10がLv1、No.91からNo.100がLv10です。</p>
+<p>レベルが上がるほど、制限時間が短くなり（5秒から1秒）、問題数と選択肢が増え、ひっかけやルールの切りかえが加わります。クリアの目安となる正解率も70%から90%に上がります。</p>
+<p>正解率が基準をこえるとクリア（星1つ）。95%以上で星2つ、全問正解でしかも速く答えると星3つです。迷ったら「次のおすすめ」から順に進めてください。</p></div>
+</div>
+<div id="p-play" hidden>
+<div class="bar"><button class="btn ghost" id="p-back">一覧へ</button><b id="p-title"></b><span class="stats" id="p-info"></span></div>
+<div class="timer"><i id="p-bar"></i></div>
+<div class="stage" id="p-stage"></div>
+</div>
+</section>
+
+<section id="v-sheet" hidden>
 <div class="bar">
 <label class="sel">マスの数<select id="s-n"><option value="8">8マス</option><option value="12" selected>12マス</option><option value="16">16マス</option></select></label>
 <label class="sel">札の数<select id="s-t"><option value="4">4枚</option><option value="6" selected>6枚</option><option value="8">8枚</option></select></label>
@@ -165,13 +220,13 @@ const pick=a=>a[rnd(a.length)];
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // 1マス分の問題を作る
-function make(nt){
+function make(nt,trap=true){
  const ink=pick(BIG);
  const mean=pick(C.map((_,i)=>i).filter(i=>i!==ink));
  const others=shuf(C.map((_,i)=>i).filter(i=>i!==ink)).slice(0,nt-1);
  const tags=[{word:ink,ans:true},...others.map(w=>({word:w}))];
  // ひっかけ: 大きな文字と同じ色で書いた、ちがう札を1枚
- const trap=tags[1+rnd(nt-1)];trap.ink=ink;trap.blk=false;
+ if(trap){const tr=tags[1+rnd(nt-1)];tr.ink=ink;tr.blk=false}
  for(const t of tags){
   if(t.ink!==undefined)continue;
   t.blk=Math.random()<.3;
@@ -198,6 +253,7 @@ function show(v){
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
  if(v==='log')renderLog();
  if(v==='fuse')drawFuse();
+ if(v==='prog')renderProg();
  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
 }
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -305,9 +361,150 @@ let armed=false;
 $('l-clear').onclick=e=>{if(!armed){armed=true;e.target.textContent='もう一度押すと消えます';setTimeout(()=>{armed=false;e.target.textContent='記録を消す'},3000);return}
  save({sheet:[],flash:[]});armed=false;e.target.textContent='記録を消す';renderLog()};
 
+// ===== 100プログラム =====
+const BAND=['はじめて','はじめて','初級','初級','中級','中級','上級','上級','アスリート','アスリート'];
+const LIM=[5000,4500,4000,3500,3000,2500,2000,1600,1300,1000];
+const NT=[10,10,15,15,15,15,20,20,20,20];
+const ACC=[70,70,75,75,80,80,85,85,90,90];
+const SW=[0,1,2,3,4,5,7];
+const others=(set,x)=>set.filter(i=>i!==x);
+const pickN=(set,n,must)=>{const r=[...new Set(must)];for(const x of shuf(set.slice()))if(r.length<n&&!r.includes(x))r.push(x);return shuf(r)};
+const swHTML=l=>`<div class="choices">${l.map(i=>`<button class="sw" data-a="${i}" aria-label="${C[i].w}" style="background:${C[i].c}"></button>`).join('')}</div>`;
+const word=(m,i)=>`<div class="big huge" style="color:${C[i].c}">${C[m].w}</div>`;
+const tagsHTML=tags=>`<div class="tags">${tags.map((t,k)=>`<button class="tag${t.blk?' blk':''}" data-a="${k}" style="color:${C[t.ink].c}">${C[t.word].w}</button>`).join('')}</div>`;
+const L_=(a,L)=>a[L-1];
+
+const T=[
+{n:'インク色さがし',aim:'文字を読んでしまう反射をおさえ、色だけを見て判断する力',
+ how:L=>`大きな文字の「インクの色」の名前が書かれた札をタップ。札は${L_([3,3,4,4,5,6,6,7,8,8],L)}枚。${L>=3?'大きな文字と同じ色で書かれた、ひっかけの札が混ざります。':''}`,
+ gen(L){const q=make(L_([3,3,4,4,5,6,6,7,8,8],L),L>=3);return{html:word(q.mean,q.ink)+tagsHTML(q.tags),key:q.tags.findIndex(t=>t.ans)}}},
+{n:'意味の色さがし',aim:'読んだ意味を色に置きかえる、逆向きの切りかえ',
+ how:L=>`大きな文字を「読み」、その色で書かれた札をタップ（札の文字は関係なし）。札は${L_([3,3,4,4,5,5,6,6,7,7],L)}枚。${L>=3?'大きな文字と同じことばの札がひっかけで入ります。':''}`,
+ gen(L){const nt=L_([3,3,4,4,5,5,6,6,7,7],L),M=pick(BIG),I=pick(others(BIG,M));
+  const ws=shuf(others(C.map((_,i)=>i),M));const tags=[{word:ws[0],ink:M,blk:false,ans:true}];
+  const rest=ws.slice(1);if(L>=3)rest.unshift(M);
+  for(let j=0;tags.length<nt;j++){const w=rest[j],blk=Math.random()<.3;tags.push({word:w,blk,ink:pick((blk?ONBLACK:ONWHITE).filter(x=>x!==M&&x!==w))})}
+  shuf(tags);return{html:word(M,I)+tagsHTML(tags),key:tags.findIndex(t=>t.ans)}}},
+{n:'色ボタン',aim:'見た色をそのまま手の動きに変える、すばやい選択反応',
+ how:L=>`大きな文字のインクの色と同じ色の丸ボタンをタップ。ボタンは${L_([3,4,4,5,5,6,6,7,7,7],L)}個。レベルが上がるほど、読みと色がちがう問題が増えます。`,
+ gen(L){const M=pick(BIG),I=Math.random()<L_([.5,.4,.3,.25,.2,.15,.1,.1,0,0],L)?M:pick(others(BIG,M));
+  return{html:word(M,I)+swHTML(pickN(SW,L_([3,4,4,5,5,6,6,7,7,7],L),[I,M])),key:I}}},
+{n:'ルール切りかえ',aim:'合図を見て、答え方のルールを瞬時に入れかえる力',
+ how:L=>`上の合図が「いろ」ならインクの色、「よみ」なら読んだ色の丸ボタンをタップ。${L>=9?'合図は一瞬で消えるので、最初に見て覚えます。':'合図は問題ごとに変わることがあります。'}`,
+ gen(L,P){if(!P.rule||Math.random()<L_([.1,.15,.2,.25,.3,.35,.4,.45,.5,.5],L))P.rule=P.rule==='c'?'r':(P.rule?'c':pick(['c','r']));
+  const M=pick(BIG),I=pick(others(BIG,M)),r=P.rule;
+  return{html:`<div class="cue ${r}${L>=9?' stim':''}">${r==='c'?'いろ':'よみ'}</div>`+word(M,I)+swHTML(pickN(SW,L_([4,4,4,5,5,5,6,6,7,7],L),[I,M])),key:r==='c'?I:M,hide:L>=9?350:0}}},
+{n:'一致ならタップ',aim:'「押さない」判断で、手が先に出るのをおさえる力',
+ how:L=>`読みとインクの色が同じときだけ「一致」をタップ。ちがうときは何も押さずに待ちます。${L>=8?'文字は途中で消えます。':''}`,
+ gen(L){const M=pick(BIG),go=Math.random()<.5,I=go?M:pick(others(BIG,M));
+  return{html:`<div class="stim">${word(M,I)}</div><div class="choices"><button class="ans wide" data-a="go">一致</button></div>`,key:go?'go':null,hide:L>=8?Math.round(L_(LIM,L)*.5):0}}},
+{n:'矢印の向き',aim:'まわりの情報にまどわされず、中心だけを正しく捉える力',
+ how:L=>`まん中の矢印の向きをタップ（まわりの矢印は無視）。${L>=5?'上下の向きも出ます。':''}${L>=9?'まん中が赤いときは、反対の向きをタップします。':''}`,
+ gen(L){const ds=L>=5?['←','→','↑','↓']:['←','→'],n=L>=7?7:5,c=pick(ds),inc=Math.random()<L_([0,.3,.4,.5,.5,.6,.6,.7,.7,.7],L);
+  const f=()=>inc?(L>=7?pick(ds):F):c;const F=pick(others(ds,c));const rev=L>=9&&Math.random()<.3;
+  const opp={'←':'→','→':'←','↑':'↓','↓':'↑'};
+  const arr=Array.from({length:n},(_,i)=>i===(n>>1)?`<span class="${rev?'rv':''}">${c}</span>`:`<span>${f()}</span>`).join('');
+  return{html:`<div class="arrows">${arr}</div><div class="choices">${ds.map(d=>`<button class="ans" data-a="${d}">${d}</button>`).join('')}</div>`,key:rev?opp[c]:c}}},
+{n:'数の大きさ',aim:'見た目の大きさにだまされず、中身で比べる判断',
+ how:L=>`いちばん大きい数をタップ（文字の大きさは関係なし）。数は${L_([2,2,2,2,3,3,3,4,4,4],L)}個。${L>=9?'数字が青いときは、いちばん小さい数をタップします。':''}`,
+ gen(L){const k=L_([2,2,2,2,3,3,3,4,4,4],L),v=shuf([1,2,3,4,5,6,7,8,9]).slice(0,k),con=Math.random()<L_([.3,.5,.5,.6,.6,.7,.7,.8,.8,.8],L),blue=L>=9&&Math.random()<.35;
+  const so=v.slice().sort((a,b)=>a-b),sz=x=>{let r=so.indexOf(x)/(k-1);if(con)r=1-r;return Math.round(26+r*54)};
+  return{html:`<div class="nums">${v.map(x=>`<button class="num" data-a="${x}" style="font-size:${sz(x)}px;color:${blue?'#1e63d6':'#16181d'}">${x}</button>`).join('')}</div>`,key:blue?so[0]:so[k-1]}}},
+{n:'周辺視フラッシュ',aim:'中心を見たまま、まわりに一瞬出たものを捉える目',
+ how:L=>`まん中の黒い点を見たまま。赤い玉が一瞬（${L_([900,800,700,600,500,400,300,250,200,150],L)/1000}秒）出るので、消えたあとにその場所をタップ。${L>=4?'黒い×はダミーです。':''}`,
+ gen(L){const p=L_([4,4,6,6,8,8,8,10,12,12],L),t=rnd(p),dn=L_([0,0,0,1,1,2,2,3,3,4],L),ds=shuf(others([...Array(p).keys()],t)).slice(0,dn),show=L_([900,800,700,600,500,400,300,250,200,150],L);
+  const b=[...Array(p).keys()].map(j=>{const a=2*Math.PI*j/p-Math.PI/2;return`<button class="pos" data-a="${j}" style="left:${50+40*Math.cos(a)}%;top:${50+40*Math.sin(a)}%"><span class="stim">${j===t?'<i class="ball"></i>':ds.includes(j)?'×':''}</span></button>`}).join('');
+  return{html:`<div class="ring"><i class="fix"></i>${b}</div>`,key:t,hide:show,limit:show+Math.max(L_(LIM,L),2000)}}},
+{n:'ストライク判定',aim:'一瞬のボールの位置を見て「打つ・見送る」を決める判断',
+ how:L=>`ボールが一瞬（${L_([1000,900,800,700,600,500,400,300,250,200],L)/1000}秒）出ます。色のついたゾーンに入ったら「スイング」、外なら何も押さずに見送り。${L>=6?'赤いボールは「待て」のサインなので、ゾーンでも見送ります。':''}`,
+ gen(L){const z=Math.random()<.5,inz=[];for(let r=1;r<4;r++)for(let c=1;c<4;c++)inz.push(r*5+c);
+  const cell=z?pick(inz):pick([...Array(25).keys()].filter(i=>!inz.includes(i))),red=L>=6&&Math.random()<.25,show=L_([1000,900,800,700,600,500,400,300,250,200],L);
+  return{html:`<div class="sz">${[...Array(25).keys()].map(i=>`<i class="${inz.includes(i)?'z':''}">${i===cell?`<b class="stim ball${red?' red':''}"></b>`:''}</i>`).join('')}</div><div class="choices"><button class="ans wide" data-a="go">スイング</button></div>`,key:z&&!red?'go':null,hide:show,limit:show+L_(LIM,L)}}},
+{n:'数字じゅんタップ',aim:'広い範囲から目的のものを素早く見つける視野と集中',schulte:true,
+ how:L=>{const g=L_([3,3,4,4,5,5,5,5,5,5],L),n=g*g,rev=[7,8,10].includes(L);return`${rev?`${n}から1へ逆順に`:`1から${n}まで順に`}タップ。制限${L_([40,30,60,45,90,70,90,75,120,100],L)}秒。${L>=9?'1つ押すたびに数字の並びがシャッフルされます。':''}`}}
+];
+const pidOf=(t,L)=>(L-1)*10+t+1;
+const tlOf=pid=>({t:(pid-1)%10,L:Math.floor((pid-1)/10)+1});
+const ld=()=>{const d=load();d.prog=d.prog||{};d.plog=d.plog||[];return d};
+const stars=s=>'★'.repeat(s)+'☆'.repeat(3-s);
+let band=0;
+function nextPid(){const d=ld();for(let p=1;p<=100;p++)if(!(d.prog[p]?.s>0))return p;return 100}
+function renderProg(){
+ const d=ld(),cl=Object.values(d.prog).filter(r=>r.s>0).length,rec=nextPid();
+ $('p-sum').innerHTML=`<div class="kpi"><b>${cl}<small>/100</small></b><span>クリアしたプログラム</span><div class="pbar"><i style="width:${cl}%"></i></div></div><button class="kpi rec" data-p="${rec}"><b>No.${rec}</b><span>次のおすすめ：${T[tlOf(rec).t].n} Lv${tlOf(rec).L}</span></button>`;
+ $('p-band').innerHTML=['はじめて Lv1-2','初級 Lv3-4','中級 Lv5-6','上級 Lv7-8','アスリート Lv9-10'].map((b,i)=>`<button class="chip" aria-pressed="${i===band}" data-b="${i}">${b}</button>`).join('');
+ let h='';for(const L of [band*2+1,band*2+2])for(let t=0;t<10;t++){const p=pidOf(t,L),r=d.prog[p];h+=`<button class="pc${p===rec?' recm':''}" data-p="${p}"><span class="no">No.${p} ・ Lv${L}</span><b>${T[t].n}</b><span class="st">${stars(r?.s||0)}</span></button>`}
+ $('p-list').innerHTML=h;
+}
+$('p-band').onclick=e=>{const b=e.target.closest('[data-b]');if(b){band=+b.dataset.b;renderProg()}};
+$('v-prog').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&!b.closest('#p-play'))intro(+b.dataset.p)});
+function playView(on){$('p-home').hidden=on;$('p-play').hidden=!on;scrollTo({top:0})}
+let P=null;
+function intro(pid){
+ const{t,L}=tlOf(pid),ty=T[t];P&&clearTimeout(P.to);P=null;
+ band=Math.floor((L-1)/2);
+ $('p-title').textContent=`No.${pid}　${ty.n}　Lv${L}（${BAND[L-1]}）`;
+ const cond=ty.schulte?`制限時間内に最後までタップし、正確さ${L_(ACC,L)}%以上`:`${L_(NT,L)}問・1問${L_(LIM,L)/1000}秒以内、正解率${L_(ACC,L)}%以上`;
+ $('p-stage').className='stage';
+ $('p-stage').innerHTML=`<div class="intro"><p><b>ねらい</b>　${ty.aim}</p><p><b>やり方</b>　${ty.how(L)}</p><p><b>クリア条件</b>　${cond}</p><button class="btn go" id="p-go">スタート</button></div>`;
+ $('p-info').textContent='';playView(true);$('p-go').onclick=()=>run(pid);
+}
+$('p-back').onclick=()=>{P&&clearTimeout(P.to);P=null;playView(false);renderProg()};
+function run(pid){
+ const{t,L}=tlOf(pid);P={pid,t,L,i:0,ok:0,ms:[],to:0,wait:false};const me=P;let c=3;
+ const cd=()=>{if(P!==me)return;if(c===0)return T[t].schulte?schStart():pNext();$('p-stage').innerHTML=`<div class="cd">${c}</div>`;c--;P.to=setTimeout(cd,600)};cd();
+}
+function bar(ms){const b=$('p-bar');b.style.transition='none';b.style.transform='scaleX(1)';void b.offsetWidth;b.style.transition=`transform ${ms}ms linear`;b.style.transform='scaleX(0)'}
+function pNext(){
+ const n=L_(NT,P.L);if(P.i>=n)return pEnd();
+ P.i++;P.tr=T[P.t].gen(P.L,P);const lim=P.tr.limit||L_(LIM,P.L);
+ $('p-stage').className='stage';$('p-stage').innerHTML=P.tr.html;$('p-info').textContent=`${P.i} / ${n}　正解 ${P.ok}`;
+ P.t0=performance.now();P.wait=true;bar(lim);
+ if(P.tr.hide){const me=P;setTimeout(()=>{if(P===me)$('p-stage').querySelectorAll('.stim').forEach(e=>e.classList.add('gone'))},P.tr.hide)}
+ P.to=setTimeout(()=>pAns(null),lim);
+}
+function pAns(a){
+ if(!P||!P.wait)return;P.wait=false;clearTimeout(P.to);
+ const ms=performance.now()-P.t0,k=P.tr.key,ok=k===null?a===null:String(a)===String(k);
+ if(ok){P.ok++;if(a!==null)P.ms.push(ms)}
+ $('p-stage').classList.add(ok?'ok':'ng');P.to=setTimeout(pNext,ok?250:550);
+}
+function schStart(){
+ const L=P.L,g=L_([3,3,4,4,5,5,5,5,5,5],L),n=g*g,rev=[7,8,10].includes(L),tl=L_([40,30,60,45,90,70,90,75,120,100],L)*1000;
+ P.s={g,n,nx:rev?n:1,st:rev?-1:1,done:[],err:0,mix:L>=9,order:shuf([...Array(n)].map((_,i)=>i+1)),tl};
+ P.t0=performance.now();P.wait=true;bar(tl);schDraw();P.to=setTimeout(()=>pEnd(true),tl);
+}
+function schDraw(){const s=P.s;$('p-stage').className='stage';$('p-stage').innerHTML=`<div class="sch" style="--g:${s.g}">${s.order.map(x=>`<button data-a="${x}" class="${s.done.includes(x)?'hit':''}">${x}</button>`).join('')}</div>`;$('p-info').textContent=`次は ${s.nx}　ミス ${s.err}`}
+$('p-stage').onclick=e=>{
+ const b=e.target.closest('[data-a]');if(!b||!P||!P.wait)return;
+ if(!P.s)return pAns(b.dataset.a);
+ const s=P.s,x=+b.dataset.a;
+ if(x!==s.nx){s.err++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');$('p-info').textContent=`次は ${s.nx}　ミス ${s.err}`;return}
+ s.done.push(x);s.nx+=s.st;if(s.mix)shuf(s.order);
+ if(s.done.length===s.n){clearTimeout(P.to);return pEnd(false)}
+ schDraw();
+};
+function pEnd(timeout){
+ P.wait=false;clearTimeout(P.to);
+ const{pid,t,L}=P;let acc,avg,s=0,line;
+ if(P.s){const S=P.s,sec=(performance.now()-P.t0)/1000;acc=Math.round(S.n/(S.n+S.err)*100);avg=Math.round(sec*1000/S.n);
+  if(!timeout&&acc>=L_(ACC,L)){s=1;if(S.err<=1&&sec*1000<=S.tl*.75)s=2;if(S.err===0&&sec*1000<=S.tl*.5)s=3}
+  line=timeout?`時間切れ（${S.done.length}/${S.n}まで）。`:`${sec.toFixed(1)}秒でクリアまでタップ、ミス${S.err}回。`}
+ else{const n=L_(NT,L);acc=Math.round(P.ok/n*100);avg=P.ms.length?Math.round(P.ms.reduce((a,c)=>a+c,0)/P.ms.length):0;
+  if(acc>=L_(ACC,L)){s=1;if(acc>=95)s=2;if(acc===100&&avg&&avg<=L_(LIM,L)*.4)s=3}
+  line=`${n}問中${P.ok}問正解（${acc}%）${avg?`、答えるまで平均${avg}ミリ秒`:''}。`}
+ const d=ld(),old=d.prog[pid]||{s:0,plays:0};
+ d.prog[pid]={s:Math.max(old.s,s),plays:old.plays+1,acc:Math.max(old.acc||0,acc),avg:avg&&s?Math.min(old.avg||1e9,avg):old.avg};
+ d.plog.unshift({at:stamp(),pid,acc,avg,s});d.plog=d.plog.slice(0,100);save(d);
+ const nx=Math.min(pid+1,100);
+ $('p-stage').className='stage';
+ $('p-stage').innerHTML=`<div class="intro"><div class="cd" style="color:${s?'#1d8a4a':'#d6372c'}">${s?stars(s):'もう一歩'}</div><p>${line}</p><p>${s?'クリアです。':`クリアには正解率${L_(ACC,L)}%以上が必要です。`}${s&&s<3?'星3つは、ミスなしでさらに速く答えると取れます。':''}</p><div class="bar" style="justify-content:center"><button class="btn ghost" id="p-re">もう一度</button>${s?`<button class="btn go" id="p-nx">次へ（No.${nx}）</button>`:''}</div></div>`;
+ $('p-info').textContent='';$('p-re').onclick=()=>run(pid);if(s)$('p-nx').onclick=()=>intro(nx);P=null;
+}
+
 newSheet(false);
-const h=location.hash.slice(1);show(['sheet','flash','fuse','log'].includes(h)?h:'sheet');
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['sheet','flash','fuse','log'].includes(v))show(v)});
+const h=location.hash.slice(1);show(['prog','sheet','flash','fuse','log'].includes(h)?h:'prog');
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['prog','sheet','flash','fuse','log'].includes(v))show(v)});
 }
 </script>
 </body>
