@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ドットビジョントレーニング</title>
+<meta name="claude:search" content="点つなぎで図形を記憶して再現するビジョントレーニング。ランダムに作られた線の図を制限時間内に覚え、消えた後にドットをなぞって同じ図を描き、答え合わせで正解・見落とし・余分な線が色分けされます。記憶時間、線の数、マス目、理想タイムを設定でき、同じ図を繰り返すトレーニングモードもあります。点図形、瞬間記憶、視覚認知トレーニングの一種です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#12161f);--paper:light-dark(#f3f5f9,#1b2130);--ink:light-dark(#1b2333,#e9edf5);--sub:light-dark(#5b6478,#9aa4b8);
+--line:light-dark(#c9cfdb,#323b4f);--acc:light-dark(#ff5a36,#ff7a5c);--ok:light-dark(#139a55,#3fd389);--miss:light-dark(#e69500,#ffbf3f);--bad:light-dark(#d7263d,#ff5d70);--draw:light-dark(#1b2333,#e9edf5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:14px 16px}
+header div,main{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:4px 0 0;font-size:14px;opacity:.95}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding:20px 16px 40px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{display:flex;flex-direction:column;gap:12px}
+#status{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#phase{font-size:20px;font-weight:900}
+#clock{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+#clock small{font-size:14px;color:var(--sub);font-weight:700;margin-left:6px}
+#bar{height:10px;border-radius:5px;background:var(--paper);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--ink);border-radius:5px}
+#bar i.over{background:var(--acc)}
+#wrap{position:relative;width:100%;max-width:560px;margin:0 auto}
+#board{display:block;width:100%;aspect-ratio:1;background:var(--paper);border:3px solid var(--ink);border-radius:28px;touch-action:none;user-select:none;-webkit-user-select:none}
+#board .dot{fill:var(--ink)}
+#board .dot.on{fill:var(--acc)}
+#board .ring{fill:none;stroke:var(--acc);stroke-width:.9}
+#board line{stroke-linecap:round;stroke-width:2.3}
+#board .pat{stroke:var(--ink)}
+#board .usr{stroke:var(--draw)}
+#board .rub{stroke:var(--acc);stroke-dasharray:2 2;stroke-width:1.4}
+#board .ok{stroke:var(--ok)}
+#board .miss{stroke:var(--miss);stroke-dasharray:3 2.4}
+#board .bad{stroke:var(--bad);stroke-width:1.8}
+#cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(64px,18vw,140px);font-weight:900;color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);flex:1 1 180px;font-size:18px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#result{background:var(--paper);border-radius:18px;padding:14px 16px}
+#result[hidden]{display:none}
+#verdict{font-size:22px;font-weight:900;margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;background:var(--bg);border-radius:999px;padding:4px 12px}
+.chip svg{width:26px;height:8px}
+#times{margin:0;color:var(--sub);font-size:15px}
+#times b{color:var(--ink);font-size:18px}
+aside{display:flex;flex-direction:column;gap:18px}
+section h2{font-size:18px;margin:0 0 10px;font-weight:900}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{font-size:14px;color:var(--sub);margin:6px 0 0}
+label.f{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+label.f output{font-weight:900;text-align:end;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 8px}
+label.c{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+label.c input{width:22px;height:22px;accent-color:var(--acc)}
+#hist{list-style:none;margin:0;padding:0;font-size:15px}
+#hist li{display:grid;grid-template-columns:minmax(0,1fr) 4.2em 4.6em;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#hist li span:nth-child(n+2){text-align:end;font-weight:700}
+#hist .p{color:var(--ok)}
+#hist:empty::after{content:"まだ記録はありません";color:var(--sub)}
+[hidden]{display:none!important}
+.seg button{white-space:nowrap;padding:8px 4px;font-size:15px}
+fieldset{border:0;padding:0;margin:0}
+fieldset:disabled{opacity:.5}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>ドットビジョントレーニング</h1><p>図を一瞬で覚えて、消えたらドットをつないで同じ形を描きます。</p></div></header>
+<main>
+<div id="stage">
+  <div id="status"><span id="phase">スタートを押してください</span><span id="clock">0.0<small>秒</small></span></div>
+  <div id="bar"><i></i></div>
+  <div id="wrap"><svg id="board" viewBox="0 0 100 100" aria-label="ドットの盤面"></svg><div id="cover"></div></div>
+  <div class="row" id="play">
+    <button class="main go" id="start">スタート</button>
+    <button id="undo" disabled>1手戻す</button>
+    <button id="clear" disabled>全部消す</button>
+  </div>
+  <div id="result" hidden>
+    <p id="verdict"></p>
+    <div class="chips" id="chips"></div>
+    <p id="times"></p>
+    <div class="row" style="margin-top:12px">
+      <button class="main" id="again">同じ図でもう一度</button>
+      <button class="go" id="next">新しい図</button>
+      <button id="peek">お手本だけ見る</button>
+    </div>
+  </div>
+</div>
+<aside>
+  <fieldset id="cfg">
+  <section>
+    <h2>モード</h2>
+    <div class="seg" id="mode">
+      <button data-v="random">ランダム</button>
+      <button data-v="train">トレーニング</button>
+    </div>
+    <p class="hint" id="modeHint"></p>
+  </section>
+  <section style="margin-top:18px">
+    <h2>レベル</h2>
+    <div class="seg" id="lv">
+      <button data-l="0">かんたん</button><button data-l="1">ふつう</button><button data-l="2">むずかしい</button><button data-l="3">達人</button>
+    </div>
+    <label class="f">マス目<select id="n"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option></select><span></span></label>
+    <label class="f">線の数<input type="range" id="segs" min="2" max="16" step="1"><output id="segsO"></output></label>
+    <label class="f">記憶時間<input type="range" id="mem" min="1" max="15" step="0.5"><output id="memO"></output></label>
+    <label class="f">理想タイム<input type="range" id="ideal" min="3" max="90" step="1"><output id="idealO"></output></label>
+    <label class="c"><input type="checkbox" id="kn">ななめ2マスの線（ケイマ）も出す</label>
+    <label class="c"><input type="checkbox" id="cd">開始前に 3・2・1 のカウントダウン</label>
+  </section>
+  </fieldset>
+  <section>
+    <h2>記録</h2>
+    <ul id="hist"></ul>
+  </section>
+  <section>
+    <h2>描き方</h2>
+    <p class="hint" style="margin:0">ドットから指でなぞると線がつながります。ドットを順にタップしても描けます（同じ点をもう一度タップで解除）。途中のドットを通る長い線は、短い線の集まりとして判定します。</p>
+  </section>
+</aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const LV=[{n:3,segs:3,mem:5,ideal:10},{n:4,segs:6,mem:4,ideal:20},{n:5,segs:9,mem:4,ideal:30},{n:5,segs:13,mem:3,ideal:40}];
+const S=Object.assign({n:3,segs:3,mem:5,ideal:10,kn:false,cd:true,mode:'random'},read('dv-set',{}));
+let hist=read('dv-hist',[]);
+let pat=null, patN=0, strokes=[], cur=null, phase='idle', t0=0, raf=0, tries=0, peek=false, pend=null, ptr=null, moved=false;
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(){try{localStorage.setItem('dv-set',JSON.stringify(S));localStorage.setItem('dv-hist',JSON.stringify(hist.slice(0,30)))}catch(e){}}
+const gcd=(a,b)=>b?gcd(b,a%b):a, rnd=k=>Math.floor(Math.random()*k);
+const pos=(i,n)=>{const sp=76/(n-1);return [12+(i%n)*sp,12+Math.floor(i/n)*sp]};
+/* 線分を途中のドットで区切った単位線に分解 */
+function pieces(a,b,n){
+  const ax=a%n,ay=Math.floor(a/n),dx=b%n-ax,dy=Math.floor(b/n)-ay,g=gcd(Math.abs(dx),Math.abs(dy))||1,out=[];
+  for(let k=0;k<g;k++){const p=(ay+dy*k/g)*n+ax+dx*k/g,q=(ay+dy*(k+1)/g)*n+ax+dx*(k+1)/g;out.push(p<q?p+'-'+q:q+'-'+p)}
+  return out;
+}
+function gen(){
+  const n=S.n,dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  if(S.kn)dirs.push([1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]);
+  const used=new Set(),segs=[];let guard=0;
+  while(segs.length<S.segs&&guard++<400){
+    let x=rnd(n),y=rnd(n),len=1+rnd(4),prev=null;
+    for(let k=0;k<len&&segs.length<S.segs;k++){
+      const opts=[];
+      for(const [dx,dy] of dirs)for(let m=1;m<n;m++){
+        const ux=dx*m,uy=dy*m,nx=x+ux,ny=y+uy;
+        if(nx<0||ny<0||nx>=n||ny>=n)break;
+        if(Math.abs(dx)+Math.abs(dy)>2&&m>1)break;
+        if(prev&&prev[0]*dy===prev[1]*dx)continue;
+        const pc=pieces(y*n+x,ny*n+nx,n);
+        if(pc.some(p=>used.has(p)))break;
+        opts.push({a:y*n+x,b:ny*n+nx,pc,w:m===1?3:m===2?2:1});
+      }
+      if(!opts.length)break;
+      let r=Math.random()*opts.reduce((s,o)=>s+o.w,0),o=opts[0];
+      for(const c of opts){if((r-=c.w)<=0){o=c;break}}
+      o.pc.forEach(p=>used.add(p));segs.push([o.a,o.b]);
+      prev=[(o.b%n)-x,Math.floor(o.b/n)-y];x=o.b%n;y=Math.floor(o.b/n);
+    }
+  }
+  return {n,segs,set:used};
+}
+function userSet(){const s=new Set();strokes.flat().forEach(([a,b])=>pieces(a,b,pat.n).forEach(p=>s.add(p)));return s}
+function el(tag,at){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e}
+function ln(a,b,n,cls){const [x1,y1]=pos(a,n),[x2,y2]=pos(b,n);return el('line',{x1,y1,x2,y2,class:cls})}
+function draw(){
+  const sv=$('#board'),n=pat?pat.n:S.n;sv.textContent='';
+  if(pat&&(phase==='mem'||peek))pat.segs.forEach(([a,b])=>sv.append(ln(a,b,n,'pat')));
+  if(phase==='recall')strokes.flat().forEach(([a,b])=>sv.append(ln(a,b,n,'usr')));
+  if(phase==='result'&&!peek){
+    const u=userSet();
+    pat.set.forEach(k=>{const [a,b]=k.split('-').map(Number);sv.append(ln(a,b,n,u.has(k)?'ok':'miss'))});
+    u.forEach(k=>{if(!pat.set.has(k)){const [a,b]=k.split('-').map(Number);sv.append(ln(a,b,n,'bad'))}});
+  }
+  if(phase==='recall'&&cur!==null&&ptr)sv.append(el('line',{x1:pos(cur,n)[0],y1:pos(cur,n)[1],x2:ptr[0],y2:ptr[1],class:'rub'}));
+  for(let i=0;i<n*n;i++){const [x,y]=pos(i,n);sv.append(el('circle',{cx:x,cy:y,r:n>5?1.5:1.9,class:'dot'+(i===cur||i===pend?' on':'')}))}
+  if(pend!==null){const [x,y]=pos(pend,n);sv.append(el('circle',{cx:x,cy:y,r:4,class:'ring'}))}
+}
+function fmt(t){return (t/1000).toFixed(1)}
+function setBar(f,over){const i=$('#bar i');i.style.width=Math.max(0,Math.min(1,f))*100+'%';i.classList.toggle('over',!!over)}
+function setPhase(t){$('#phase').textContent=t}
+function ui(){
+  const busy=phase==='count'||phase==='mem'||phase==='recall';
+  $('#cfg').disabled=busy;
+  $('#undo').disabled=phase!=='recall'||!strokes.length;
+  $('#clear').disabled=phase!=='recall'||!strokes.length;
+  $('#result').hidden=phase!=='result';
+  $('#play').hidden=phase==='result';
+  const st=$('#start');
+  st.textContent=phase==='recall'?'答え合わせ':busy?'記憶中…':pat&&S.mode==='train'?'同じ図でスタート':'スタート';
+  st.disabled=phase==='count'||phase==='mem';
+  st.classList.toggle('go',phase!=='recall');
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
+  $('#modeHint').textContent=S.mode==='train'?'同じ図を何度でも繰り返して、正確さとスピードを伸ばします。「新しい図」で図を入れ替えます。':'毎回ちがう図が出ます。';
+  ['segs','mem','ideal'].forEach(k=>{$('#'+k).value=S[k];$('#'+k+'O').textContent=S[k]+(k==='segs'?'本':'秒')});
+  $('#n').value=S.n;$('#kn').checked=S.kn;$('#cd').checked=S.cd;
+  document.querySelectorAll('#lv button').forEach(b=>{const l=LV[b.dataset.l];b.setAttribute('aria-pressed',l.n===S.n&&l.segs===S.segs&&l.mem===S.mem&&l.ideal===S.ideal)});
+}
+function begin(fresh){
+  cancelAnimationFrame(raf);
+  if(fresh||!pat||S.mode==='random'||pat.n!==S.n){pat=gen();tries=0}
+  strokes=[];cur=null;pend=null;peek=false;tries++;
+  if(S.cd){phase='count';countdown(3)}else memorize();
+}
+function countdown(k){
+  setPhase('準備して…');ui();draw();setBar(0);
+  if(!k){$('#cover').textContent='';memorize();return}
+  $('#cover').textContent=k;setTimeout(()=>{if(phase==='count')countdown(k-1)},700);
+}
+function memorize(){
+  phase='mem';setPhase('覚えて！');ui();draw();t0=performance.now();
+  const T=S.mem*1000;
+  const tick=()=>{const e=performance.now()-t0;$('#clock').innerHTML=fmt(Math.max(0,T-e))+'<small>秒</small>';setBar(1-e/T);
+    if(e>=T)recall();else raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+function recall(){
+  phase='recall';setPhase('同じ図を描こう');ui();draw();t0=performance.now();
+  const I=S.ideal*1000;
+  const tick=()=>{const e=performance.now()-t0;$('#clock').innerHTML=fmt(e)+'<small>/ 理想 '+S.ideal+'秒</small>';setBar(e/I,e>I);raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+function judge(){
+  cancelAnimationFrame(raf);
+  const time=performance.now()-t0,u=userSet();
+  let ok=0,bad=0;u.forEach(k=>pat.set.has(k)?ok++:bad++);
+  const miss=pat.set.size-ok,acc=Math.round(ok/(pat.set.size+bad)*100),perfect=!miss&&!bad;
+  cur=null;pend=null;ptr=null;phase='result';setPhase('答え合わせ');
+  const diff=time/1000-S.ideal;
+  $('#verdict').textContent=perfect?(diff<=0?'パーフェクト！理想タイムもクリア':'パーフェクト！あとはスピード'):acc>=70?'おしい！色の線を確認しよう':'もう一度じっくり見てみよう';
+  const chip=(c,t,v,d)=>`<span class="chip"><svg viewBox="0 0 26 8"><line x1="3" y1="4" x2="23" y2="4" stroke="var(--${c})" stroke-width="3.5" stroke-linecap="round" ${d?'stroke-dasharray="5 4"':''}/></svg>${t} ${v}</span>`;
+  $('#chips').innerHTML=chip('ok','正解',ok+' / '+pat.set.size)+chip('miss','見落とし',miss,1)+chip('bad','余分',bad)+`<span class="chip">正答率 ${acc}%</span>`;
+  $('#times').innerHTML=`タイム <b>${fmt(time)}秒</b>　理想 ${S.ideal}秒（${diff<=0?'<b style="color:var(--ok)">'+Math.abs(diff).toFixed(1)+'秒はやい</b>':'<b style="color:var(--acc)">'+diff.toFixed(1)+'秒オーバー</b>'}）`+(S.mode==='train'?`　この図 ${tries}回目`:'');
+  $('#clock').innerHTML=fmt(time)+'<small>秒</small>';setBar(time/(S.ideal*1000),diff>0);
+  const d=new Date();
+  hist.unshift({w:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,g:`${S.n}×${S.n}・${S.segs}本${S.mode==='train'?'・練習'+tries:''}`,a:acc,t:+fmt(time),p:perfect});
+  save();renderHist();$('#peek').textContent='お手本だけ見る';ui();draw();
+}
+function renderHist(){
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  $('#hist').innerHTML=hist.slice(0,10).map(h=>`<li><span>${esc(h.w)}　${esc(h.g)}</span><span class="${h.p?'p':''}">${esc(h.a)}%</span><span>${esc(h.t)}秒</span></li>`).join('');
+}
+/* 入力 */
+function hit(ev){
+  const sv=$('#board'),pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+  const p=pt.matrixTransform(sv.getScreenCTM().inverse()),n=pat.n,sp=76/(n-1);ptr=[p.x,p.y];
+  let best=null,bd=sp*.36;
+  for(let i=0;i<n*n;i++){const [x,y]=pos(i,n),d=Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;best=i}}
+  return best;
+}
+function add(a,b){if(a!==b)strokes[strokes.length-1].push([a,b])}
+const bd=$('#board');
+bd.addEventListener('pointerdown',e=>{
+  if(phase!=='recall')return;
+  const i=hit(e);moved=false;
+  if(i===null){pend=null;draw();return}
+  bd.setPointerCapture(e.pointerId);
+  if(pend!==null&&pend!==i){strokes.push([]);add(pend,i);pend=null;cur=i;strokes.push([])}
+  else{strokes.push([]);cur=i}
+  draw();ui();
+});
+bd.addEventListener('pointermove',e=>{
+  if(phase!=='recall'||cur===null)return;
+  const i=hit(e);
+  if(i!==null&&i!==cur){add(cur,i);cur=i;moved=true;ui()}
+  draw();
+});
+const up=e=>{
+  if(phase!=='recall'||cur===null)return;
+  const last=strokes[strokes.length-1];
+  if(last&&!last.length)strokes.pop();
+  if(!moved){pend=pend===cur?null:cur}else pend=null;
+  cur=null;ptr=null;draw();ui();
+};
+bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up);
+$('#start').onclick=()=>phase==='recall'?judge():begin(false);
+$('#undo').onclick=()=>{strokes.pop();pend=null;draw();ui()};
+$('#clear').onclick=()=>{strokes=[];pend=null;draw();ui()};
+$('#again').onclick=()=>{S.mode='train';save();begin(false)};
+$('#next').onclick=()=>begin(true);
+$('#peek').onclick=()=>{peek=!peek;$('#peek').textContent=peek?'答え合わせに戻る':'お手本だけ見る';draw()};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;save();ui()});
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{Object.assign(S,LV[b.dataset.l]);pat=null;phase='idle';save();ui();draw()});
+['segs','mem','ideal'].forEach(k=>$('#'+k).oninput=e=>{S[k]=+e.target.value;if(k==='segs')pat=null;save();ui()});
+$('#n').onchange=e=>{S.n=+e.target.value;pat=null;phase='idle';save();ui();draw()};
+$('#kn').onchange=e=>{S.kn=e.target.checked;pat=null;save()};
+$('#cd').onchange=e=>{S.cd=e.target.checked;save()};
+renderHist();ui();draw();
+}
+</script>
+</body>
+</html>
