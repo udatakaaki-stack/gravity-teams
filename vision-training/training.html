@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ランダムビジョントレーニング トレーニング版</title>
+<meta name="claude:search" content="色の名前が別の色の文字で次々に流れていき、書いてある言葉ではなく文字の色を声に出して答え続けるトレーニングです。画面に触れずに見て答えるだけで、速さや流れ方、答え合わせの表示を選べます。灰色のパネルを文字が右から左へ流れる、ストループ課題に似た音読トレーニングです。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#16171a,#f1f1f3);--sub:light-dark(#5d6068,#a6a9b0);--line:light-dark(#d9dade,#33353b);--card:light-dark(#f2f3f5,#1e2024);--stage:#8d9198;--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:12px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:4px 0 0;font-weight:800}
+h1 small{font-size:.6em;color:var(--sub);white-space:nowrap}
+.bar{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+#ask{flex:1;font-size:clamp(20px,3.6vw,28px);font-weight:800}
+.bar span b{font-size:24px;margin-inline-start:4px}
+#stage{position:relative;background:var(--stage);border-radius:18px;height:clamp(240px,46vh,420px);overflow:hidden;user-select:none}
+.w{position:absolute;top:50%;left:0;font-weight:800;line-height:1;white-space:nowrap;will-change:transform}
+.w i{position:absolute;left:50%;top:100%;transform:translate(-50%,14px);font-style:normal;font-size:.26em;color:#fff;background:rgba(20,21,24,.75);padding:4px 12px;border-radius:999px;opacity:0;transition:opacity .2s}
+.w.done i{opacity:1}
+#line{position:absolute;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--acc);opacity:.85}
+#ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(20,21,24,.82);color:#fff;padding:16px;z-index:2}
+#ov[hidden]{display:none}
+#ov h2{font-size:clamp(26px,5vw,42px);line-height:1.05;margin:0 0 8px}
+#ov p{margin:4px 0}
+.track{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+#fill{height:100%;width:100%;background:var(--acc)}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button{min-height:50px;padding:0 26px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-family:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.go button.sec{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+form{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 18px}
+fieldset{border:0;margin:0 0 8px;padding:0}
+fieldset:disabled{opacity:.5}
+legend{font-size:14px;color:var(--sub);padding:0;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg label{flex:1 1 auto;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:9px 8px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+p.note{margin:0;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ランダムビジョントレーニング <small>トレーニング版</small></h1>
+  <div class="bar">
+    <div id="ask">文字の「色」を声に出して答えよう</div>
+    <span>出題<b id="cnt">0</b></span>
+    <span>残り<b id="tv">--</b></span>
+  </div>
+  <div id="stage">
+    <div id="line"></div>
+    <div id="ov"><div>
+      <h2>見て、声に出すだけ</h2>
+      <p>文字が次々に流れてきます。書いてある言葉ではなく、文字の色を答えてください。</p>
+      <p>例：白い色で「あか」と書いてあれば、答えは「しろ」</p>
+      <p id="last"></p>
+    </div></div>
+  </div>
+  <div class="track"><div id="fill"></div></div>
+  <div class="go">
+    <button id="go" type="button">スタート</button>
+    <button id="stop" class="sec" type="button" hidden>止める</button>
+  </div>
+  <form id="cfg">
+    <fieldset><legend>流れ方</legend><div class="seg" data-k="flow"></div></fieldset>
+    <fieldset><legend>速さ（1語あたり）</legend><div class="seg" data-k="sp"></div></fieldset>
+    <fieldset><legend>文字の表記</legend><div class="seg" data-k="sc"></div></fieldset>
+    <fieldset><legend>色の数</legend><div class="seg" data-k="n"></div></fieldset>
+    <fieldset><legend>答え合わせ</legend><div class="seg" data-k="chk"></div></fieldset>
+    <fieldset><legend>時間</legend><div class="seg" data-k="len"></div></fieldset>
+  </form>
+  <p class="note">オレンジの線を文字が通るときに、その文字の色を答えます。「答え合わせ あり」にすると、線を通り過ぎた文字の下に正しい色が出ます。スタートした後は画面に触れる必要はありません。スペースキーでも開始と停止ができます。</p>
+</main>
+<script>
+{
+const C=[
+  {k:'赤',h:'あか',c:'#e8001c'},{k:'青',h:'あお',c:'#0b33e6'},{k:'黄',h:'きいろ',c:'#ffe600'},
+  {k:'緑',h:'みどり',c:'#009a3e'},{k:'黒',h:'くろ',c:'#111'},{k:'白',h:'しろ',c:'#fff'},
+  {k:'紫',h:'むらさき',c:'#7414c9'},{k:'橙',h:'だいだい',c:'#ff7a00'}
+];
+const OPTS={
+  flow:[['scroll','右から左へ流れる'],['flash','その場で切り替わる']],
+  sp:[['2.5','ゆっくり'],['1.8','ふつう'],['1.2','速い'],['0.8','とても速い']],
+  sc:[['mix','ミックス'],['kanji','漢字'],['hira','ひらがな']],
+  n:[['4','4色'],['6','6色'],['8','8色']],
+  chk:[['on','あり'],['off','なし']],
+  len:[['30','30秒'],['60','60秒'],['120','2分'],['0','止めるまで']]
+};
+const DEF={flow:'scroll',sp:'1.8',sc:'mix',n:'6',chk:'on',len:'60'};
+const $=id=>document.getElementById(id);
+let S=DEF;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('rvt-train-cfg')||'{}'))}catch(e){}
+for(const k in DEF)if(!OPTS[k].some(o=>o[0]===S[k]))S[k]=DEF[k];
+document.querySelectorAll('.seg').forEach(seg=>{
+  const k=seg.dataset.k;
+  seg.innerHTML=OPTS[k].map(([v,t])=>`<label><input type="radio" name="${k}" value="${v}"${S[k]===v?' checked':''}><span>${t}</span></label>`).join('');
+});
+$('cfg').addEventListener('change',e=>{S[e.target.name]=e.target.value;try{localStorage.setItem('rvt-train-cfg',JSON.stringify(S))}catch(x){}place()});
+$('cfg').addEventListener('submit',e=>e.preventDefault());
+
+const rnd=n=>Math.floor(Math.random()*n);
+const stage=$('stage'),line=$('line');
+let on=false,raf=0,words=[],prev=null,count=0,t0=0,lastSpawn=0,speed=0,fs=0,gap=0;
+
+function place(){
+  const flash=S.flow==='flash';
+  line.style.display=flash?'none':'';
+  line.style.left=Math.round(stage.clientWidth*.3)+'px';
+}
+function make(){
+  const n=+S.n;let w,ink;
+  do{w=rnd(n);ink=(w+1+rnd(n-1))%n}while(prev&&prev.w===w&&prev.ink===ink);
+  prev={w,ink};
+  const kanji=S.sc==='mix'?Math.random()<.5:S.sc==='kanji';
+  const el=document.createElement('div');
+  el.className='w';
+  el.style.fontSize=fs+'px';
+  el.style.color=C[ink].c;
+  el.textContent=kanji?C[w].k:C[w].h;
+  const a=document.createElement('i');a.textContent=C[ink].h;el.appendChild(a);
+  stage.appendChild(el);
+  count++;$('cnt').textContent=count;
+  return el;
+}
+function clear(){words.forEach(o=>o.el.remove());words=[]}
+
+function sizes(){
+  const H=stage.clientHeight,W=stage.clientWidth;
+  fs=Math.min(H*.32,W*.16,150);
+  gap=fs*.9;
+}
+
+function tick(now){
+  if(!on)return;
+  const T=+S.len*1000,el=now-t0;
+  if(T){
+    const left=Math.max(0,T-el);
+    $('tv').textContent=Math.ceil(left/1000)+'秒';
+    $('fill').style.width=left/T*100+'%';
+    if(left<=0)return end(true);
+  }else $('tv').textContent=Math.floor(el/1000)+'秒';
+  const iv=+S.sp*1000,W=stage.clientWidth,lx=W*.3;
+  if(S.flow==='scroll'){
+    // 次の文字は、前の文字が十分に離れてから右端に出す
+    const lastW=words.length?words[words.length-1]:null;
+    if(!lastW||W-(lastW.x+lastW.w)>=lastW.space){
+      const e=make();const w=e.offsetWidth;
+      words.push({el:e,x:W,w,space:Math.max(gap,speed*iv/1000-w)});
+    }
+    const dt=(now-(tick.p||now))/1000;tick.p=now;
+    words.forEach(o=>{
+      o.x-=speed*dt;
+      o.el.style.transform=`translate(${o.x}px,-50%)`;
+      if(S.chk==='on'&&o.x+o.w/2<lx)o.el.classList.add('done');
+    });
+    while(words.length&&words[0].x+words[0].w<-20){words.shift().el.remove()}
+  }else{
+    if(!words.length||now-lastSpawn>=iv){
+      const old=words.shift();if(old)old.el.remove();
+      const e=make();const w=e.offsetWidth;
+      e.style.transform=`translate(${(W-w)/2}px,-50%)`;
+      words.push({el:e});lastSpawn=now;
+      if(S.chk==='on'&&old)showPrev(old);
+    }
+  }
+  raf=requestAnimationFrame(tick);
+}
+// 切り替わる方式では、1つ前の答えを左上に小さく出す
+let prevTag=null;
+function showPrev(o){
+  if(!prevTag){prevTag=document.createElement('div');prevTag.style.cssText='position:absolute;left:14px;top:12px;color:#fff;background:rgba(20,21,24,.75);padding:4px 12px;border-radius:999px;font-size:15px';stage.appendChild(prevTag)}
+  prevTag.textContent='1つ前の答え：'+o.el.querySelector('i').textContent;
+}
+
+function setCfg(d){document.querySelectorAll('#cfg fieldset').forEach(f=>f.disabled=d)}
+
+function start(){
+  if(on)return;
+  clear();prev=null;count=0;$('cnt').textContent=0;
+  if(prevTag){prevTag.remove();prevTag=null}
+  sizes();place();
+  // 文字の流れる速さ：1語ぶんの幅と間隔を、1語あたりの秒数で進む
+  const probe=document.createElement('div');probe.className='w';probe.style.fontSize=fs+'px';probe.style.visibility='hidden';
+  probe.textContent='むらさき';stage.appendChild(probe);
+  const maxW=probe.offsetWidth;probe.remove();
+  speed=(Math.min(maxW,stage.clientWidth*.6)+gap)/+S.sp;
+  $('ov').hidden=true;$('go').hidden=true;$('stop').hidden=false;setCfg(true);
+  on=true;t0=performance.now();tick.p=0;lastSpawn=0;
+  raf=requestAnimationFrame(tick);
+}
+function end(done){
+  on=false;cancelAnimationFrame(raf);
+  $('go').hidden=false;$('stop').hidden=true;setCfg(false);
+  $('go').textContent='もう一度';
+  $('ov').querySelector('h2').textContent=done?'おつかれさま':'ストップしました';
+  $('last').textContent=`今回の出題 ${count}語`;
+  $('ov').hidden=false;
+}
+$('go').addEventListener('click',start);
+$('stop').addEventListener('click',()=>end(false));
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();on?end(false):start()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)end(false)});
+addEventListener('resize',place);
+place();
+}
+</script>
+</body>
+</html>
