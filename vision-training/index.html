@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ランダムビジョントレーニング</title>
+<meta name="claude:search" content="色付きの数字・図形・アルファベット・矢印・記号を黒い画面にランダムで点滅表示する、スポーツ向けのビジョントレーニングタイマー。カテゴリー、色、点滅スピード、トレーニング時間、セット数を設定して、色または中身を声で答える練習に使う。反応トレーニング、認知トレーニング、フラッシュカードのようなツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d10);--ink:light-dark(#111418,#eef1f4);--sub:light-dark(#5b6470,#9aa3ad);--line:light-dark(#dde1e6,#262b31);--card:light-dark(#f4f6f8,#15191e);--acc:#ff2d6f;--acc2:#00a86b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{background:#000;color:#fff;padding:20px 16px 0}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:900}
+header p{margin:0;color:#b9c0c8}
+.demo{height:min(46vh,380px);display:grid;place-items:center;position:relative;margin-top:16px;border-top:1px solid #222}
+.demo .tag{position:absolute;left:0;bottom:10px;font-size:13px;color:#8a929b}
+main{padding:20px 16px 120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+section.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:19px;margin:0 0 4px}
+.hint{font-size:14px;color:var(--sub);margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;user-select:none}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip:has(input:focus-visible),button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dot{width:16px;height:16px;border-radius:50%;border:1px solid #0003}
+.cat{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cat:last-child{border-bottom:0}
+.cat .prev{font-size:13px;color:var(--sub);display:block;font-weight:500}
+.only{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.row{display:grid;grid-template-columns:8.5em 1fr 4.2em;gap:10px;align-items:center;margin:10px 0}
+.row label{font-weight:700;font-size:15px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+select,input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.time{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.time input{width:5.5em}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pre button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.sub{font-size:14px;color:var(--sub)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#000;color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sum{font-size:14px;color:#c6ccd2}
+.go{min-height:54px;padding:0 34px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:20px;font-weight:900;cursor:pointer}
+.warn{color:#ff8a8a;font-weight:700}
+/* stage */
+#stage{position:fixed;inset:0;background:#000;color:#fff;z-index:10;display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#stage.on{display:block}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;font-size:15px;color:#9aa3ad;gap:10px}
+#hud.hide{opacity:0}
+#prog{position:absolute;left:0;top:0;height:4px;background:var(--acc);width:0}
+#cue{position:absolute;left:0;right:0;top:14%;text-align:center;font-weight:900;font-size:clamp(22px,4vw,40px);letter-spacing:.05em}
+#item{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);left:50%;top:52%}
+#item .t{font-weight:900;line-height:1;font-family:"Arial Black","Zen Kaku Gothic New",sans-serif}
+#big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;pointer-events:none}
+#big .n{font-size:min(40vw,40vh);line-height:1}
+#big .m{font-size:clamp(20px,4vw,34px);color:#c6ccd2;margin-top:10px}
+.ctl{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.ctl button{min-height:48px;min-width:48px;padding:0 16px;border-radius:12px;border:1px solid #333;background:#111;color:#ddd;font:inherit;font-size:15px;cursor:pointer}
+#paused{position:absolute;inset:0;display:none;place-items:center;background:#000c;font-size:28px;font-weight:900}
+#paused.on{display:grid}
+/* result */
+#result{position:fixed;inset:0;background:#000;color:#fff;z-index:11;display:none;overflow:auto;padding:24px 16px 40px}
+#result.on{display:block}
+#result h2{font-size:32px;margin:10px 0}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0 20px}
+.stats b{display:block;font-size:44px;line-height:1.1}
+.stats span{color:#9aa3ad;font-size:14px}
+.hist{display:flex;flex-wrap:wrap;gap:6px}
+.hist div{background:#111;border:1px solid #222;border-radius:10px;padding:6px 10px;font-weight:900;font-size:20px;display:flex;align-items:center;gap:6px}
+.hist small{font-size:12px;color:#9aa3ad;font-weight:500}
+#result .acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+#result .acts button{min-height:50px;padding:0 24px;border-radius:999px;border:0;font:inherit;font-weight:900;font-size:17px;cursor:pointer}
+@media(max-width:520px){.row{grid-template-columns:1fr 4em}.row label{grid-column:1/-1;margin-bottom:-8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>ランダムビジョントレーニング</h1>
+  <p>色・数字・図形・文字がランダムに点滅します。見えた瞬間に「色」か「中身」を声に出して答えましょう。</p>
+  <div class="demo" id="demo"><span class="tag">プレビュー（今の設定で表示されるもの）</span></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="grid">
+  <section class="box">
+   <h2>1. 表示するカテゴリー</h2>
+   <p class="hint">複数選ぶと混ぜてランダム表示。「のみ」を押すとそのカテゴリーだけになります。</p>
+   <div id="cats"></div>
+   <div class="row" style="grid-template-columns:8.5em 1fr"><label for="numMax">数字の範囲</label>
+    <select id="numMax"><option value="5">1〜5</option><option value="9" selected>1〜9</option><option value="10">0〜9</option><option value="20">1〜20</option><option value="99">1〜99</option></select></div>
+   <div class="row" style="grid-template-columns:8.5em 1fr"><label for="abc">英字の範囲</label>
+    <select id="abc"><option value="6">A〜F</option><option value="10">A〜J</option><option value="26" selected>A〜Z</option><option value="L">a〜z（小文字）</option></select></div>
+  </section>
+
+  <section class="box">
+   <h2>2. 色</h2>
+   <p class="hint">使う色を選びます。2色以上がおすすめです。</p>
+   <div class="chips" id="colors"></div>
+   <h2 style="margin-top:18px">3. 何を答える？</h2>
+   <p class="hint">画面上部に指示が出ます。ランダムにすると毎回「色」か「中身」が切り替わり、判断力も鍛えられます。</p>
+   <div class="chips" id="cueMode"></div>
+  </section>
+
+  <section class="box">
+   <h2>4. 点滅スピード</h2>
+   <p class="hint">表示時間が短いほど難しくなります。</p>
+   <div class="row"><label for="on">表示している時間</label><input type="range" id="on" min="0.1" max="3" step="0.05" value="0.8"><output id="onO"></output></div>
+   <div class="row"><label for="off">消えている時間</label><input type="range" id="off" min="0" max="4" step="0.05" value="0.7"><output id="offO"></output></div>
+   <div class="row"><label for="jit">間隔のゆらぎ</label><input type="range" id="jit" min="0" max="80" step="5" value="0"><output id="jitO"></output></div>
+   <div class="pre" id="speedPre"></div>
+  </section>
+
+  <section class="box">
+   <h2>5. トレーニング時間</h2>
+   <p class="hint">1セットの時間、セット数、セット間の休憩を決めます。</p>
+   <div class="time"><span style="font-weight:700;width:6em">1セット</span>
+    <input type="number" id="min" min="0" max="60" value="1" aria-label="分"> 分
+    <input type="number" id="sec" min="0" max="59" value="0" aria-label="秒"> 秒</div>
+   <div class="pre" id="timePre"></div>
+   <div class="time" style="margin-top:12px"><span style="font-weight:700;width:6em">セット数</span><input type="number" id="sets" min="1" max="20" value="1"> 回</div>
+   <div class="time" style="margin-top:8px"><span style="font-weight:700;width:6em">休憩</span><input type="number" id="rest" min="0" max="600" value="20"> 秒</div>
+  </section>
+
+  <section class="box">
+   <h2>6. 見え方のオプション</h2>
+   <div class="row"><label for="size">大きさ</label><input type="range" id="size" min="20" max="90" step="5" value="55"><output id="sizeO"></output></div>
+   <div class="chips" id="opts"></div>
+   <p class="sub" style="margin-top:12px">トレーニング中は画面をタップ（またはスペースキー）で一時停止、Escで終了します。</p>
+  </section>
+ </div>
+</main>
+
+<div class="bar"><div class="wrap">
+ <div class="sum" id="sum"></div>
+ <button class="go" id="go">スタート</button>
+</div></div>
+
+<div id="stage" aria-live="off">
+ <div id="prog"></div>
+ <div id="hud"><span id="hudL"></span><span id="hudR"></span></div>
+ <div id="cue"></div>
+ <div id="item"></div>
+ <div id="big"></div>
+ <div class="ctl"><button id="bPause">一時停止</button><button id="bFs">全画面</button><button id="bStop">終了</button></div>
+ <div id="paused">一時停止中（タップで再開）</div>
+</div>
+
+<div id="result"><div class="wrap">
+ <p style="color:#9aa3ad;margin:0">おつかれさまでした</p>
+ <h2>トレーニング結果</h2>
+ <div class="stats" id="stats"></div>
+ <p style="color:#9aa3ad">表示された順番です。コーチが答え合わせに使えます。</p>
+ <div class="hist" id="hist"></div>
+ <div class="acts"><button id="again" style="background:var(--acc);color:#fff">もう一度</button><button id="back" style="background:#fff;color:#000">設定に戻る</button></div>
+</div></div>
+
+<script>
+{
+const COLORS=[
+ {id:'red',name:'赤',c:'#ff2b2b'},{id:'blue',name:'青',c:'#2f6bff'},{id:'yellow',name:'黄',c:'#ffe600'},
+ {id:'green',name:'緑',c:'#16e05a'},{id:'purple',name:'紫',c:'#9b4dff'},{id:'orange',name:'オレンジ',c:'#ff8a00'},
+ {id:'pink',name:'ピンク',c:'#ff5fb0'},{id:'white',name:'白',c:'#ffffff'},{id:'sky',name:'水色',c:'#29d3ff'}];
+const SHAPES={
+ circle:{n:'丸',d:'<circle cx="50" cy="50" r="46"/>'},
+ tri:{n:'三角',d:'<polygon points="50,5 96,92 4,92"/>'},
+ sq:{n:'四角',d:'<rect x="8" y="8" width="84" height="84"/>'},
+ dia:{n:'ひし形',d:'<polygon points="50,2 98,50 50,98 2,50"/>'},
+ star:{n:'星',d:'<polygon points="50,3 61,37 97,37 68,59 79,94 50,72 21,94 32,59 3,37 39,37"/>'},
+ heart:{n:'ハート',d:'<path d="M50 92 C20 70 2 52 6 30 C10 10 36 6 50 26 C64 6 90 10 94 30 C98 52 80 70 50 92Z"/>'},
+ hex:{n:'六角形',d:'<polygon points="27,6 73,6 96,50 73,94 27,94 4,50"/>'},
+ cross:{n:'十字',d:'<polygon points="36,4 64,4 64,36 96,36 96,64 64,64 64,96 36,96 36,64 4,64 4,36 36,36"/>'}};
+const CATS=[
+ {id:'num',name:'数字',prev:'1 2 3 4 …'},
+ {id:'shape',name:'図形',prev:'◯ △ □ ◇ ☆ ♡ …'},
+ {id:'abc',name:'英字',prev:'A B C D …'},
+ {id:'arrow',name:'矢印',prev:'↑ ↓ ← → ↗ …'},
+ {id:'sym',name:'記号',prev:'＋ − × ÷ ＝ ？ ！'}];
+const ARROWS=[['↑','上'],['↓','下'],['←','左'],['→','右'],['↗','右上'],['↖','左上'],['↘','右下'],['↙','左下']];
+const SYMS=[['+','プラス'],['−','マイナス'],['×','かける'],['÷','わる'],['=','イコール'],['?','はてな'],['!','びっくり']];
+const CUES=[{id:'none',name:'指示なし'},{id:'color',name:'色を答える'},{id:'content',name:'中身を答える'},{id:'random',name:'ランダムに指示'},{id:'both',name:'色と中身の両方'}];
+const OPTS=[{id:'pos',name:'位置をランダム'},{id:'rsize',name:'大きさをランダム'},{id:'beep',name:'表示ごとに音'},{id:'hud',name:'残り時間を表示'},{id:'norep',name:'連続で同じものを出さない'}];
+const SPEEDS=[['ゆっくり',1.5,1.2],['ふつう',0.8,0.7],['はやい',0.45,0.4],['超はやい',0.2,0.25],['連続（空白なし）',0.6,0]];
+const TIMES=[['30秒',0,30],['1分',1,0],['2分',2,0],['3分',3,0],['5分',5,0]];
+const $=id=>document.getElementById(id);
+const KEY='rvt-settings-v1';
+let S={cats:['num','shape'],colors:['red','blue','yellow','green'],cue:'none',opts:['hud','norep'],on:0.8,off:0.7,jit:0,size:55,min:1,sec:0,sets:1,rest:20,numMax:'9',abc:'26'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---- build settings UI ---- */
+$('cats').innerHTML=CATS.map(c=>`<div class="cat"><label class="chip"><input type="checkbox" value="${c.id}" ${S.cats.includes(c.id)?'checked':''}>${c.name}<span class="prev" style="margin-left:6px">${c.prev}</span></label><button class="only" data-only="${c.id}">のみ</button></div>`).join('');
+$('colors').innerHTML=COLORS.map(c=>`<label class="chip"><input type="checkbox" value="${c.id}" ${S.colors.includes(c.id)?'checked':''}><span class="dot" style="background:${c.c}"></span>${c.name}</label>`).join('');
+$('cueMode').innerHTML=CUES.map(c=>`<label class="chip"><input type="radio" name="cue" value="${c.id}" ${S.cue===c.id?'checked':''}>${c.name}</label>`).join('');
+$('opts').innerHTML=OPTS.map(c=>`<label class="chip"><input type="checkbox" value="${c.id}" ${S.opts.includes(c.id)?'checked':''}>${c.name}</label>`).join('');
+$('speedPre').innerHTML=SPEEDS.map((s,i)=>`<button data-sp="${i}">${s[0]}</button>`).join('');
+$('timePre').innerHTML=TIMES.map((t,i)=>`<button data-tp="${i}">${t[0]}</button>`).join('');
+['on','off','jit','size','min','sec','sets','rest','numMax','abc'].forEach(k=>$(k).value=S[k]);
+
+const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function read(){
+ S.cats=[...$('cats').querySelectorAll('input:checked')].map(i=>i.value);
+ S.colors=[...$('colors').querySelectorAll('input:checked')].map(i=>i.value);
+ S.cue=($('cueMode').querySelector('input:checked')||{}).value||'none';
+ S.opts=[...$('opts').querySelectorAll('input:checked')].map(i=>i.value);
+ ['on','off','jit','size'].forEach(k=>S[k]=+$(k).value);
+ S.min=Math.min(60,Math.max(0,+$('min').value||0));S.sec=Math.min(59,Math.max(0,+$('sec').value||0));
+ S.sets=Math.min(20,Math.max(1,+$('sets').value||1));S.rest=Math.min(600,Math.max(0,+$('rest').value||0));
+ S.numMax=$('numMax').value;S.abc=$('abc').value;
+ $('onO').textContent=S.on.toFixed(2)+'秒';$('offO').textContent=S.off.toFixed(2)+'秒';
+ $('jitO').textContent='±'+S.jit+'%';$('sizeO').textContent=S.size+'%';
+ const dur=S.min*60+S.sec;
+ const per=Math.round(60/(S.on+S.off||0.1));
+ let msg=`${S.cats.map(id=>CATS.find(c=>c.id===id).name).join('・')||'—'}／${S.colors.length}色／${fmt(dur)} × ${S.sets}セット／1分あたり約${per}回`;
+ let bad=!S.cats.length?'カテゴリーを1つ以上選んでください':!S.colors.length?'色を1つ以上選んでください':dur<5?'時間は5秒以上にしてください':'';
+ $('sum').innerHTML=bad?`<span class="warn">${bad}</span>`:msg;
+ $('go').disabled=!!bad;$('go').style.opacity=bad?.4:1;
+ save();
+}
+document.querySelector('main').addEventListener('input',read);
+document.querySelector('main').addEventListener('change',read);
+document.querySelector('main').addEventListener('click',e=>{
+ const o=e.target.closest('[data-only]');
+ if(o){$('cats').querySelectorAll('input').forEach(i=>i.checked=i.value===o.dataset.only);read();demoTick();}
+ const sp=e.target.closest('[data-sp]');
+ if(sp){const s=SPEEDS[+sp.dataset.sp];$('on').value=s[1];$('off').value=s[2];read();}
+ const tp=e.target.closest('[data-tp]');
+ if(tp){const t=TIMES[+tp.dataset.tp];$('min').value=t[1];$('sec').value=t[2];read();}
+});
+
+/* ---- item generator ---- */
+let last=null;
+function pool(){
+ const P=[];
+ for(const c of S.cats){
+  if(c==='num'){const m=S.numMax;const a=m==='10'?0:1,b=m==='10'?9:+m;for(let i=a;i<=b;i++)P.push({cat:c,t:String(i),label:String(i)});}
+  if(c==='shape')for(const k in SHAPES)P.push({cat:c,shape:k,label:SHAPES[k].n});
+  if(c==='abc'){const low=S.abc==='L',n=low?26:+S.abc;for(let i=0;i<n;i++){const ch=String.fromCharCode((low?97:65)+i);P.push({cat:c,t:ch,label:ch});}}
+  if(c==='arrow')ARROWS.forEach(a=>P.push({cat:c,t:a[0],label:a[1]}));
+  if(c==='sym')SYMS.forEach(a=>P.push({cat:c,t:a[0],label:a[1]}));
+ }
+ return P;
+}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function next(){
+ // 偏りを防ぐため、まずカテゴリーを均等に選び、その中から項目を選ぶ
+ const P=pool();const cols=COLORS.filter(c=>S.colors.includes(c.id));
+ let it,col,tries=0;
+ do{const cat=rnd(S.cats);it=rnd(P.filter(p=>p.cat===cat));col=rnd(cols);tries++;}
+ while(S.opts.includes('norep')&&last&&it.label===last.it.label&&col.id===last.col.id&&tries<30);
+ const r={it,col};last=r;return r;
+}
+function render(el,r,scale){
+ const px=`min(${scale}vw,${scale}vh)`;
+ if(r.it.shape)el.innerHTML=`<svg viewBox="0 0 100 100" style="width:${px};height:${px};fill:${r.col.c}">${SHAPES[r.it.shape].d}</svg>`;
+ else el.innerHTML=`<span class="t" style="color:${r.col.c};font-size:${px}">${r.it.t}</span>`;
+}
+
+/* ---- demo preview ---- */
+const demo=$('demo');const dItem=document.createElement('div');demo.appendChild(dItem);
+function demoTick(){if(!S.cats.length||!S.colors.length){dItem.innerHTML='';return}render(dItem,next(),22);}
+let demoT=setInterval(demoTick,1100);
+
+/* ---- audio ---- */
+let ac=null;
+function beep(f=880,d=0.08,v=0.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.start(t);o.stop(t+d+0.02);}catch(e){}}
+
+/* ---- training engine ---- */
+const st=$('stage'),item=$('item'),cue=$('cue'),big=$('big');
+let run=null;
+function bigMsg(n,m){big.innerHTML=`<div><div class="n">${n}</div>${m?`<div class="m">${m}</div>`:''}</div>`}
+function vary(t){if(!S.jit)return t;const k=S.jit/100;return Math.max(0.05,t*(1+(Math.random()*2-1)*k));}
+
+function start(){
+ read();if($('go').disabled)return;
+ clearInterval(demoT);
+ run={phase:'count',set:1,left:3,hist:[],count:0,paused:false,visible:false,tNext:0,lastTs:null,dur:S.min*60+S.sec,elapsed:0};
+ st.classList.add('on');$('result').classList.remove('on');
+ $('hud').classList.toggle('hide',!S.opts.includes('hud'));
+ item.innerHTML='';cue.textContent='';
+ try{beep(1,0.001,0.0001)}catch(e){}
+ requestAnimationFrame(loop);
+}
+function loop(ts){
+ if(!run)return;
+ if(run.lastTs===null)run.lastTs=ts;
+ let dt=(ts-run.lastTs)/1000;run.lastTs=ts;
+ if(dt>0.5)dt=0.016;
+ if(!run.paused)step(dt);
+ requestAnimationFrame(loop);
+}
+function step(dt){
+ const R=run;
+ if(R.phase==='count'){
+  R.left-=dt;const now=Math.ceil(R.left);
+  if(R.left>0){if(big.dataset.n!=String(now)){big.dataset.n=now;bigMsg(now,S.sets>1?`セット ${R.set} / ${S.sets}`:'準備');beep(660,0.1);}}
+  else{big.innerHTML='';big.dataset.n='';beep(1200,0.25,0.2);R.phase='train';R.elapsed=0;R.tNext=0;R.visible=false;}
+  hud();return;
+ }
+ if(R.phase==='rest'){
+  R.left-=dt;const n=Math.ceil(R.left);
+  if(big.dataset.n!=String(n)){big.dataset.n=n;bigMsg(n,`休憩中　次はセット ${R.set} / ${S.sets}`);if(n<=3&&n>0)beep(660,0.1);}
+  if(R.left<=0){R.phase='train';R.elapsed=0;R.tNext=0;R.visible=false;big.innerHTML='';big.dataset.n='';beep(1200,0.25,0.2);}
+  hud();return;
+ }
+ if(R.phase==='train'){
+  R.elapsed+=dt;R.tNext-=dt;
+  if(R.elapsed>=R.dur){item.innerHTML='';cue.textContent='';beep(500,0.5,0.2);
+   if(R.set<S.sets){R.set++;R.phase='rest';R.left=S.rest||0.01;}else{finish();return;}
+   hud();return;}
+  if(R.tNext<=0){
+   if(R.visible&&S.off>0){item.innerHTML='';cue.textContent='';R.visible=false;R.tNext=vary(S.off);}
+   else show();
+  }
+  hud();
+ }
+}
+function show(){
+ const R=run,r=next();
+ let sc=S.size;if(S.opts.includes('rsize'))sc=Math.round(S.size*(0.55+Math.random()*0.6));
+ render(item,r,sc);
+ if(S.opts.includes('pos')){const m=Math.min(30,sc/2+4);item.style.left=(50+(Math.random()*2-1)*Math.max(0,48-m))+'%';item.style.top=(54+(Math.random()*2-1)*Math.max(0,40-m))+'%';}
+ else{item.style.left='50%';item.style.top='54%';}
+ let c=S.cue;if(c==='random')c=Math.random()<.5?'color':'content';
+ const cn={color:'色は？',content:{num:'数字は？',shape:'形は？',abc:'文字は？',arrow:'向きは？',sym:'記号は？'}[r.it.cat],both:'色と中身は？'}[c]||'';
+ cue.textContent=cn;
+ R.hist.push({...r,ask:c});R.count++;R.visible=true;R.tNext=vary(S.on);
+ if(S.opts.includes('beep'))beep(1000,0.05,0.12);
+}
+function hud(){
+ const R=run;if(!R)return;
+ const rem=R.phase==='train'?R.dur-R.elapsed:R.dur;
+ $('hudL').textContent=(S.sets>1?`セット ${R.set}/${S.sets}　`:'')+`表示 ${R.count}回`;
+ $('hudR').textContent=R.phase==='rest'?'休憩':'残り '+fmt(rem);
+ $('prog').style.width=(R.phase==='train'?Math.min(100,R.elapsed/R.dur*100):0)+'%';
+ $('prog').style.display=S.opts.includes('hud')?'block':'none';
+}
+function pause(v){if(!run)return;run.paused=v===undefined?!run.paused:v;$('paused').classList.toggle('on',run.paused);$('bPause').textContent=run.paused?'再開':'一時停止';}
+function stop(showResult){
+ if(!run)return;const R=run;run=null;
+ st.classList.remove('on');$('paused').classList.remove('on');item.innerHTML='';cue.textContent='';big.innerHTML='';big.dataset.n='';
+ try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+ if(showResult)result(R);else demoT=setInterval(demoTick,1100);
+}
+function finish(){beep(880,0.15,0.2);setTimeout(()=>beep(1320,0.3,0.2),180);stop(true);}
+function result(R){
+ const tot=R.dur*S.sets;
+ const byCol={};R.hist.forEach(h=>byCol[h.col.name]=(byCol[h.col.name]||0)+1);
+ $('stats').innerHTML=[[R.count,'表示した回数'],[fmt(tot),'トレーニング時間'],[(R.count/(tot/60||1)).toFixed(0),'1分あたりの回数'],[S.on.toFixed(2)+'秒','表示時間']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+ $('hist').innerHTML=R.hist.map((h,i)=>{
+  const v=h.it.shape?`<svg viewBox="0 0 100 100" width="22" height="22" style="fill:${h.col.c}">${SHAPES[h.it.shape].d}</svg>`:`<span style="color:${h.col.c}">${h.it.t}</span>`;
+  return `<div><small>${i+1}</small>${v}<small>${h.col.name}・${h.it.label}</small></div>`}).join('')||'<p style="color:#9aa3ad">表示はありませんでした</p>';
+ $('result').classList.add('on');$('result').scrollTop=0;
+}
+
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('back').addEventListener('click',()=>{$('result').classList.remove('on');demoT=setInterval(demoTick,1100);});
+$('bStop').addEventListener('click',e=>{e.stopPropagation();stop(true);});
+$('bPause').addEventListener('click',e=>{e.stopPropagation();pause();});
+$('bFs').addEventListener('click',e=>{e.stopPropagation();try{const p=document.fullscreenElement?document.exitFullscreen():st.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(err){}});
+st.addEventListener('click',e=>{if(!e.target.closest('.ctl'))pause();});
+document.addEventListener('keydown',e=>{
+ if(!run)return;
+ if(e.key==='Escape'){stop(true);}
+ if(e.key===' '){e.preventDefault();pause();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause(true);});
+read();demoTick();
+}
+</script>
+</body>
+</html>
