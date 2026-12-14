@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ランダムビジョントレーニング シンプル版</title>
+<meta name="claude:search" content="色の名前が別の色の文字で表示され、指示に合わせて文字の色か書いてある言葉かをボタンで答えるシンプルなトレーニングです。漢字とひらがなが入れ替わり、30秒で何問正解できるかを競います。灰色のパネルと6つの色ボタンだけの、ストループ課題に似た反応ゲームです。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#16171a,#f1f1f3);--sub:light-dark(#5d6068,#a6a9b0);--line:light-dark(#d9dade,#33353b);--card:light-dark(#f2f3f5,#1e2024);--stage:#8d9198;--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:12px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:4px 0 0;font-weight:800}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#ask{flex:1;font-size:clamp(20px,4vw,28px);font-weight:800}
+.bar span b{font-size:24px;margin-inline-start:4px}
+#stage{position:relative;background:var(--stage);border-radius:18px;height:clamp(220px,40vh,360px);display:grid;place-items:center;user-select:none;overflow:hidden}
+#word{font-size:clamp(64px,15vw,140px);font-weight:800;line-height:1}
+#mark{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(90px,20vw,170px);font-weight:800;color:#fff;opacity:0;pointer-events:none}
+#mark.on{opacity:.9}
+#ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(20,21,24,.8);color:#fff;padding:16px}
+#ov[hidden]{display:none}
+#ov h2{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 8px}
+#ov p{margin:4px 0}
+#ov button{margin-top:14px;min-height:52px;padding:0 32px;border:0;border-radius:12px;background:#fff;color:#16171a;font-family:inherit;font-weight:800;font-size:19px;cursor:pointer}
+.track{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+#fill{height:100%;width:100%;background:var(--acc)}
+#btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#btns button{min-height:68px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font-family:inherit;font-weight:800;font-size:clamp(22px,5vw,30px);line-height:1.1;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+p.note{margin:0;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ランダムビジョントレーニング <small style="font-size:.6em;color:var(--sub);white-space:nowrap">シンプル版</small></h1>
+  <div class="bar">
+    <div id="ask">文字の色は？</div>
+    <span>正解<b id="sc">0</b></span>
+    <span>残り<b id="tv">30</b>秒</span>
+  </div>
+  <div id="stage">
+    <div id="word"></div>
+    <div id="mark"></div>
+    <div id="ov"><div>
+      <h2>30秒チャレンジ</h2>
+      <p>上の指示が「文字の色は？」なら見えている色を、<br>「何と書いてある？」なら読んだ言葉を選んでください。</p>
+      <p id="last"></p>
+      <button id="go" type="button">スタート</button>
+    </div></div>
+  </div>
+  <div class="track"><div id="fill"></div></div>
+  <div id="btns"></div>
+  <p class="note">問題が漢字ならボタンはひらがな、ひらがなならボタンは漢字で表示されます。キーボードの1〜6でも答えられます。</p>
+</main>
+<script>
+{
+const C=[
+  {k:'赤',h:'あか',c:'#e8001c'},{k:'青',h:'あお',c:'#0b33e6'},{k:'黄',h:'きいろ',c:'#ffe600'},
+  {k:'緑',h:'みどり',c:'#009a3e'},{k:'黒',h:'くろ',c:'#111'},{k:'白',h:'しろ',c:'#fff'}
+];
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const label=(i,kanji)=>kanji?C[i].k:C[i].h;
+let q=null,on=false,lock=false,score=0,miss=0,timer=0;
+
+$('btns').innerHTML=C.map((_,i)=>`<button type="button" data-i="${i}"></button>`).join('');
+const btns=[...$('btns').children];
+
+function next(){
+  let w,ink;
+  do{w=rnd(6);ink=(w+1+rnd(5))%6}while(q&&q.w===w&&q.ink===ink);
+  const kanji=Math.random()<.5;
+  q={w,ink,kanji,ask:Math.random()<.5?'ink':'word'};
+  $('word').textContent=label(w,kanji);
+  $('word').style.color=C[ink].c;
+  $('ask').textContent=q.ask==='ink'?'文字の色は？':'何と書いてある？';
+  btns.forEach((b,i)=>b.textContent=label(i,!kanji));
+}
+
+function answer(i){
+  if(!on||lock)return;
+  const ok=i===(q.ask==='ink'?q.ink:q.w);
+  ok?score++:miss++;
+  $('sc').textContent=score;
+  const m=$('mark');m.textContent=ok?'○':'×';m.classList.add('on');
+  lock=true;
+  setTimeout(()=>{m.classList.remove('on');lock=false;if(on)next()},ok?220:550);
+}
+
+function start(){
+  score=0;miss=0;$('sc').textContent=0;
+  $('ov').hidden=true;on=true;next();
+  const t0=performance.now(),T=30000;
+  timer=setInterval(()=>{
+    const left=Math.max(0,T-(performance.now()-t0));
+    $('tv').textContent=Math.ceil(left/1000);
+    $('fill').style.width=left/T*100+'%';
+    if(left<=0)end();
+  },100);
+}
+
+function end(){
+  clearInterval(timer);on=false;
+  let best=0;try{best=+localStorage.getItem('rvt-simple-best')||0;if(score>best)localStorage.setItem('rvt-simple-best',score)}catch(e){}
+  const total=score+miss;
+  $('ov').querySelector('h2').textContent=score>best&&score>0?'自己ベスト更新！':'おつかれさま';
+  $('last').textContent=`正解 ${score}問 ／ ミス ${miss}問 ／ 正答率 ${total?Math.round(score/total*100):0}%　（自己ベスト ${Math.max(best,score)}問）`;
+  $('go').textContent='もう一度';
+  $('ov').hidden=false;
+}
+
+$('btns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.i)});
+document.addEventListener('keydown',e=>{const d=+e.key;if(d>=1&&d<=6)answer(d-1)});
+$('go').addEventListener('click',start);
+next();
+}
+</script>
+</body>
+</html>
