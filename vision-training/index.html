@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ランダムビジョントレーニング</title>
-<meta name="claude:search" content="色付きのサイコロ・数字・図形・アルファベット・矢印・記号を黒い画面にランダムで点滅表示する、スポーツ向けのビジョントレーニングタイマー。カテゴリー、色、点滅スピード、トレーニング時間、セット数を設定して、色または中身を声で答える練習に使う。反応トレーニング、認知トレーニング、フラッシュカードのようなツール。">
+<meta name="claude:search" content="色付きのサイコロ（1個または2個で合計）・数字・図形・アルファベット・矢印・記号を黒い画面にランダムで点滅表示する、スポーツ向けのビジョントレーニングタイマー。カテゴリー、色、点滅スピード、トレーニング時間、セット数を設定して、色または中身を声で答える練習に使う。反応トレーニング、認知トレーニング、フラッシュカードのようなツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -63,6 +63,7 @@ select,input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:6p
 #big .m{font-size:clamp(20px,4vw,34px);color:#c6ccd2;margin-top:10px}
 .ctl{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px}
 .ctl button{min-height:48px;min-width:48px;padding:0 16px;border-radius:12px;border:1px solid #333;background:#111;color:#ddd;font:inherit;font-size:15px;cursor:pointer}
+#item .pair{display:flex;gap:min(4vw,4vh);align-items:center}
 #sizeT{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#111;border:1px solid #333;border-radius:12px;padding:8px 16px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
 #sizeT.on{opacity:1}
 #stage.idle{cursor:none}#stage.idle .ctl{opacity:0;pointer-events:none}.ctl{transition:opacity .4s}
@@ -105,6 +106,10 @@ select,input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:6p
     <select id="numMax"><option value="5">1〜5</option><option value="9" selected>1〜9</option><option value="10">0〜9</option><option value="20">1〜20</option><option value="99">1〜99</option></select></div>
    <div class="row" style="grid-template-columns:8.5em 1fr"><label for="abc">英字の範囲</label>
     <select id="abc"><option value="6">A〜F</option><option value="10">A〜J</option><option value="26" selected>A〜Z</option><option value="L">a〜z（小文字）</option></select></div>
+   <div class="row" style="grid-template-columns:8.5em 1fr"><label for="diceN">サイコロの数</label>
+    <select id="diceN"><option value="1">1個（色と数）</option><option value="2">2個（合計を答える）</option><option value="mix">1個と2個がランダム</option></select></div>
+   <div class="row" style="grid-template-columns:8.5em 1fr"><label for="diceCol">2個の色</label>
+    <select id="diceCol"><option value="diff">それぞれランダム</option><option value="same">2個とも同じ色</option></select></div>
   </section>
 
   <section class="box">
@@ -198,9 +203,10 @@ const LIGHT=['yellow','white','sky','green'];
 const dieSvg=(n,col,sz)=>`<svg viewBox="0 0 100 100" style="width:${sz};height:${sz}"><rect x="4" y="4" width="92" height="92" rx="18" fill="${col.c}"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9.5" fill="${LIGHT.includes(col.id)?'#111':'#fff'}"/>`).join('')}</svg>`;
 const SIZES=[['小',30],['中',50],['大',70],['特大',85],['最大',100]];
 const QUICK=[
- {n:'サイコロで色と数を答える',d:'メインの練習・モニター向け',s:{cats:['dice'],cue:'both',size:70,on:1,off:0.8}},
+ {n:'サイコロで色と数を答える',d:'メインの練習・モニター向け',s:{cats:['dice'],cue:'both',diceN:'1',size:70,on:1,off:0.8}},
+ {n:'サイコロ2個で合計を答える',d:'足し算で判断力アップ',s:{cats:['dice'],cue:'content',diceN:'2',size:80,on:1.5,off:1}},
  {n:'色付き数字で色と数を答える',d:'1〜9の数字',s:{cats:['num'],cue:'both',size:70,on:1,off:0.8,numMax:'9'}},
- {n:'サイコロ・指示ランダム',d:'色か数のどちらかを答える',s:{cats:['dice'],cue:'random',size:70,on:0.8,off:0.7}}];
+ {n:'サイコロ・指示ランダム',d:'色か数のどちらかを答える',s:{cats:['dice'],cue:'random',diceN:'1',size:70,on:0.8,off:0.7}}];
 const ARROWS=[['↑','上'],['↓','下'],['←','左'],['→','右'],['↗','右上'],['↖','左上'],['↘','右下'],['↙','左下']];
 const SYMS=[['+','プラス'],['−','マイナス'],['×','かける'],['÷','わる'],['=','イコール'],['?','はてな'],['!','びっくり']];
 const CUES=[{id:'none',name:'指示なし'},{id:'color',name:'色を答える'},{id:'content',name:'中身を答える'},{id:'random',name:'ランダムに指示'},{id:'both',name:'色と中身の両方'}];
@@ -209,7 +215,7 @@ const SPEEDS=[['ゆっくり',1.5,1.2],['ふつう',0.8,0.7],['はやい',0.45,0
 const TIMES=[['30秒',0,30],['1分',1,0],['2分',2,0],['3分',3,0],['5分',5,0]];
 const $=id=>document.getElementById(id);
 const KEY='rvt-settings-v1';
-let S={cats:['dice'],colors:['red','blue','yellow','green'],cue:'both',opts:['hud','norep'],on:0.8,off:0.7,jit:0,size:70,min:1,sec:0,sets:1,rest:20,numMax:'9',abc:'26'};
+let S={cats:['dice'],colors:['red','blue','yellow','green'],cue:'both',opts:['hud','norep'],on:0.8,off:0.7,jit:0,size:70,min:1,sec:0,sets:1,rest:20,numMax:'9',abc:'26',diceN:'1',diceCol:'diff'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -222,12 +228,12 @@ $('sizePre').innerHTML=SIZES.map(s=>`<button data-sz="${s[1]}">${s[0]}</button>`
 $('quick').innerHTML=QUICK.map((q,i)=>`<button data-q="${i}">${q.n}<small>${q.d}</small></button>`).join('');
 $('speedPre').innerHTML=SPEEDS.map((s,i)=>`<button data-sp="${i}">${s[0]}</button>`).join('');
 $('timePre').innerHTML=TIMES.map((t,i)=>`<button data-tp="${i}">${t[0]}</button>`).join('');
-['on','off','jit','size','min','sec','sets','rest','numMax','abc'].forEach(k=>$(k).value=S[k]);
+['on','off','jit','size','min','sec','sets','rest','numMax','abc','diceN','diceCol'].forEach(k=>$(k).value=S[k]);
 
 function sync(){
  $('cats').querySelectorAll('input').forEach(i=>i.checked=S.cats.includes(i.value));
  $('cueMode').querySelectorAll('input').forEach(i=>i.checked=i.value===S.cue);
- ['on','off','jit','size','min','sec','sets','rest','numMax','abc'].forEach(k=>$(k).value=S[k]);
+ ['on','off','jit','size','min','sec','sets','rest','numMax','abc','diceN','diceCol'].forEach(k=>$(k).value=S[k]);
 }
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;Object.assign(S,QUICK[+b.dataset.q].s);sync();read();demoTick();});
 const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -239,12 +245,12 @@ function read(){
  ['on','off','jit','size'].forEach(k=>S[k]=+$(k).value);
  S.min=Math.min(60,Math.max(0,+$('min').value||0));S.sec=Math.min(59,Math.max(0,+$('sec').value||0));
  S.sets=Math.min(20,Math.max(1,+$('sets').value||1));S.rest=Math.min(600,Math.max(0,+$('rest').value||0));
- S.numMax=$('numMax').value;S.abc=$('abc').value;
+ S.numMax=$('numMax').value;S.abc=$('abc').value;S.diceN=$('diceN').value;S.diceCol=$('diceCol').value;
  $('onO').textContent=S.on.toFixed(2)+'秒';$('offO').textContent=S.off.toFixed(2)+'秒';
  $('jitO').textContent='±'+S.jit+'%';$('sizeO').textContent=S.size+'%';
  const dur=S.min*60+S.sec;
  const per=Math.round(60/(S.on+S.off||0.1));
- let msg=`${S.cats.map(id=>CATS.find(c=>c.id===id).name).join('・')||'—'}／${S.colors.length}色／${fmt(dur)} × ${S.sets}セット／1分あたり約${per}回`;
+ let msg=`${S.cats.map(id=>CATS.find(c=>c.id===id).name+(id==='dice'&&S.diceN!=='1'?(S.diceN==='2'?'（2個）':'（1〜2個）'):'')).join('・')||'—'}／${S.colors.length}色／${fmt(dur)} × ${S.sets}セット／1分あたり約${per}回`;
  let bad=!S.cats.length?'カテゴリーを1つ以上選んでください':!S.colors.length?'色を1つ以上選んでください':dur<5?'時間は5秒以上にしてください':'';
  $('sum').innerHTML=bad?`<span class="warn">${bad}</span>`:msg;
  $('go').disabled=!!bad;$('go').style.opacity=bad?.4:1;
@@ -284,11 +290,18 @@ function next(){
  let it,col,tries=0;
  do{const cat=rnd(S.cats);it=rnd(P.filter(p=>p.cat===cat));col=rnd(cols);tries++;}
  while(S.opts.includes('norep')&&last&&it.label===last.it.label&&col.id===last.col.id&&tries<30);
- const r={it,col};last=r;return r;
+ let col2=null;
+ if(it.die&&(S.diceN==='2'||S.diceN==='mix'&&Math.random()<.5)){
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);
+  col2=S.diceCol==='same'?col:rnd(cols);
+  it={cat:'dice',die:a,die2:b,sum:a+b,label:`${a}+${b}`};
+ }
+ const r={it,col,col2};last=r;return r;
 }
 function render(el,r,scale){
  const px=`min(${scale}vw,${scale}vh)`;
- if(r.it.die)el.innerHTML=dieSvg(r.it.die,r.col,px);
+ if(r.it.die2){const p2=`min(${scale*0.46}vw,${scale}vh)`;el.innerHTML=`<div class="pair">${dieSvg(r.it.die,r.col,p2)}${dieSvg(r.it.die2,r.col2,p2)}</div>`;}
+ else if(r.it.die)el.innerHTML=dieSvg(r.it.die,r.col,px);
  else if(r.it.shape)el.innerHTML=`<svg viewBox="0 0 100 100" style="width:${px};height:${px};fill:${r.col.c}">${SHAPES[r.it.shape].d}</svg>`;
  else el.innerHTML=`<span class="t" style="color:${r.col.c};font-size:${px}">${r.it.t}</span>`;
 }
@@ -360,7 +373,9 @@ function show(){
  else{item.style.left='50%';item.style.top='53%';}
  let c=S.cue;if(c==='random')c=Math.random()<.5?'color':'content';
  const cn={color:'色は？',content:{dice:'数は？',num:'数字は？',shape:'形は？',abc:'文字は？',arrow:'向きは？',sym:'記号は？'}[r.it.cat],both:r.it.cat==='dice'||r.it.cat==='num'?'色と数は？':'色と中身は？'}[c]||'';
- cue.textContent=cn;
+ let cq=cn;
+ if(r.it.die2){const same=r.col.id===r.col2.id;cq={color:same?'色は？':'2つの色は？',content:'合計は？',both:same?'色と合計は？':'2つの色と合計は？'}[c]||'';}
+ cue.textContent=cq;R.cur=r;
  R.hist.push({...r,ask:c});R.count++;R.visible=true;R.tNext=vary(S.on);
  if(S.opts.includes('beep'))beep(1000,0.05,0.12);
 }
@@ -385,6 +400,7 @@ function result(R){
  const byCol={};R.hist.forEach(h=>byCol[h.col.name]=(byCol[h.col.name]||0)+1);
  $('stats').innerHTML=[[R.count,'表示した回数'],[fmt(tot),'トレーニング時間'],[(R.count/(tot/60||1)).toFixed(0),'1分あたりの回数'],[S.on.toFixed(2)+'秒','表示時間']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
  $('hist').innerHTML=R.hist.map((h,i)=>{
+  if(h.it.die2)return `<div><small>${i+1}</small>${dieSvg(h.it.die,h.col,'24px')}${dieSvg(h.it.die2,h.col2,'24px')}<small>${h.col.name}${h.it.die}＋${h.col2.name}${h.it.die2}＝</small><span>${h.it.sum}</span></div>`;
   const v=h.it.die?dieSvg(h.it.die,h.col,'24px'):h.it.shape?`<svg viewBox="0 0 100 100" width="22" height="22" style="fill:${h.col.c}">${SHAPES[h.it.shape].d}</svg>`:`<span style="color:${h.col.c}">${h.it.t}</span>`;
   return `<div><small>${i+1}</small>${v}<small>${h.col.name}・${h.it.label}</small></div>`}).join('')||'<p style="color:#9aa3ad">表示はありませんでした</p>';
  $('result').classList.add('on');$('result').scrollTop=0;
@@ -395,8 +411,7 @@ $('again').addEventListener('click',start);
 $('back').addEventListener('click',()=>{$('result').classList.remove('on');demoT=setInterval(demoTick,1100);});
 let szT;
 function resize(d){S.size=Math.min(100,Math.max(15,S.size+d));$('size').value=S.size;read();
- const svg=item.querySelector('svg'),t=item.querySelector('.t'),px=`min(${S.size}vw,${S.size}vh)`;
- if(svg){svg.style.width=px;svg.style.height=px}if(t)t.style.fontSize=px;
+ if(run&&run.visible&&run.cur)render(item,run.cur,S.size);
  $('sizeT').textContent='大きさ '+S.size+'%';$('sizeT').classList.add('on');clearTimeout(szT);szT=setTimeout(()=>$('sizeT').classList.remove('on'),1200);}
 $('bSm').addEventListener('click',e=>{e.stopPropagation();resize(-5);});
 $('bLg').addEventListener('click',e=>{e.stopPropagation();resize(5);});
