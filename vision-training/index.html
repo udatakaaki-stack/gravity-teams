@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ランダムビジョントレーニング</title>
-<meta name="claude:search" content="色の名前を別の色の文字で表示し、文字の色か書いてある言葉かを素早く答えるトレーニングです。漢字とひらがなを入れ替えて出題し、答えのボタンは反対の表記で並ぶので迷いやすくなっています。灰色の大きな出題パネルと色ボタンで遊ぶ、ストループ課題に似た反応速度ゲームです。">
+<meta name="claude:search" content="色の名前を別の色の文字で表示し、文字の色か書いてある言葉かを素早く答えるトレーニングです。漢字とひらがなを入れ替えて出題し、答えのボタンは反対の表記で並ぶので迷いやすくなっています。灰色の大きな出題パネルと色ボタンで遊ぶ、ストループ課題に似た反応速度ゲームで、全画面表示にも対応しています。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -47,6 +47,9 @@ button:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outli
 .go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .go button{min-height:48px;padding:0 22px;border-radius:12px;font:700 17px/1 "Zen Kaku Gothic New",sans-serif;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--bg)}
 .go button.sec{background:transparent;color:var(--ink)}
+#box.full{position:fixed;inset:0;z-index:10;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;gap:10px;grid-template-rows:auto minmax(0,1fr) auto auto auto;align-content:stretch;overflow:auto}
+#box.full #stage{height:auto;min-height:160px}
+body.lock{overflow:hidden}
 aside{display:grid;gap:16px;align-content:start}
 .panel{background:var(--card);border-radius:16px;padding:16px}
 .panel h2{font:800 18px/1.2 "M PLUS Rounded 1c",sans-serif;margin:0 0 10px}
@@ -75,7 +78,7 @@ ol.hist{margin:0;padding-inline-start:1.4em;font-size:14px}
 </div></header>
 
 <main class="wrap">
-  <section class="play">
+  <section class="play" id="box">
     <div class="bar">
       <div id="ask"><span class="tag">練習</span>文字の色は？</div>
       <div class="grow"></div>
@@ -93,6 +96,7 @@ ol.hist{margin:0;padding-inline-start:1.4em;font-size:14px}
     <div class="go">
       <button id="start" type="button">スタート</button>
       <button id="stop" class="sec" type="button" hidden>やめる</button>
+      <button id="fs" class="sec" type="button">全画面</button>
     </div>
   </section>
 
@@ -107,7 +111,7 @@ ol.hist{margin:0;padding-inline-start:1.4em;font-size:14px}
       <fieldset><legend>表示位置</legend><div class="seg" data-k="pos"></div></fieldset>
       <fieldset><legend>色と言葉が一致する問題</legend><div class="seg" data-k="cong"></div></fieldset>
       <fieldset><legend>長さ</legend><div class="seg" data-k="len"></div></fieldset>
-      <p class="note">キーボードの 1〜8 でも答えられます。スタート前は練習として何問でも試せます。</p>
+      <p class="note">キーボードの 1〜8 でも答えられます。スタート前は練習として何問でも試せます。「全画面」を押すと、問題とボタンだけを画面いっぱいに表示できます。</p>
     </form>
 
     <div class="panel">
@@ -338,7 +342,36 @@ function reset(){
 buildBtns();
 showBest();
 document.fonts&&document.fonts.ready.then(()=>{if(!run)next()});
+addEventListener('fschange',()=>{if(!run&&$('overlay').hidden)next();else{$('word').style.left='50%';$('word').style.top='50%'}});
 next();
+}
+</script>
+<script>
+{
+// 全画面：ブラウザの全画面が使えればそれを、使えない端末（iPhoneなど）では画面いっぱいの表示に切り替える
+const box=document.getElementById('box'),fb=document.getElementById('fs');
+let native=false;
+function full(want){
+  if(want){
+    box.classList.add('full');document.body.classList.add('lock');
+    const req=box.requestFullscreen||box.webkitRequestFullscreen;
+    if(req){try{const r=req.call(box);native=true;if(r&&r.catch)r.catch(()=>{native=false})}catch(e){native=false}}
+  }else{
+    const fe=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+    native=false;box.classList.remove('full');document.body.classList.remove('lock');
+  }
+  fb.textContent=want?'全画面を終わる':'全画面';
+  requestAnimationFrame(()=>dispatchEvent(new Event('fschange')));
+}
+function onChange(){
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(!fe&&native)full(false);else dispatchEvent(new Event('fschange'));
+}
+document.addEventListener('fullscreenchange',onChange);
+document.addEventListener('webkitfullscreenchange',onChange);
+fb.addEventListener('click',()=>full(!box.classList.contains('full')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('full'))full(false)});
 }
 </script>
 </body>
