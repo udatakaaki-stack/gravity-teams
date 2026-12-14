@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ランダムビジョントレーニング プロ版</title>
+<meta name="claude:search" content="ボールスローやジャグリング中に、モニターへ色のついた図形や数字、色の名前の文字を映す周辺視野トレーニングの上位版です。初級から上級のメニュー、左右に2つ同時に出す表示、だんだん外側へ広がる位置、反応してはいけない白い×、背景色の切り替えを選べます。終了後に出た刺激の一覧が出るので、声に出した答えと照らし合わせられます。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#16171a,#f1f1f3);--sub:light-dark(#5d6068,#a6a9b0);--line:light-dark(#d9dade,#33353b);--card:light-dark(#f2f3f5,#1e2024);--acc:#ff4f00;--stage:#000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.05;margin:4px 0 0;font-weight:800}
+h1 small{font-size:.6em;color:var(--sub);white-space:nowrap}
+h2{font-size:20px;line-height:1.2;margin:0 0 8px;font-weight:800}
+#box{position:relative;background:var(--stage);border-radius:18px;height:clamp(220px,45vh,420px);overflow:hidden;user-select:none}
+#box.full{position:fixed;inset:0;z-index:10;border-radius:0;height:auto;cursor:none}
+.st{position:absolute;left:50%;top:50%;display:grid;place-items:center;line-height:1;font-weight:800;white-space:nowrap}
+.st svg{display:block;width:100%;height:100%}
+#end{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(28px,6vw,56px);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#end[hidden]{display:none}
+body.lock{overflow:hidden}
+.go{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font-family:inherit;cursor:pointer}
+.go button,.res button{min-height:52px;padding:0 26px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;font-size:18px}
+.res button{min-height:44px;font-size:16px;background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--card);border-radius:16px;padding:14px 16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 18px}
+fieldset{border:0;margin:0 0 8px;padding:0}
+fieldset.wide{grid-column:1/-1}
+legend{font-size:14px;color:var(--sub);padding:0;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg label{flex:1 1 auto;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:9px 8px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+.menu .seg span{min-height:52px;font-size:17px;padding-top:12px}
+.menu small{display:block;color:var(--sub);font-size:13px;margin-top:4px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.how p{margin:0;font-size:15px}
+.res[hidden]{display:none}
+.sum{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 10px}
+.sum b{font-size:28px;margin-inline-start:4px}
+ol.log{margin:0;padding-inline-start:2.6em;columns:2 260px;column-gap:28px;font-size:15px}
+ol.log li{break-inside:avoid;padding:2px 0}
+ol.log li.ng{color:var(--acc);font-weight:800}
+ol.log .tm{color:var(--sub);font-size:13px;margin-inline-start:6px}
+p.note{margin:0;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ランダムビジョントレーニング <small>プロ版</small></h1>
+  <div id="box"><div id="layer"></div><div id="end" hidden>おわり</div></div>
+  <div class="go"><button id="go" type="button">スタート（全画面）</button></div>
+
+  <form id="cfg" class="panel">
+    <fieldset class="wide menu"><legend>練習メニュー</legend><div class="seg" data-k="menu"></div><small id="menuNote"></small></fieldset>
+    <fieldset><legend>映すもの（複数選べます）</legend><div class="seg" data-k="kind" data-multi="1"></div></fieldset>
+    <fieldset><legend>出し方</legend><div class="seg" data-k="pair"></div></fieldset>
+    <fieldset><legend>表示位置</legend><div class="seg" data-k="pos"></div></fieldset>
+    <fieldset><legend>1つを映す時間</legend><div class="seg" data-k="show"></div></fieldset>
+    <fieldset><legend>次までの何も映らない時間</legend><div class="seg" data-k="gap"></div></fieldset>
+    <fieldset><legend>タイミングのばらつき</legend><div class="seg" data-k="jit"></div></fieldset>
+    <fieldset><legend>反応してはいけない「白い×」</legend><div class="seg" data-k="nogo"></div></fieldset>
+    <fieldset><legend>大きさ</legend><div class="seg" data-k="size"></div></fieldset>
+    <fieldset><legend>背景の色</legend><div class="seg" data-k="bg"></div></fieldset>
+    <fieldset><legend>始まるまでの待ち時間</legend><div class="seg" data-k="wait"></div></fieldset>
+    <fieldset><legend>トレーニング時間</legend><div class="seg" data-k="len"></div></fieldset>
+  </form>
+
+  <section class="panel res" id="res" hidden>
+    <h2>答え合わせ：出た順番</h2>
+    <div class="sum"><span>表示した回数<b id="sN">0</b></span><span>そのうち白い×<b id="sG">0</b></span><span>時間<b id="sT">0</b></span></div>
+    <ol class="log" id="log"></ol>
+    <p class="note" style="margin-top:10px">声に出した答えと照らし合わせてください。オレンジ色の行は「白い×」で、何も言わないのが正解です。練習を動画に撮っておくと、あとから見比べられます。</p>
+    <div class="go" style="margin-top:10px"><button id="copy" type="button">一覧をコピー</button><span id="copied" class="note"></span></div>
+  </section>
+
+  <div class="how">
+    <div class="panel"><h2>モニターを背にして</h2><p>モニターに背を向けてスローを続け、合間に振り返って、映っているものを声に出します。表示が変わる合図の音はありません。</p></div>
+    <div class="panel"><h2>モニターを横に置いて</h2><p>目は正面のスロー相手や壁に向けたまま、視界の端に映ったものを声に出します。「画面の端まで」や「だんだん外側へ」にすると、より外側で捉える練習になります。</p></div>
+    <div class="panel"><h2>白い×のルール</h2><p>白い×が出たときは何も言いません。「左右に2つ」のときは、×ではない側だけを答えます。慣れてくると反射的に声が出やすいので、毎回確かめてから答えます。</p></div>
+  </div>
+  <p class="note">スタート後は画面に説明は出ません。終えるときは画面をタップするか、Escキーを押してください。上の黒いパネルは、今の設定の見本です。</p>
+</main>
+<script>
+{
+const COL=[
+  {n:'赤',h:'あか',c:'#ff2a2a'},{n:'青',h:'あお',c:'#2f6bff'},{n:'黄',h:'きいろ',c:'#ffd400'},
+  {n:'緑',h:'みどり',c:'#00c853'},{n:'橙',h:'だいだい',c:'#ff7a00'},{n:'水色',h:'みずいろ',c:'#29c6ff'},
+  {n:'白',h:'しろ',c:'#ffffff'}
+];
+const SH={
+  circle:['丸','<circle cx="50" cy="50" r="46"/>'],
+  square:['四角','<rect x="8" y="8" width="84" height="84"/>'],
+  triangle:['三角','<polygon points="50,6 96,90 4,90"/>'],
+  diamond:['ひし形','<polygon points="50,2 98,50 50,98 2,50"/>'],
+  plus:['十字','<polygon points="36,4 64,4 64,36 96,36 96,64 64,64 64,96 36,96 36,64 4,64 4,36 36,36"/>'],
+  star:['星','<polygon points="50,3 61,37 97,37 68,58 79,93 50,72 21,93 32,58 3,37 39,37"/>'],
+  hex:['六角形','<polygon points="27,6 73,6 96,50 73,94 27,94 4,50"/>']
+};
+const NOGO='<polygon points="20,4 50,34 80,4 96,20 66,50 96,80 80,96 50,66 20,96 4,80 34,50 4,20"/>';
+const OPTS={
+  menu:[['easy','初級'],['mid','中級'],['hard','上級'],['custom','自分で設定']],
+  kind:[['shape','図形'],['num','数字'],['word','色の文字']],
+  pair:[['one','1つずつ'],['two','左右に2つ同時']],
+  pos:[['center','中央'],['some','少しずらす'],['edge','画面の端まで'],['grow','だんだん外側へ']],
+  show:[['0.3','0.3秒'],['0.5','0.5秒'],['1','1秒'],['1.5','1.5秒'],['2','2秒'],['3','3秒']],
+  gap:[['0','なし'],['0.5','0.5秒'],['1','1秒'],['2','2秒']],
+  jit:[['0','一定'],['1','ランダム']],
+  nogo:[['0','なし'],['0.1','少し'],['0.25','多め']],
+  size:[['0.7','大'],['0.5','中'],['0.3','小']],
+  bg:[['#000000','黒'],['#2b2d31','濃い灰色'],['#8d9198','灰色']],
+  wait:[['0','すぐ'],['5','5秒'],['10','10秒']],
+  len:[['60','1分'],['120','2分'],['180','3分'],['300','5分'],['0','止めるまで']]
+};
+const MENUS={
+  easy:{kind:['shape'],pair:'one',pos:'center',show:'2',gap:'1',jit:'0',nogo:'0',size:'0.7',len:'60'},
+  mid:{kind:['shape','num'],pair:'one',pos:'some',show:'1.5',gap:'0.5',jit:'1',nogo:'0.1',size:'0.5',len:'120'},
+  hard:{kind:['shape','num','word'],pair:'two',pos:'edge',show:'0.5',gap:'0.5',jit:'1',nogo:'0.25',size:'0.3',len:'180'}
+};
+const MENU_NOTE={
+  easy:'中央に大きく、図形だけを2秒ずつ。まずは見て答えることに慣れる段階です。',
+  mid:'図形と数字を少しずらして1.5秒ずつ。タイミングがばらつき、白い×も少し混ざります。',
+  hard:'左右に2つ同時、画面の端に小さく0.5秒。色の文字も混ざり、白い×は多めです。',
+  custom:'下の項目を自由に組み合わせます。'
+};
+const DEF=Object.assign({menu:'mid',bg:'#000000',wait:'5'},MENUS.mid);
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const isMulti=k=>k==='kind';
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem('rvt-pro-cfg')||'{}'))}catch(e){}
+for(const k in DEF){
+  if(isMulti(k)){if(!Array.isArray(S[k])||!S[k].length||S[k].some(v=>!OPTS[k].some(o=>o[0]===v)))S[k]=DEF[k].slice()}
+  else if(!OPTS[k].some(o=>o[0]===S[k]))S[k]=DEF[k];
+}
+
+function renderForm(){
+  document.querySelectorAll('.seg').forEach(seg=>{
+    const k=seg.dataset.k,m=isMulti(k);
+    seg.innerHTML=OPTS[k].map(([v,t])=>{
+      const on=m?S[k].includes(v):S[k]===v;
+      return `<label><input type="${m?'checkbox':'radio'}" name="${k}" value="${v}"${on?' checked':''}><span>${t}</span></label>`;
+    }).join('');
+  });
+  $('menuNote').textContent=MENU_NOTE[S.menu];
+}
+function save(){try{localStorage.setItem('rvt-pro-cfg',JSON.stringify(S))}catch(e){}}
+$('cfg').addEventListener('change',e=>{
+  const k=e.target.name;
+  if(k==='menu'){
+    S.menu=e.target.value;
+    if(MENUS[S.menu])Object.assign(S,JSON.parse(JSON.stringify(MENUS[S.menu])));
+  }else{
+    if(isMulti(k)){
+      const v=[...document.querySelectorAll(`input[name=${k}]:checked`)].map(i=>i.value);
+      if(!v.length){e.target.checked=true;return}
+      S[k]=v;
+    }else S[k]=e.target.value;
+    // 背景色と待ち時間はメニューに含まないので、変えても「自分で設定」にはしない
+    if(!['bg','wait'].includes(k))S.menu='custom';
+  }
+  save();renderForm();applyBg();restart();
+});
+$('cfg').addEventListener('submit',e=>e.preventDefault());
+
+const box=$('box'),layer=$('layer');
+function applyBg(){box.style.setProperty('--stage',S.bg)}
+
+let prev='',loopT=0,endT=0,running=false,native=false,lockObj=null,t0=0,log=[];
+
+function pickColor(exclude){let c;do{c=COL[rnd(COL.length)]}while(c===exclude);return c}
+
+// 刺激1つ分（見た目と、答え合わせ用の名前）
+function makeItem(nogo){
+  if(nogo)return {svg:NOGO,c:'#ffffff',label:'白い×',nogo:true,key:'x'};
+  const kind=S.kind[rnd(S.kind.length)];
+  if(kind==='shape'){
+    // 白い十字は白い×と見分けにくすぎるので、十字には白を使わない
+    const ks=Object.keys(SH),s=ks[rnd(ks.length)],c=s==='plus'?pickColor(COL[6]):pickColor();
+    return {svg:SH[s][1],c:c.c,label:`${c.n}の${SH[s][0]}`,key:s+c.n};
+  }
+  if(kind==='num'){
+    const d=1+rnd(9),c=pickColor();
+    return {txt:String(d),c:c.c,r:1,label:`${c.n}の${d}`,key:'n'+d+c.n};
+  }
+  const w=COL[rnd(COL.length)],ink=pickColor(w),t=Math.random()<.5?w.n:w.h;
+  return {txt:t,c:ink.c,r:t.length,label:`文字「${t}」→色は${ink.n}`,key:'w'+t+ink.n};
+}
+
+function progress(){
+  if(!running)return .5;
+  const T=+S.len?+S.len*1000:180000;
+  return Math.min(1,(performance.now()-t0)/T);
+}
+
+function place(el,it,base,W,H,cx,cy){
+  let w,h;
+  if(it.svg){
+    el.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${it.c}">${it.svg}</g></svg>`;w=h=base;
+  }else{
+    const fs=Math.min(base,(W*(S.pair==='two'?.42:.9))/Math.max(1,it.r*.95));
+    el.textContent=it.txt;el.style.color=it.c;el.style.fontSize=fs+'px';
+    // 実際の幅を測る（見積もりだと画面の端で切れることがある）
+    el.style.width='auto';el.style.height='auto';
+    w=el.offsetWidth;h=Math.max(fs,el.offsetHeight);
+    const lim=W*(S.pair==='two'?.46:.94);
+    if(w>lim){const k=lim/w;el.style.fontSize=fs*k+'px';w=el.offsetWidth;h=el.offsetHeight}
+  }
+  el.style.width=w+'px';el.style.height=h+'px';
+  return {w,h};
+}
+
+function draw(){
+  const W=box.clientWidth,H=box.clientHeight,two=S.pair==='two';
+  const base=Math.min(two?W/2:W,H)*+S.size;
+  // 白い×：2つ同時のときは片方だけ
+  let items,tries=0,key;
+  do{
+    const ng=Math.random()<+S.nogo;
+    if(two){const side=rnd(2);items=[makeItem(ng&&side===0),makeItem(ng&&side===1)]}
+    else items=[makeItem(ng)];
+    key=items.map(i=>i.key).join('|');tries++;
+  }while(key===prev&&tries<10);
+  prev=key;
+  layer.innerHTML='';
+  const p=progress();
+  items.forEach((it,i)=>{
+    const el=document.createElement('div');el.className='st';layer.appendChild(el);
+    const {w,h}=place(el,it,base,W,H);
+    const my=Math.max(0,(H-h)/2-8);
+    let x=0,y=0;
+    if(two){
+      const near=W*.2,far=Math.max(near,W/2-w/2-8);
+      const f=S.pos==='center'?0:S.pos==='some'?.35:S.pos==='edge'?1:p;
+      x=(i?1:-1)*(near+(far-near)*f);
+      y=S.pos==='center'?0:(Math.random()*2-1)*my*(S.pos==='some'?.4:S.pos==='edge'?1:p);
+    }else{
+      const mx=Math.max(0,(W-w)/2-8);
+      if(S.pos==='some'){x=(Math.random()*2-1)*mx*.45;y=(Math.random()*2-1)*my*.45}
+      else if(S.pos==='edge'||S.pos==='grow'){
+        // 端まで：中央を避けて外側に。だんだん外側へ：時間とともに中心からの距離が広がる
+        const ang=Math.random()*Math.PI*2;
+        const r=S.pos==='edge'?.55+Math.random()*.45:Math.min(1,.08+p*.92);
+        x=Math.cos(ang)*mx*r;y=Math.sin(ang)*my*r;
+      }
+    }
+    el.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`;
+  });
+  if(running){
+    const t=(performance.now()-t0)/1000;
+    log.push({t,txt:two?`左：${items[0].label} ／ 右：${items[1].label}`:items[0].label,ng:items.some(i=>i.nogo)});
+  }
+}
+function blank(){layer.innerHTML=''}
+const jitter=s=>S.jit==='1'?s*(0.6+Math.random()*0.8):s;
+function cycle(){
+  draw();
+  loopT=setTimeout(()=>{
+    const g=jitter(+S.gap);
+    if(g>0){blank();loopT=setTimeout(cycle,g*1000)}else cycle();
+  },jitter(+S.show)*1000);
+}
+function restart(){if(running)return;clearTimeout(loopT);$('end').hidden=true;cycle()}
+
+function full(want){
+  if(want){
+    box.classList.add('full');document.body.classList.add('lock');
+    const req=box.requestFullscreen||box.webkitRequestFullscreen;
+    if(req){try{const r=req.call(box);native=true;if(r&&r.catch)r.catch(()=>{native=false})}catch(e){native=false}}
+  }else{
+    const fe=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+    native=false;box.classList.remove('full');document.body.classList.remove('lock');
+  }
+}
+async function wake(on){
+  try{
+    if(on&&navigator.wakeLock)lockObj=await navigator.wakeLock.request('screen');
+    else if(lockObj){await lockObj.release();lockObj=null}
+  }catch(e){lockObj=null}
+}
+
+function start(){
+  if(running)return;
+  clearTimeout(loopT);clearTimeout(endT);
+  $('end').hidden=true;blank();
+  running=true;log=[];prev='';
+  full(true);wake(true);
+  loopT=setTimeout(()=>{
+    t0=performance.now();
+    cycle();
+    if(+S.len)endT=setTimeout(finish,+S.len*1000);
+  },+S.wait*1000||300);
+}
+function finish(){clearTimeout(loopT);blank();$('end').hidden=false;endT=setTimeout(stop,3000)}
+function stop(){
+  if(!running)return;
+  const el=t0&&log.length?(performance.now()-t0)/1000:0;
+  running=false;clearTimeout(loopT);clearTimeout(endT);
+  full(false);wake(false);
+  showLog(el);
+  restart();
+}
+function fmt(s){const m=Math.floor(s/60),r=Math.floor(s%60);return m?`${m}分${r}秒`:`${r}秒`}
+function showLog(el){
+  if(!log.length){$('res').hidden=true;return}
+  $('sN').textContent=log.length;
+  $('sG').textContent=log.filter(x=>x.ng).length;
+  $('sT').textContent=fmt(el);
+  $('log').innerHTML='';
+  log.forEach(x=>{
+    const li=document.createElement('li');if(x.ng)li.className='ng';
+    li.textContent=x.txt+(x.ng?(x.txt.includes('／')?'（×の側は言わない）':'（言わない）'):'');
+    const s=document.createElement('span');s.className='tm';s.textContent=fmt(x.t);li.appendChild(s);
+    $('log').appendChild(li);
+  });
+  $('copied').textContent='';
+  $('res').hidden=false;
+  $('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
+$('copy').addEventListener('click',async()=>{
+  const txt=log.map((x,i)=>`${i+1}. ${x.txt}${x.ng?(x.txt.includes('／')?'（×の側は言わない）':'（言わない）'):''}　${fmt(x.t)}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='コピーしました'}
+  catch(e){$('copied').textContent='この環境ではコピーできませんでした。一覧を長押しして選んでください'}
+});
+
+$('go').addEventListener('click',start);
+box.addEventListener('click',()=>{if(running)stop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&running)stop()});
+function onFs(){const fe=document.fullscreenElement||document.webkitFullscreenElement;if(!fe&&native&&running)stop()}
+document.addEventListener('fullscreenchange',onFs);
+document.addEventListener('webkitfullscreenchange',onFs);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&!lockObj)wake(true)});
+
+renderForm();applyBg();restart();
+}
+</script>
+</body>
+</html>

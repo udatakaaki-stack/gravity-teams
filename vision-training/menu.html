@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ランダムビジョントレーニング メニュー</title>
+<meta name="claude:search" content="ランダムビジョントレーニングの5つの版を選ぶ入口ページです。タッチで答える多機能版とシンプル版、声に出して答える流れる文字のトレーニング版、ボールスロー用のスロー版とプロ版を、目的と使い方で見比べて開けます。色の見本と大きな選択カードが並ぶメニュー画面です。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#16171a,#f1f1f3);--sub:light-dark(#5d6068,#a6a9b0);--line:light-dark(#d9dade,#33353b);--card:light-dark(#f2f3f5,#1e2024);--acc:#ff4f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:18px}
+.hero{background:#000;color:#fff;border-radius:20px;padding:clamp(20px,4vw,40px);display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0;font-weight:800}
+.hero p{margin:8px 0 0;color:#c9cbd0;font-size:16px;max-width:36em}
+.demo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.demo div{aspect-ratio:1;border-radius:14px;background:#8d9198;display:grid;place-items:center;font-weight:800;font-size:clamp(22px,4.5vw,40px)}
+.demo div:nth-child(n+4){background:#111}
+.demo svg{width:60%;height:60%}
+h2{font-size:22px;line-height:1.2;margin:6px 0 0;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+a.card{display:grid;gap:6px;align-content:start;text-decoration:none;color:inherit;background:var(--card);border:2px solid transparent;border-radius:16px;padding:16px 18px;min-height:44px}
+a.card:hover,a.card:focus-visible{border-color:var(--ink);outline:none}
+a.card h3{margin:0;font-size:20px;font-weight:800;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+a.card .tag{font-size:13px;font-weight:500;padding:1px 10px;border-radius:999px;background:var(--ink);color:var(--bg)}
+a.card .tag.new{background:var(--acc);color:#fff}
+a.card p{margin:0;font-size:15px}
+a.card .use{color:var(--sub);font-size:14px}
+a.card .open{font-weight:800;color:var(--acc);margin-top:4px}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.steps span{flex:1 1 180px;background:var(--card);border-radius:12px;padding:10px 14px;font-size:15px}
+.steps b{display:block;font-size:13px;color:var(--sub);font-weight:500}
+p.note{margin:0;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <h1>ランダムビジョントレーニング</h1>
+      <p>色の名前と文字の色が食い違う問題や、黒い画面に出る図形と数字を素早く捉えるトレーニング集です。目的に合わせて5つの版から選べます。</p>
+    </div>
+    <div class="demo" aria-hidden="true">
+      <div style="color:#ffffff">あか</div>
+      <div style="color:#e8001c">青</div>
+      <div style="color:#ffe600">みどり</div>
+      <div><svg viewBox="0 0 100 100"><polygon points="50,6 96,90 4,90" fill="#2f6bff"/></svg></div>
+      <div style="color:#00c853;font-size:clamp(40px,9vw,76px)">7</div>
+      <div><svg viewBox="0 0 100 100"><polygon points="20,4 50,34 80,4 96,20 66,50 96,80 80,96 50,66 20,96 4,80 34,50 4,20" fill="#fff"/></svg></div>
+    </div>
+  </section>
+
+  <h2>画面をタッチして答える</h2>
+  <div class="grid">
+    <a class="card" href="https://claude.ai/artifact/2jegmBXjmZGA1bKXA9wdaf">
+      <h3>シンプル版 <span class="tag">はじめての人に</span></h3>
+      <p>設定なしで、開いてすぐに30秒チャレンジ。6色のボタンで答えます。</p>
+      <span class="use">1人で手軽に／スマホ向き</span>
+      <span class="open">開く</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/1pYpFTZrVMFPHnbftQD6oG">
+      <h3>多機能版</h3>
+      <p>答えるもの、表記、色の数、ボタンの文字色などを細かく選べます。正答率や反応時間、自己ベストも記録します。</p>
+      <span class="use">難しさを自分で調整したい人に</span>
+      <span class="open">開く</span>
+    </a>
+  </div>
+
+  <h2>画面に触れず、声に出して答える</h2>
+  <div class="grid">
+    <a class="card" href="https://claude.ai/artifact/FzKB1XJDS4GBDjJDC7bfuj">
+      <h3>トレーニング版</h3>
+      <p>色の文字が右から左へ次々に流れます。書いてある言葉ではなく、文字の色を声に出し続けます。</p>
+      <span class="use">机の前で／全画面対応</span>
+      <span class="open">開く</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/MBPmyrsALYRA2Jh7Rc9SY2">
+      <h3>スロー版</h3>
+      <p>黒い画面に図形や数字が1つずつ出ます。ボールスロー中に、振り返ったり横目で見たりして答えます。</p>
+      <span class="use">モニターを背にして／横に置いて</span>
+      <span class="open">開く</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/WjyqgwSXwqBxesWP8LaLow">
+      <h3>プロ版 <span class="tag new">新しい</span></h3>
+      <p>スロー版の上位版。初級から上級のメニュー、左右2つ同時表示、だんだん外側へ、反応してはいけない白い×、背景色の切り替え、終了後の答え合わせ一覧つき。</p>
+      <span class="use">チーム練習やコーチと一緒に</span>
+      <span class="open">開く</span>
+    </a>
+  </div>
+
+  <h2>おすすめの進め方</h2>
+  <div class="steps">
+    <span><b>1</b>シンプル版でルールに慣れる</span>
+    <span><b>2</b>トレーニング版で声に出して答える</span>
+    <span><b>3</b>スロー版で体を動かしながら</span>
+    <span><b>4</b>プロ版の初級から上級へ</span>
+  </div>
+  <p class="note">各カードを押すと、それぞれの版が開きます。</p>
+</main>
+</body>
+</html>
