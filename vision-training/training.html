@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ランダムビジョントレーニング トレーニング版</title>
-<meta name="claude:search" content="色の名前が別の色の文字で次々に流れていき、書いてある言葉ではなく文字の色を声に出して答え続けるトレーニングです。画面に触れずに見て答えるだけで、速さや流れ方、答え合わせの表示を選べます。灰色のパネルを文字が右から左へ流れる、ストループ課題に似た音読トレーニングです。">
+<meta name="claude:search" content="色の名前が別の色の文字で次々に流れていき、書いてある言葉ではなく文字の色を声に出して答え続けるトレーニングです。画面に触れずに見て答えるだけで、速さや流れ方、答え合わせの表示を選べます。灰色のパネルを文字が右から左へ流れる、ストループ課題に似た音読トレーニングで、パネルを画面いっぱいに広げる全画面表示もできます。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#16171a,#f1f1f3);--sub:light-dark(#5d6068,#a6a9b0);--line:light-dark(#d9dade,#33353b);--card:light-dark(#f2f3f5,#1e2024);--stage:#8d9198;--acc:#ff4f00}
@@ -41,12 +41,18 @@ legend{font-size:14px;color:var(--sub);padding:0;margin-bottom:4px}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:block;text-align:center;padding:9px 8px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer;background:var(--bg)}
 .seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800}
+#box{display:grid;gap:12px}
+#box.full{position:fixed;inset:0;z-index:10;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+#box.full #stage{height:auto}
+#box.full.run{cursor:none}
+body.lock{overflow:hidden}
 p.note{margin:0;color:var(--sub);font-size:14px}
 </style>
 </head>
 <body>
 <main>
   <h1>ランダムビジョントレーニング <small>トレーニング版</small></h1>
+  <section id="box">
   <div class="bar">
     <div id="ask">文字の「色」を声に出して答えよう</div>
     <span>出題<b id="cnt">0</b></span>
@@ -65,7 +71,9 @@ p.note{margin:0;color:var(--sub);font-size:14px}
   <div class="go">
     <button id="go" type="button">スタート</button>
     <button id="stop" class="sec" type="button" hidden>止める</button>
+    <button id="fs" class="sec" type="button">全画面</button>
   </div>
+  </section>
   <form id="cfg">
     <fieldset><legend>流れ方</legend><div class="seg" data-k="flow"></div></fieldset>
     <fieldset><legend>速さ（1語あたり）</legend><div class="seg" data-k="sp"></div></fieldset>
@@ -74,7 +82,7 @@ p.note{margin:0;color:var(--sub);font-size:14px}
     <fieldset><legend>答え合わせ</legend><div class="seg" data-k="chk"></div></fieldset>
     <fieldset><legend>時間</legend><div class="seg" data-k="len"></div></fieldset>
   </form>
-  <p class="note">オレンジの線を文字が通るときに、その文字の色を答えます。「答え合わせ あり」にすると、線を通り過ぎた文字の下に正しい色が出ます。スタートした後は画面に触れる必要はありません。スペースキーでも開始と停止ができます。</p>
+  <p class="note">オレンジの線を文字が通るときに、その文字の色を答えます。「答え合わせ あり」にすると、線を通り過ぎた文字の下に正しい色が出ます。スタートした後は画面に触れる必要はありません。スペースキーでも開始と停止ができます。「全画面」を押すとパネルが画面いっぱいに広がり、Escキーか「全画面を終わる」で元に戻ります。</p>
 </main>
 <script>
 {
@@ -131,8 +139,24 @@ function clear(){words.forEach(o=>o.el.remove());words=[]}
 
 function sizes(){
   const H=stage.clientHeight,W=stage.clientWidth;
-  fs=Math.min(H*.32,W*.16,150);
+  fs=Math.min(H*.32,W*.16,$('box').classList.contains('full')?260:150);
   gap=fs*.9;
+  // 文字の流れる速さ：1語ぶんの幅と間隔を、1語あたりの秒数で進む
+  const probe=document.createElement('div');probe.className='w';probe.style.fontSize=fs+'px';probe.style.visibility='hidden';
+  probe.textContent='むらさき';stage.appendChild(probe);
+  const maxW=probe.offsetWidth;probe.remove();
+  speed=(Math.min(maxW,W*.6)+gap)/+S.sp;
+}
+// 全画面の切り替えや画面の回転で大きさが変わったら、流れている文字も合わせる
+function relayout(){
+  sizes();place();
+  const W=stage.clientWidth;
+  words.forEach(o=>{
+    o.el.style.fontSize=fs+'px';
+    const w=o.el.offsetWidth;
+    if(S.flow==='scroll'){o.w=w;o.space=Math.max(gap,speed*+S.sp-w)}
+    else o.el.style.transform=`translate(${(W-w)/2}px,-50%)`;
+  });
 }
 
 function tick(now){
@@ -184,17 +208,14 @@ function start(){
   clear();prev=null;count=0;$('cnt').textContent=0;
   if(prevTag){prevTag.remove();prevTag=null}
   sizes();place();
-  // 文字の流れる速さ：1語ぶんの幅と間隔を、1語あたりの秒数で進む
-  const probe=document.createElement('div');probe.className='w';probe.style.fontSize=fs+'px';probe.style.visibility='hidden';
-  probe.textContent='むらさき';stage.appendChild(probe);
-  const maxW=probe.offsetWidth;probe.remove();
-  speed=(Math.min(maxW,stage.clientWidth*.6)+gap)/+S.sp;
   $('ov').hidden=true;$('go').hidden=true;$('stop').hidden=false;setCfg(true);
   on=true;t0=performance.now();tick.p=0;lastSpawn=0;
+  $('box').classList.add('run');wake(true);
   raf=requestAnimationFrame(tick);
 }
 function end(done){
   on=false;cancelAnimationFrame(raf);
+  $('box').classList.remove('run');wake(false);
   $('go').hidden=false;$('stop').hidden=true;setCfg(false);
   $('go').textContent='もう一度';
   $('ov').querySelector('h2').textContent=done?'おつかれさま':'ストップしました';
@@ -205,7 +226,44 @@ $('go').addEventListener('click',start);
 $('stop').addEventListener('click',()=>end(false));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();on?end(false):start()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)end(false)});
-addEventListener('resize',place);
+addEventListener('resize',()=>relayout());
+
+// 全画面：ブラウザの全画面が使えればそれを、使えない端末（iPhoneなど）では画面いっぱいの表示に切り替える
+const box=$('box');
+let native=false;
+function full(want){
+  if(want){
+    box.classList.add('full');document.body.classList.add('lock');
+    const req=box.requestFullscreen||box.webkitRequestFullscreen;
+    if(req){
+      try{const r=req.call(box);native=true;if(r&&r.catch)r.catch(()=>{native=false})}catch(e){native=false}
+    }
+  }else{
+    const fe=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+    native=false;box.classList.remove('full');document.body.classList.remove('lock');
+  }
+  $('fs').textContent=want?'全画面を終わる':'全画面';
+  requestAnimationFrame(relayout);
+}
+function fsChange(){
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(!fe&&native)full(false);
+  else requestAnimationFrame(relayout);
+}
+document.addEventListener('fullscreenchange',fsChange);
+document.addEventListener('webkitfullscreenchange',fsChange);
+$('fs').addEventListener('click',()=>full(!box.classList.contains('full')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('full'))full(false)});
+
+// 画面が暗くならないようにする（対応していない環境では何もしない）
+let lockObj=null;
+async function wake(onFlag){
+  try{
+    if(onFlag&&navigator.wakeLock)lockObj=await navigator.wakeLock.request('screen');
+    else if(lockObj){await lockObj.release();lockObj=null}
+  }catch(e){lockObj=null}
+}
 place();
 }
 </script>
