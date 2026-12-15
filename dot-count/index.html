@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ドットカウントトレーニング</title>
-<meta name="claude:search" content="一瞬だけ表示される黒いドットの数を頭の中で数え、1から10の数字ボタンを素早く押すトレーニング。木目の盤面にランダムなドット模様が出て、正解数と反応時間、理想タイムとの差が記録されます。表示時間、数の範囲、問題数、ドットの並べ方、ボタンの並びのシャッフル、同じ問題のくり返しを設定できます。フラッシュカードやドットカード、瞬間的な数の把握、目と手の協応の練習に近いものです。">
+<meta name="claude:search" content="一瞬だけ表示される黒いドットの数を頭の中で数え、1から10の数字ボタンを素早く押すトレーニング。木目の盤面にランダムなドット模様が出て、正解数と反応時間、理想タイムとの差が記録されます。表示時間、数の範囲、問題数、ドットの並べ方、ボタンの並びのシャッフル、同じ問題のくり返しを設定できます。ドットが画面を横切ったり動き回ったりする「流れるドット」モードもあり、速さを変えられます。フラッシュカードやドットカード、瞬間的な数の把握、目と手の協応の練習に近いものです。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -79,7 +79,7 @@ fieldset:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<header><div><h1>ドットカウントトレーニング</h1><p>一瞬だけ出るドットの数を頭の中で数えて、すぐに数字ボタンを押します。</p></div></header>
+<header><div><h1>ドットカウントトレーニング</h1><p>一瞬だけ出るドットや、流れるドットの数を頭の中で数えて、すぐに数字ボタンを押します。</p></div></header>
 <main>
 <div id="stage">
   <div id="status"><span id="phase">スタートを押してください</span><span id="score"></span></div>
@@ -103,22 +103,30 @@ fieldset:disabled{opacity:.5}
 <aside>
   <fieldset id="cfg">
   <section>
+    <h2>見え方</h2>
+    <div class="seg" id="mode"><button data-v="flash">パッと表示</button><button data-v="flow">流れるドット</button></div>
+    <p class="hint" id="modeHint"></p>
+  </section>
+  <section style="margin-top:18px">
     <h2>レベル</h2>
     <div class="seg" id="lv"></div>
     <p class="hint" id="lvHint"></p>
   </section>
   <section style="margin-top:18px">
     <h2>細かい設定</h2>
-    <label class="f">表示時間<input type="range" id="show" min="0.1" max="3" step="0.05"><output id="showO"></output></label>
+    <label class="f fl">表示時間<input type="range" id="show" min="0.1" max="3" step="0.05"><output id="showO"></output></label>
+    <label class="f fw">流れ方<select id="flow"><option value="pass">横切る（順番に通りすぎる）</option><option value="drift">ただよう（同時に動き回る）</option></select><span></span></label>
+    <label class="f fw">速さ<input type="range" id="spd" min="1" max="10" step="1"><output id="spdO"></output></label>
+    <label class="f fw fd">動く時間<input type="range" id="dur" min="1" max="8" step="0.5"><output id="durO"></output></label>
     <label class="f">いちばん少ない数<input type="range" id="min" min="1" max="10" step="1"><output id="minO"></output></label>
     <label class="f">いちばん多い数<input type="range" id="max" min="1" max="10" step="1"><output id="maxO"></output></label>
     <label class="f">問題数<input type="range" id="qn" min="5" max="40" step="1"><output id="qnO"></output></label>
     <label class="f">回答の制限<input type="range" id="lim" min="1" max="10" step="0.5"><output id="limO"></output></label>
     <label class="f">理想の反応<input type="range" id="ideal" min="0.3" max="3" step="0.1"><output id="idealO"></output></label>
-    <label class="f">ドットの並び<select id="lay"><option value="grid">マス目（3段 × 4列）</option><option value="free">バラバラ</option><option value="mix">まぜる</option></select><span></span></label>
+    <label class="f fl">ドットの並び<select id="lay"><option value="grid">マス目（3段 × 4列）</option><option value="free">バラバラ</option><option value="mix">まぜる</option></select><span></span></label>
     <label class="c"><input type="checkbox" id="shuf">数字ボタンの並びを毎回シャッフル</label>
     <label class="c"><input type="checkbox" id="cd">開始前に 3・2・1 のカウントダウン</label>
-    <p class="hint">反応時間は、ドットが出た瞬間からボタンを押すまでの時間です。制限時間内に押せないと「時間切れ」になります。キーボードでは 1〜9 と 0（＝10）でも答えられます。</p>
+    <p class="hint" id="rtHint">反応時間は、ドットが出た瞬間からボタンを押すまでの時間です。制限時間内に押せないと「時間切れ」になります。キーボードでは 1〜9 と 0（＝10）でも答えられます。</p>
   </section>
   </fieldset>
   <section>
@@ -130,15 +138,26 @@ fieldset:disabled{opacity:.5}
 <script>
 {
 const $=s=>document.querySelector(s);
-const LV=[
+const LVS={flash:[
  {show:1.5,min:1,max:5,qn:10,lim:5,ideal:1.5,lay:'grid',t:'1〜5をゆっくり'},
  {show:1,min:1,max:7,qn:10,lim:4,ideal:1.2,lay:'grid',t:'1〜7、表示1秒'},
  {show:0.7,min:1,max:10,qn:15,lim:4,ideal:1.2,lay:'grid',t:'1〜10、表示0.7秒'},
  {show:0.4,min:1,max:10,qn:20,lim:3,ideal:1,lay:'grid',t:'1〜10、表示0.4秒'},
  {show:0.4,min:4,max:10,qn:20,lim:3,ideal:1,lay:'mix',t:'4〜10、並びもまぜる'},
- {show:0.25,min:1,max:10,qn:25,lim:2.5,ideal:0.8,lay:'free',t:'1〜10、表示0.25秒・バラバラ'}];
-const KEYS=['show','min','max','qn','lim','ideal','lay'];
-const S=Object.assign({},LV[0],{shuf:false,cd:true},read('dc-set',{}));
+ {show:0.25,min:1,max:10,qn:25,lim:2.5,ideal:0.8,lay:'free',t:'1〜10、表示0.25秒・バラバラ'}],
+ flow:[
+ {flow:'pass',spd:2,min:1,max:5,qn:10,lim:5,ideal:1.5,t:'1〜5、ゆっくり横切る'},
+ {flow:'pass',spd:4,min:1,max:7,qn:10,lim:4,ideal:1.2,t:'1〜7、ふつうの速さで横切る'},
+ {flow:'pass',spd:6,min:1,max:10,qn:15,lim:4,ideal:1.2,t:'1〜10、速く横切る'},
+ {flow:'drift',spd:2,dur:3,min:1,max:6,qn:10,lim:5,ideal:1.5,t:'1〜6、ゆっくりただよう'},
+ {flow:'drift',spd:4,dur:3,min:1,max:8,qn:15,lim:4,ideal:1.2,t:'1〜8、ふつうの速さでただよう'},
+ {flow:'drift',spd:7,dur:2.5,min:1,max:10,qn:20,lim:3,ideal:1,t:'1〜10、速くただよう'}]};
+const KEYSM={flash:['show','min','max','qn','lim','ideal','lay'],flow:['flow','spd','min','max','qn','lim','ideal']};
+const S=Object.assign({},LVS.flash[0],{flow:'pass',spd:3,dur:3,mode:'flash',shuf:false,cd:true},read('dc-set',{}));
+const LV=()=>LVS[S.mode],KEYS=()=>KEYSM[S.mode].concat(S.mode==='flow'&&S.flow==='drift'?['dur']:[]);
+const lvIdx=()=>LV().findIndex(l=>KEYS().every(k=>l[k]===S[k]));
+let anim=0;
+const wait=on=>{$('#board').dataset.wait=on?'1':''};
 let hist=read('dc-hist',[]);
 let set=null,qi=0,res=[],phase='idle',t0=0,tmr=[],order=[1,2,3,4,5,6,7,8,9,10],locked=true,only=null;
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
@@ -146,7 +165,7 @@ function save(){try{localStorage.setItem('dc-set',JSON.stringify(S));localStorag
 const rnd=k=>Math.floor(Math.random()*k);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const later=(f,ms)=>tmr.push(setTimeout(f,ms));
-const clear=()=>{tmr.forEach(clearTimeout);tmr=[]};
+const clear=()=>{tmr.forEach(clearTimeout);tmr=[];cancelAnimationFrame(anim)};
 /* ドット配置：マス目は3段×4列の12か所から選ぶ。バラバラは重ならないように置く */
 function place(n,lay){
   if(lay==='mix')lay=Math.random()<.5?'grid':'free';
@@ -161,16 +180,48 @@ function place(n,lay){
   }
   return pts;
 }
+/* 流れるドット：速さに関係なく同じ問題を再現できるよう、向きと距離だけを保存する */
+const R2=22;
+function passPaths(n){
+  const out=[];let d=0;
+  const side=rnd(4);
+  for(let i=0;i<n;i++){
+    const sd=Math.random()<.7?side:rnd(4);
+    const e=(a,b)=>a+Math.random()*(b-a);
+    let x0,y0,x1,y1;
+    if(sd===0){x0=-R2;y0=e(30,270);x1=400+R2;y1=e(30,270)}
+    else if(sd===1){x0=400+R2;y0=e(30,270);x1=-R2;y1=e(30,270)}
+    else if(sd===2){x0=e(30,370);y0=-R2;x1=e(30,370);y1=300+R2}
+    else{x0=e(30,370);y0=300+R2;x1=e(30,370);y1=-R2}
+    const L=Math.hypot(x1-x0,y1-y0);
+    out.push({x0,y0,ux:(x1-x0)/L,uy:(y1-y0)/L,L,d});
+    d+=70+Math.random()*150;
+  }
+  return out;
+}
+function driftPaths(n){
+  return Array.from({length:n},()=>{const a=Math.random()*Math.PI*2;return {x0:R2+Math.random()*(400-2*R2),y0:R2+Math.random()*(300-2*R2),ux:Math.cos(a),uy:Math.sin(a)}});
+}
+const refl=(x,lo,hi)=>{const w=hi-lo,m=((x-lo)%(2*w)+2*w)%(2*w);return lo+(m<w?m:2*w-m)};
+const pxs=()=>60+S.spd*40;
+function frame(q,t){
+  const v=pxs(),dist=t*v,pts=[];
+  if(q.kind==='pass'){
+    for(const m of q.mv){const k=dist-m.d;if(k>=0&&k<=m.L)pts.push([m.x0+m.ux*k,m.y0+m.uy*k])}
+  }else for(const m of q.mv)pts.push([refl(m.x0+m.ux*dist,R2,400-R2),refl(m.y0+m.uy*dist,R2,300-R2)]);
+  return pts;
+}
+const flowEnd=q=>q.kind==='pass'?Math.max(...q.mv.map(m=>m.d+m.L))/pxs():S.dur;
 function gen(pool){
   const lo=Math.min(S.min,S.max),hi=Math.max(S.min,S.max),list=[];
   for(let i=0;i<S.qn;i++){
     let n,g=0;
     do{n=pool?pool[rnd(pool.length)]:lo+rnd(hi-lo+1)}while(list.length&&n===list[list.length-1].n&&g++<10&&(pool?pool.length:hi-lo)>0);
-    list.push({n,pts:place(n,S.lay)});
+    list.push(S.mode==='flow'?{n,mv:S.flow==='pass'?passPaths(n):driftPaths(n),kind:S.flow}:{n,pts:place(n,S.lay)});
   }
   return list;
 }
-function dots(pts){$('#dots').innerHTML=(pts||[]).map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="26"/>`).join('')}
+function dots(pts,r=26){$('#dots').innerHTML=(pts||[]).map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`).join('')}
 function big(t,c=''){const b=c?$('#fb'):$('#big'),o=c?$('#big'):$('#fb');o.textContent='';o.className='';b.className=c;b.textContent=t}
 function pad(){
   $('#pad').innerHTML=order.map(v=>`<button data-v="${v}" aria-label="${v}">${v}</button>`).join('');
@@ -181,16 +232,23 @@ function ui(){
   const busy=phase==='run';
   $('#cfg').disabled=busy;$('#result').hidden=phase!=='result';$('#play').hidden=phase==='result';
   $('#start').hidden=busy;$('#stop').hidden=!busy;
-  const li=LV.findIndex(l=>KEYS.every(k=>l[k]===S[k]));
+  const li=lvIdx(),fw=S.mode==='flow';
   document.querySelectorAll('#lv button').forEach((b,i)=>b.setAttribute('aria-pressed',i===li));
-  $('#lvHint').textContent=li>=0?'レベル'+(li+1)+'：'+LV[li].t:'カスタム設定';
-  const u={show:'秒',min:'',max:'',qn:'問',lim:'秒',ideal:'秒'};
+  $('#lvHint').textContent=li>=0?'レベル'+(li+1)+'：'+LV()[li].t:'カスタム設定';
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.mode));
+  $('#modeHint').textContent=fw?'ドットが動きながら現れます。動きが止まって消えたら、いくつあったかを答えます。':'ドットが一瞬だけ表示されます。';
+  document.querySelectorAll('.fl').forEach(e=>e.hidden=fw);
+  document.querySelectorAll('.fw').forEach(e=>e.hidden=!fw);
+  if(fw)$('.fd').hidden=S.flow!=='drift';
+  $('#flow').value=S.flow;
+  $('#rtHint').textContent=(fw?'反応時間は、ドットがすべて消えた瞬間からボタンを押すまでの時間です。動いている間はボタンを押せません。':'反応時間は、ドットが出た瞬間からボタンを押すまでの時間です。')+'制限時間内に押せないと「時間切れ」になります。キーボードでは 1〜9 と 0（＝10）でも答えられます。';
+  const u={show:'秒',min:'',max:'',qn:'問',lim:'秒',ideal:'秒',spd:'',dur:'秒'};
   Object.keys(u).forEach(k=>{$('#'+k).value=S[k];$('#'+k+'O').textContent=S[k]+u[k]});
   $('#lay').value=S.lay;$('#shuf').checked=S.shuf;$('#cd').checked=S.cd;
 }
 function begin(fresh,pool){
   clear();
-  if(fresh||!set)set=gen(pool);
+  if(fresh||!set||(set[0].kind||'flash')!==(S.mode==='flow'?S.flow:'flash'))set=gen(pool);
   only=pool||null;qi=0;res=[];phase='run';ui();dots();
   $('#score').textContent='';
   if(S.cd){[3,2,1].forEach((k,i)=>later(()=>{big(k);$('#phase').textContent='準備して…'},i*700));later(ask,2100)}
@@ -203,13 +261,24 @@ function ask(){
   big('');const q=set[qi];
   $('#phase').textContent=`${qi+1} / ${set.length} 問目`;
   $('#bar i').style.width=qi/set.length*100+'%';
-  dots(q.pts);t0=performance.now();locked=false;
+  const myQ=qi;
+  if(q.mv){
+    locked=true;const st=performance.now(),end=flowEnd(q);
+    const step=()=>{
+      if(phase!=='run'||qi!==myQ)return;
+      const t=(performance.now()-st)/1000;
+      if(t>=end){dots();t0=performance.now();locked=false;wait(1);later(()=>{if(!locked&&qi===myQ)answer(null)},S.lim*1000);return}
+      dots(frame(q,t),R2);anim=requestAnimationFrame(step);
+    };
+    anim=requestAnimationFrame(step);return;
+  }
+  dots(q.pts);t0=performance.now();locked=false;wait(1);
   later(()=>{if(qi<set.length&&set[qi]===q)dots()},S.show*1000);
-  const myQ=qi;later(()=>{if(!locked&&qi===myQ)answer(null)},S.lim*1000);
+  later(()=>{if(!locked&&qi===myQ)answer(null)},S.lim*1000);
 }
 function answer(v){
   if(locked||phase!=='run')return;
-  locked=true;const q=set[qi],t=(performance.now()-t0)/1000,ok=v===q.n;
+  locked=true;wait(0);const q=set[qi],t=(performance.now()-t0)/1000,ok=v===q.n;
   res.push({n:q.n,v,t,ok});dots(q.pts);
   document.querySelectorAll('#pad button').forEach(b=>{const x=+b.dataset.v;if(x===q.n)b.classList.add('hit');else if(x===v)b.classList.add('miss')});
   big(ok?'○ せいかい':v===null?`時間切れ　正解は ${q.n}`:`正解は ${q.n}`,ok?'ok':'ng');
@@ -230,9 +299,9 @@ function finish(){
   $('#weak').textContent=wrong.length?`まちがえた数：${wrong.join('、')}`:'まちがいはありません。';
   $('#review').hidden=!wrong.length;$('#review').dataset.pool=wrong.join(',');
   const fast=okR.length&&avg<=S.ideal;
-  $('#verdict').textContent=acc===100&&fast?'パーフェクト！理想の反応時間もクリア':acc===100?`全問正解！平均をあと ${(avg-S.ideal).toFixed(2)}秒 縮めよう`:acc>=80?'あと少し！まちがえた数を確認しよう':'表示時間を長くして、もう一度やってみよう';
-  const li=LV.findIndex(l=>KEYS.every(k=>l[k]===S[k])),d=new Date();
-  hist.unshift({w:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,g:`${li>=0?'Lv'+(li+1):'カスタム'}・${S.show}秒・${n}問${only?'・復習':''}`,a:acc,t:okR.length?+avg.toFixed(2):'－',p:acc===100});
+  $('#verdict').textContent=acc===100&&fast?'パーフェクト！理想の反応時間もクリア':acc===100?`全問正解！平均をあと ${(avg-S.ideal).toFixed(2)}秒 縮めよう`:acc>=80?'あと少し！まちがえた数を確認しよう':S.mode==='flow'?'速さを落として、もう一度やってみよう':'表示時間を長くして、もう一度やってみよう';
+  const li=lvIdx(),d=new Date();
+  hist.unshift({w:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,g:`${S.mode==='flow'?(S.flow==='pass'?'横切る':'ただよう')+'・速さ'+S.spd:'パッと・'+S.show+'秒'}・${li>=0?'Lv'+(li+1):'カスタム'}・${n}問${only?'・復習':''}`,a:acc,t:okR.length?+avg.toFixed(2):'－',p:acc===100});
   save();renderHist();ui();
 }
 function renderHist(){
@@ -242,12 +311,18 @@ function renderHist(){
 $('#pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-v]');if(b){e.preventDefault();answer(+b.dataset.v)}});
 addEventListener('keydown',e=>{if(phase!=='run')return;if(/^[0-9]$/.test(e.key)){answer(e.key==='0'?10:+e.key)}});
 $('#start').onclick=()=>begin(false,only);
-$('#stop').onclick=()=>{clear();phase='idle';locked=true;dots();big('');$('#phase').textContent='中止しました';ui()};
+$('#stop').onclick=()=>{clear();phase='idle';locked=true;wait(0);dots();big('');$('#phase').textContent='中止しました';ui()};
 $('#again').onclick=()=>begin(false,only);
 $('#next').onclick=()=>begin(true,null);
 $('#review').onclick=e=>begin(true,e.target.dataset.pool.split(',').map(Number));
-$('#lv').innerHTML=LV.map((l,i)=>`<button title="${l.t}">${i+1}</button>`).join('');
-document.querySelectorAll('#lv button').forEach((b,i)=>b.onclick=()=>{KEYS.forEach(k=>S[k]=LV[i][k]);set=null;only=null;save();ui();pad()});
+function lvButtons(){
+  $('#lv').innerHTML=LV().map((l,i)=>`<button title="${l.t}">${i+1}</button>`).join('');
+  document.querySelectorAll('#lv button').forEach((b,i)=>b.onclick=()=>{const l=LV()[i];Object.keys(l).forEach(k=>{if(k!=='t')S[k]=l[k]});set=null;only=null;save();ui();pad()});
+}
+lvButtons();
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;set=null;only=null;save();lvButtons();ui();pad()});
+$('#flow').onchange=e=>{S.flow=e.target.value;set=null;save();ui()};
+['spd','dur'].forEach(k=>$('#'+k).oninput=e=>{S[k]=+e.target.value;save();ui()});
 ['show','min','max','qn','lim','ideal'].forEach(k=>$('#'+k).oninput=e=>{S[k]=+e.target.value;if(k!=='ideal'&&k!=='show'&&k!=='lim')set=null;only=null;save();ui();pad()});
 $('#lay').onchange=e=>{S.lay=e.target.value;set=null;save();ui()};
 $('#shuf').onchange=e=>{S.shuf=e.target.checked;if(!S.shuf){order=[1,2,3,4,5,6,7,8,9,10];pad()}save()};
