@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>足あとまねっこトレーニング</title>
+<meta name="claude:search" content="眼と体のチームワークを育てるビジョントレーニングの練習アプリ。画面にランダムで出てくる足あとを見て、同じ足のポーズをとります。レベルが上がると前・後・右・左の指示や色つきの足あとが加わり、足あとの大きさや切りかわる速さも調整できます。ステップ練習やまねっこ遊びのようなトレーニングツールです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15140f);--ink:light-dark(#1d1b16,#f4f1e8);--sub:light-dark(#5d5850,#b9b3a6);--line:light-dark(#e6e1d6,#34312a);--panel:light-dark(#fbf8f1,#201e18);--main:#ff5a1f;--mainInk:#ffffff;--support:light-dark(#ffe9a8,#3a3016);--accent:#1463ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Meiryo",sans-serif;font-weight:500;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.15;margin:0}
+button,select,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+header{background:var(--main);color:var(--mainInk);padding:28px 0 30px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header h1{font-size:clamp(28px,4.4vw,48px)}
+header p{margin:8px 0 0;font-size:17px;opacity:.95}
+header svg{width:150px;height:auto}
+@media(max-width:600px){header svg{display:none}header .wrap{grid-template-columns:1fr}}
+
+main.wrap{padding-top:32px;padding-bottom:48px}
+.setup{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.setup{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;margin-bottom:12px}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:12px;min-height:44px}
+.lv[aria-pressed=true]{border-color:var(--main);background:var(--support)}
+.lv .pic{background:#fff;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;padding:4px}
+.lv .pic svg{width:100%;height:100%}
+.lv b{display:block;font-size:18px;font-weight:800}
+.lv small{display:block;color:var(--sub);font-size:14px;line-height:1.45}
+
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px}
+.row{margin-bottom:18px}
+.row:last-child{margin-bottom:0}
+.row label.t{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.row output{color:var(--main);font-weight:800}
+input[type=range]{width:100%;accent-color:var(--main);height:32px}
+select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--main)}
+.poses .chk{flex-direction:column;gap:2px;padding:6px;width:calc(20% - 7px);min-width:86px;text-align:center;font-size:13px;line-height:1.3}
+.poses .chk svg{width:54px;height:50px;background:#fff;border-radius:8px}
+.start{display:block;width:100%;margin-top:20px;background:var(--main);color:var(--mainInk);border:0;border-radius:16px;font-size:24px;font-weight:800;padding:16px;min-height:60px;box-shadow:0 5px 0 #c23a08}
+.start:active{transform:translateY(3px);box-shadow:0 2px 0 #c23a08}
+.note{color:var(--sub);font-size:14px;margin:8px 0 0}
+
+.guide{border-top:2px solid var(--line);margin-top:40px;padding-top:30px}
+.guide>h2{font-size:28px}
+.gcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
+@media(max-width:860px){.gcols{grid-template-columns:minmax(0,1fr)}}
+.gcols h3{font-size:19px;margin-bottom:8px;color:var(--main)}
+.gcols ol,.gcols ul{margin:0;padding-left:1.3em}
+.gcols li{margin-bottom:6px}
+.steps{display:grid;gap:8px;margin-top:6px}
+.steps div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.steps span{background:var(--main);color:#fff;border-radius:8px;padding:0 8px;font-weight:800;white-space:nowrap}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;font-family:inherit;background:var(--bg)}
+
+/* stage */
+#stage{position:fixed;inset:0;background:#fff;color:#1d1b16;display:none;z-index:10;overflow:hidden;color-scheme:light}
+#stage.on{display:block}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#f6f3ec;border-bottom:2px solid #e6e1d6;z-index:2}
+.hud .info{font-weight:800;margin-right:auto;font-size:17px}
+.hud .info small{font-weight:500;color:#5d5850;margin-left:8px;font-size:14px}
+.hud button{border:2px solid #d9d3c5;background:#fff;color:#1d1b16;border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;font-weight:800}
+.hud button.stop{background:#1d1b16;color:#fff;border-color:#1d1b16}
+.hud .grp{display:flex;align-items:center;gap:4px;font-size:13px;color:#5d5850}
+.bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:#eee8dc;z-index:2}
+.bar i{display:block;height:100%;width:0;background:var(--main)}
+#area{position:absolute;left:0;right:0;top:66px;bottom:10px}
+.card{position:absolute;display:flex;flex-direction:column;align-items:center;width:calc(min(44vw,52vh) * var(--s,1));transition:none}
+.card svg.feet{width:100%;height:auto;display:block}
+.cmd{display:flex;align-items:center;gap:.25em;font-weight:800;font-size:calc(min(44vw,52vh) * var(--s,1) * .2);line-height:1;margin-bottom:.15em}
+.cmd svg{width:1em;height:1em}
+.cmd rt{font-size:.3em;font-weight:500}
+.cmd.hide{visibility:hidden}
+.big{position:absolute;inset:66px 0 10px;display:grid;place-items:center;text-align:center;font-weight:800}
+.big .n{font-size:min(40vw,40vh);color:var(--main);line-height:1}
+.big h2{font-size:clamp(32px,6vw,56px);margin-bottom:10px}
+.big p{font-size:20px;font-weight:500;margin:0 0 20px}
+.big .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.big button{border:0;border-radius:14px;font-size:20px;font-weight:800;padding:12px 26px;min-height:52px;background:var(--main);color:#fff}
+.big button.sec{background:#1d1b16}
+.paused{position:absolute;inset:66px 0 10px;display:none;place-items:center;background:rgba(255,255,255,.85);font-size:clamp(28px,6vw,52px);font-weight:800;z-index:1;text-align:center}
+.paused small{display:block;font-size:18px;font-weight:500;color:#5d5850;margin-top:8px}
+#stage.pause .paused{display:grid}
+@media(max-width:600px){.hud .grp span{display:none}.hud .info small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>足あとまねっこトレーニング</h1>
+      <p>ビジョントレーニング（眼と体のチームワーク）。画面に出てくる足あとを見て、同じポーズをしてみよう。</p>
+    </div>
+    <svg viewBox="0 0 260 240" aria-hidden="true" id="hero"></svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="setup">
+    <section>
+      <h2>レベルをえらぶ</h2>
+      <div class="levels" id="levels"></div>
+
+      <h2 style="margin-top:26px">出てくる足あと</h2>
+      <div class="checks poses" id="poses"></div>
+      <p class="note">チェックをはずした足あとは出てきません。最低1つはえらんでください。</p>
+    </section>
+
+    <section class="panel">
+      <h2>表示のせってい</h2>
+      <div class="row">
+        <label class="t" for="size">足あとの大きさ <output id="sizeOut"></output></label>
+        <input type="range" id="size" min="40" max="200" step="10" value="100">
+      </div>
+      <div class="row">
+        <label class="t" for="speed">切りかわる速さ（1まいを出す時間） <output id="speedOut"></output></label>
+        <input type="range" id="speed" min="0.6" max="6" step="0.1" value="2.5">
+      </div>
+      <div class="row">
+        <label class="t" for="count">回数</label>
+        <select id="count">
+          <option value="10">10回</option>
+          <option value="20" selected>20回</option>
+          <option value="30">30回</option>
+          <option value="50">50回</option>
+          <option value="0">エンドレス（おわるボタンまで）</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="randPos" checked> 画面のいろいろな場所に出す</label>
+          <label class="chk"><input type="checkbox" id="blank"> 切りかわりの間に白い画面をはさむ</label>
+          <label class="chk"><input type="checkbox" id="sound" checked> 切りかわりの合図の音</label>
+        </div>
+      </div>
+      <button class="start" id="startBtn">スタート</button>
+      <p class="note">スタート後も、画面の上のボタンで大きさと速さを変えられます。</p>
+    </section>
+  </div>
+
+  <section class="guide">
+    <h2>指導する方へ：使い方とすすめ方</h2>
+    <div class="gcols">
+      <div>
+        <h3>基本のやり方</h3>
+        <ol>
+          <li>画面から2〜3mほどはなれた、動いても安全な場所に立ちます。</li>
+          <li>足あとが出たら、できるだけ早く同じ足のポーズをとります。</li>
+          <li>次の足あとに切りかわったら、すぐにポーズを変えます。</li>
+          <li>まちがえても止まらず、次の足あとに合わせることを大切にします。</li>
+        </ol>
+        <p class="note">キーボード：<kbd>スペース</kbd> 一時停止、<kbd>↑</kbd><kbd>↓</kbd> 大きさ、<kbd>←</kbd><kbd>→</kbd> 速さ、<kbd>Esc</kbd> おわる</p>
+      </div>
+      <div>
+        <h3>レベルのちがい</h3>
+        <div class="steps" id="lvSteps"></div>
+      </div>
+      <div>
+        <h3>すすめ方のコツ</h3>
+        <ul>
+          <li>はじめは「大きく・ゆっくり（3秒以上）」で、ポーズの形をおぼえることから始めます。</li>
+          <li>ほとんどまちがえずにできるようになったら、速さを少しずつ上げるか、次のレベルへすすみます。</li>
+          <li>「画面のいろいろな場所に出す」をオンにすると、目で足あとをさがす動きが加わります。</li>
+          <li>足あとを小さくすると、形を見分けるのがむずかしくなります。</li>
+          <li>前後左右に動くレベルでは、まわりの人や物にぶつからない広さをとってください。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="stage" role="application" aria-label="トレーニング画面">
+  <div class="hud">
+    <div class="info" id="info"></div>
+    <div class="grp"><span>大きさ</span><button id="sDown" aria-label="小さく">−</button><button id="sUp" aria-label="大きく">＋</button></div>
+    <div class="grp"><span>速さ</span><button id="vDown" aria-label="おそく">おそく</button><button id="vUp" aria-label="はやく">はやく</button></div>
+    <button id="pauseBtn">一時停止</button>
+    <button id="fsBtn" aria-label="全画面">全画面</button>
+    <button id="stopBtn" class="stop">おわる</button>
+  </div>
+  <div id="area"></div>
+  <div class="paused">一時停止中<small>スペースキーか「再開」ボタンで続けます</small></div>
+  <div class="bar"><i id="barFill"></i></div>
+</div>
+
+<script>
+{
+// ---------- data ----------
+const SOLE='M-22,20 C-31,-2 -29,-60 0,-60 C29,-60 31,-2 22,20 Z';
+const HEEL='M-18,28 H18 V43 C18,54 10,60 0,60 C-10,60 -18,54 -18,43 Z';
+const POSES=[
+  {id:'together',name:'そろえる',L:[98,120,0],R:[162,120,0]},
+  {id:'out',name:'そとむき',L:[76,124,-30],R:[184,124,30]},
+  {id:'in',name:'うちむき',L:[70,116,30],R:[190,116,-30]},
+  {id:'lf',name:'左足が前',L:[100,78,0],R:[160,162,0]},
+  {id:'rf',name:'右足が前',L:[100,162,0],R:[160,78,0]}
+];
+const DIRS=[
+  {k:'前',r:'まえ',rot:0},{k:'後',r:'うしろ',rot:180},{k:'右',r:'みぎ',rot:90},{k:'左',r:'ひだり',rot:270}
+];
+const COLORS=[
+  {n:'あか',c:'#e60012'},{n:'あお',c:'#0068b7'},{n:'みどり',c:'#009944'},{n:'きいろ',c:'#f2b600'},
+  {n:'むらさき',c:'#7d3c98'},{n:'オレンジ',c:'#f07800'},{n:'ピンク',c:'#ff4f9a'}
+];
+const LEVELS=[
+  {n:1,name:'初級',desc:'黒い足あとと同じポーズをする',dir:false,color:false,rule:false,
+   how:'黒い足あとを見て、同じポーズをします。'},
+  {n:2,name:'中級',desc:'前・後・右・左の指示が出る',dir:true,color:false,rule:false,
+   how:'矢印の方向へ1歩（またはジャンプ）動いて、足あとと同じポーズで着地します。'},
+  {n:3,name:'上級',desc:'いろいろな色の足あと＋色を声に出す',dir:true,color:true,rule:false,
+   how:'中級の動きに加えて、足あとの色を声に出して言います（例：「あお！」）。'},
+  {n:4,name:'達人',desc:'赤い足あとのときは反対へ動く',dir:true,color:true,rule:true,
+   how:'色つきの足あとで、赤のときだけ矢印と反対の方向へ動きます（前なら後ろへ）。'}
+];
+const ARROW='M0,-42 L34,-4 H13 V42 H-13 V-4 H-34 Z';
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const shoe=([x,y,a],fill)=>`<g transform="translate(${x} ${y}) rotate(${a})" fill="${fill}"><path d="${SOLE}"/><path d="${HEEL}"/></g>`;
+const feetSVG=(p,fill='#231815',cls='')=>`<svg class="${cls}" viewBox="0 0 260 240" aria-label="${p.name}">${shoe(p.L,fill)}${shoe(p.R,fill)}</svg>`;
+const arrowSVG=(rot,fill)=>`<svg viewBox="-45 -45 90 90" aria-hidden="true"><path d="${ARROW}" fill="${fill}" transform="rotate(${rot})"/></svg>`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---------- settings ----------
+const KEY='footstep-training-v1';
+let S={level:1,size:100,speed:2.5,count:20,randPos:true,blank:false,sound:true,poses:POSES.map(p=>p.id)};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// ---------- setup UI ----------
+$('hero').innerHTML=`${shoe(POSES[3].L,'#fff')}${shoe(POSES[3].R,'#fff')}`;
+const sample={1:[POSES[0],'#231815',null],2:[POSES[1],'#231815',DIRS[0]],3:[POSES[3],'#0068b7',DIRS[2]],4:[POSES[2],'#e60012',DIRS[0]]};
+$('levels').innerHTML=LEVELS.map(l=>{
+  const [p,c,d]=sample[l.n];
+  return `<button class="lv" data-lv="${l.n}" aria-pressed="${S.level===l.n}"><span class="pic">${feetSVG(p,c)}</span><span><b>レベル${l.n}　${l.name}</b><small>${l.desc}</small></span></button>`;
+}).join('');
+$('levels').addEventListener('click',e=>{
+  const b=e.target.closest('.lv');if(!b)return;
+  S.level=+b.dataset.lv;save();
+  document.querySelectorAll('.lv').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+$('lvSteps').innerHTML=LEVELS.map(l=>`<div><span>Lv${l.n}</span><p style="margin:0">${l.how}</p></div>`).join('');
+$('poses').innerHTML=POSES.map(p=>`<label class="chk">${feetSVG(p)}<input type="checkbox" value="${p.id}" ${S.poses.includes(p.id)?'checked':''}>${p.name}</label>`).join('');
+$('poses').addEventListener('change',e=>{
+  const on=[...document.querySelectorAll('#poses input:checked')].map(i=>i.value);
+  if(!on.length){e.target.checked=true;return}
+  S.poses=on;save();
+});
+const syncOut=()=>{$('sizeOut').textContent=S.size+'%';$('speedOut').textContent=(+S.speed).toFixed(1)+'秒'};
+$('size').value=S.size;$('speed').value=S.speed;$('count').value=String(S.count);
+['randPos','blank','sound'].forEach(k=>{$(k).checked=S[k];$(k).addEventListener('change',()=>{S[k]=$(k).checked;save()})});
+$('size').addEventListener('input',()=>{S.size=+$('size').value;syncOut();save()});
+$('speed').addEventListener('input',()=>{S.speed=+$('speed').value;syncOut();save()});
+$('count').addEventListener('change',()=>{S.count=+$('count').value;save()});
+syncOut();
+
+// ---------- sound ----------
+let ac=null;
+const beep=(f=880,d=.09)=>{
+  if(!S.sound||!ac)return;
+  try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+    g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+};
+
+// ---------- training ----------
+const stage=$('stage'),area=$('area'),bar=$('barFill');
+let run=null; // {i,total,lastPose,lastDir,phase,left,dur,paused,raf,prev}
+
+function info(){
+  if(!run)return;
+  const l=LEVELS[S.level-1];
+  const cnt=run.total?`${Math.min(run.i,run.total)} / ${run.total}`:`${run.i}回目`;
+  $('info').innerHTML=`レベル${l.n} ${l.name}　${cnt}<small>大きさ ${S.size}%・${(+S.speed).toFixed(1)}秒</small>`;
+}
+
+function makeCard(){
+  const l=LEVELS[S.level-1];
+  const pool=POSES.filter(p=>S.poses.includes(p.id));
+  let p=pick(pool);
+  if(pool.length>1)while(p===run.lastPose)p=pick(pool);
+  run.lastPose=p;
+  let fill='#231815';
+  if(l.color){
+    let c;
+    if(l.rule&&Math.random()<.35)c=COLORS[0];
+    else{do{c=pick(COLORS)}while(c===run.lastColor&&!l.rule)}
+    run.lastColor=c;fill=c.c;
+  }
+  let cmd='<div class="cmd hide"></div>';
+  if(l.dir){
+    let d=pick(DIRS);
+    if(Math.random()<.6)while(d===run.lastDir)d=pick(DIRS);
+    run.lastDir=d;
+    cmd=`<div class="cmd" style="color:${l.color?fill:'#231815'}">${arrowSVG(d.rot,l.color?fill:'#231815')}<ruby>${d.k}<rt>${d.r}</rt></ruby></div>`;
+  }
+  area.innerHTML=`<div class="card" id="card">${l.dir?cmd:''}${feetSVG(p,fill,'feet')}</div>`;
+  place();
+}
+
+function place(){
+  const c=$('card');if(!c)return;
+  c.style.setProperty('--s',S.size/100);
+  const W=area.clientWidth,H=area.clientHeight,w=c.offsetWidth,h=c.offsetHeight;
+  let x=(W-w)/2,y=(H-h)/2;
+  if(S.randPos&&!c.dataset.fixed){
+    x=Math.max(0,W-w)*Math.random();y=Math.max(0,H-h)*Math.random();
+    c.dataset.fixed=1;c.dataset.rx=x/Math.max(1,W-w);c.dataset.ry=y/Math.max(1,H-h);
+  }else if(S.randPos){
+    x=Math.max(0,W-w)*c.dataset.rx;y=Math.max(0,H-h)*c.dataset.ry;
+  }
+  if(w>W)x=(W-w)/2;if(h>H)y=(H-h)/2;
+  c.style.left=x+'px';c.style.top=y+'px';
+}
+
+function bigMsg(html){area.innerHTML=`<div class="big" style="inset:0">${html}</div>`}
+
+function next(){
+  if(run.total&&run.i>=run.total){finish();return}
+  run.i++;info();makeCard();beep(880);
+  run.phase='show';run.dur=S.speed*1000;run.left=run.dur;
+}
+
+function tick(t){
+  if(!run)return;
+  const dt=run.prev?t-run.prev:0;run.prev=t;
+  if(!run.paused&&run.phase!=='done'){
+    run.left-=dt;
+    if(run.phase==='count'){
+      const n=Math.ceil(run.left/1000);
+      if(n!==run.n&&n>0){run.n=n;bigMsg(`<div class="n">${n}</div>`);beep(660,.12)}
+      if(run.left<=0)next();
+    }else if(run.phase==='show'){
+      bar.style.width=(100*(1-run.left/run.dur))+'%';
+      if(run.left<=0){
+        if(S.blank){run.phase='blank';run.left=400;area.innerHTML='';bar.style.width='0'}
+        else next();
+      }
+    }else if(run.phase==='blank'&&run.left<=0)next();
+  }
+  run.raf=requestAnimationFrame(tick);
+}
+
+function start(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  try{ac&&ac.resume()}catch(e){}
+  run={i:0,total:S.count,phase:'count',left:3000,paused:false,prev:0,n:0};
+  stage.classList.add('on');stage.classList.remove('pause');$('pauseBtn').textContent='一時停止';
+  document.body.style.overflow='hidden';bar.style.width='0';info();
+  run.raf=requestAnimationFrame(tick);
+  $('pauseBtn').focus();
+}
+
+function finish(){
+  run.phase='done';bar.style.width='100%';beep(1046,.25);
+  bigMsg(`<div><h2>おつかれさま！</h2><p>${run.i}回の足あとにチャレンジしました。</p><div class="btns"><button id="again">もう一度</button><button class="sec" id="back">せっていにもどる</button></div></div>`);
+  $('again').onclick=()=>{cancelAnimationFrame(run.raf);start()};
+  $('back').onclick=stop;
+}
+
+function stop(){
+  if(run)cancelAnimationFrame(run.raf);
+  run=null;stage.classList.remove('on','pause');area.innerHTML='';
+  document.body.style.overflow='';
+  try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+  $('startBtn').focus();
+}
+
+function togglePause(){
+  if(!run||run.phase==='done')return;
+  run.paused=!run.paused;stage.classList.toggle('pause',run.paused);
+  $('pauseBtn').textContent=run.paused?'再開':'一時停止';
+}
+
+function setSize(d){S.size=Math.min(200,Math.max(40,S.size+d));$('size').value=S.size;syncOut();save();place();info()}
+function setSpeed(d){
+  S.speed=Math.round(Math.min(6,Math.max(.6,+S.speed+d))*10)/10;$('speed').value=S.speed;syncOut();save();info();
+  if(run&&run.phase==='show'){const done=run.dur-run.left;run.dur=S.speed*1000;run.left=Math.max(0,run.dur-done)}
+}
+
+$('startBtn').addEventListener('click',start);
+$('stopBtn').addEventListener('click',stop);
+$('pauseBtn').addEventListener('click',togglePause);
+$('sUp').addEventListener('click',()=>setSize(10));
+$('sDown').addEventListener('click',()=>setSize(-10));
+$('vUp').addEventListener('click',()=>setSpeed(-.2));
+$('vDown').addEventListener('click',()=>setSpeed(.2));
+$('fsBtn').addEventListener('click',()=>{
+  try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>{})}catch(e){}
+});
+document.addEventListener('keydown',e=>{
+  if(!run)return;
+  const k={' ':togglePause,Escape:stop,ArrowUp:()=>setSize(10),ArrowDown:()=>setSize(-10),ArrowRight:()=>setSpeed(-.2),ArrowLeft:()=>setSpeed(.2)}[e.key];
+  if(k){e.preventDefault();k()}
+});
+document.addEventListener('keyup',e=>{if(run&&e.key===' ')e.preventDefault()});
+window.addEventListener('resize',place);
+}
+</script>
+</body>
+</html>
