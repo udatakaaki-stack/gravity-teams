@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>矢印と指サインのビジョントレーニング</title>
-<meta name="claude:search" content="矢印や指を1本立てた手のサインを、一定の間隔で一つずつ大きく表示するビジョントレーニング用のページ。参加者は見えた右手のサインと同じ指を出したり、色や立っている指の本数（1〜5）を声で言ったり、矢印の向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、速さ、色の数、大きさや位置の変化、回転、左右反転、短い表示を切り替えられる。正解を画面に表示したり、色の名前を声で読み上げたりでき、終わったあとに出た順番を一覧で確認できる。指の名前や指示をひらがなで表示することもできる。">
+<meta name="claude:search" content="矢印や指を1本立てた手のサインを、一定の間隔で一つずつ大きく表示するビジョントレーニング用のページ。右手、左手、両手のサインを切り替えられ、参加者は見えたサインと同じ指を出したり、色や立っている指の本数（1〜5）を声で言ったり、矢印の向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、速さ、色の数、大きさや位置の変化、回転、左右反転、短い表示を切り替えられる。正解を画面に表示したり、色の名前を声で読み上げたりでき、終わったあとに出た順番を一覧で確認できる。指の名前や指示をひらがなで表示することもできる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +67,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 #log{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 #log li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px}
 #log li em{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
-#log svg{width:28px;height:28px;background:var(--paper);border-radius:50%;padding:2px}
+#log svg{width:auto;height:28px;background:var(--paper);border-radius:14px;padding:2px 4px}
 #log:empty::before{content:"スタートすると、表示したサインがここに順番に並びます。答え合わせに使えます。";color:var(--sub);font-size:14px}
 .guide{background:var(--panel);border-radius:14px;padding:16px 18px}
 .guide h2{font-size:17px;margin:0 0 6px}
@@ -78,7 +78,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <body>
 <header>
   <h1>矢印と指サインのビジョントレーニング</h1>
-  <p>サインが一つずつ切り替わります。見えたらすぐ、右手で同じ形を出しましょう。</p>
+  <p>サインが一つずつ切り替わります。見えたらすぐ、同じ手で同じ形を出しましょう。</p>
 </header>
 <main>
   <div id="stageWrap">
@@ -151,10 +151,20 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     </div>
 
     <div data-only="hand">
+      <h2>手</h2>
+      <div class="seg" id="handsSeg">
+        <button data-h="right">右手</button>
+        <button data-h="left">左手</button>
+        <button data-h="both">両手</button>
+      </div>
+      <label class="chk" data-hands="both" style="margin-top:6px"><input type="checkbox" id="same"><span>両手を同じ色にする<small>オフにすると左右で色が変わり、2色を答えます</small></span></label>
+    </div>
+
+    <div data-only="hand">
       <h2>使う指サイン</h2>
       <div class="row" style="margin-bottom:8px"><button id="numSet">1〜5本の基本セット</button><button id="allSet">ぜんぶ選ぶ</button></div>
       <div class="picks" id="gests"></div>
-      <p class="note">右手を手の甲の側から見た形です。自分の右手を顔の前に出したときと同じ向きになります。（ ）の数字は立っている指の本数です。2種類以上を選んでください。</p>
+      <p class="note"><span id="gNote"></span>（ ）の数字は立っている指の本数です。2種類以上を選んでください。</p>
     </div>
 
     <div>
@@ -169,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <label class="chk"><input type="checkbox" id="move"><span>位置が変わる<small>目を動かして探す練習</small></span></label>
       <label class="chk"><input type="checkbox" id="flash"><span>一瞬だけ表示<small>間隔の前半だけ見えて消えます</small></span></label>
       <label class="chk" data-only="hand"><input type="checkbox" id="rot"><span>手が回転する<small>横向きや逆さまでも、同じ指を出します</small></span></label>
-      <label class="chk" data-only="hand"><input type="checkbox" id="mir"><span>左右反転が混ざる<small>反転した手が出たら左手で出すルール</small></span></label>
+      <label class="chk" data-only="hand" data-hands="single"><input type="checkbox" id="mir"><span>左右反転が混ざる<small>反転した手が出たら、反対の手で出すルール</small></span></label>
       <label class="chk" data-only="arrow"><input type="checkbox" id="rev"><span>反対ルール<small>矢印と逆の向きを指します</small></span></label>
       <label class="chk"><input type="checkbox" id="beep"><span>切り替わりの合図音</span></label>
     </div>
@@ -265,7 +275,7 @@ const TASKS={
 const TASKN={num:'本数を答える',gest:'同じ指を出す',dir:'向きを腕で',color:'色を答える',both:'両方',alt:'交互'};
 const BOTHN={hand:'色は声・指を出す',arrow:'色は声・向きは腕'};
 const TIPS={
-  hand:['はじめは「かんたん」で、「色を答える」だけに絞ります。形は気にせず、色の名前をはっきり声に出します。','色が言えるようになったら「同じ指を出す」、次に「両方」で色を言いながら同時に同じ指を出します。','「本数を答える」は、立っている指の本数を1〜5で声に出します。選ぶと自動で1〜5本の基本セットになります。同じ本数でも形の違うサインを混ぜると、形ではなく本数を数える力がつきます。','「ふつう」からは2本指、両はし、4本ぜんぶ、グーなど指の形が増えます。形が似ているものほど見間違えやすいので、迷ったものを一覧で確認しましょう。','「交互」はサインごとに上の指示が「いろ」か「ゆび」に変わり、判断の切り替えを鍛えます。','「手が回転する」では横向きや逆さまの手が出ます。どの位置の指が立っているかを、向きに惑わされずに見抜く練習です。','「左右反転が混ざる」では、反転した手が出たら左手で出します。一覧に「反転・左手」と残るので答え合わせに使えます。'],
+  hand:['はじめは「かんたん」で、「色を答える」だけに絞ります。形は気にせず、色の名前をはっきり声に出します。','色が言えるようになったら「同じ指を出す」、次に「両方」で色を言いながら同時に同じ指を出します。','「手」で右手・左手・両手を切り替えられます。両手では左右それぞれに別のサインが出て、本数は左右の合計（0〜10本）で答えます。左右で動きを分ける練習になります。','「本数を答える」は、立っている指の本数を1〜5で声に出します。選ぶと自動で1〜5本の基本セットになります。同じ本数でも形の違うサインを混ぜると、形ではなく本数を数える力がつきます。','「ふつう」からは2本指、両はし、4本ぜんぶ、グーなど指の形が増えます。形が似ているものほど見間違えやすいので、迷ったものを一覧で確認しましょう。','「交互」はサインごとに上の指示が「いろ」か「ゆび」に変わり、判断の切り替えを鍛えます。','「手が回転する」では横向きや逆さまの手が出ます。どの位置の指が立っているかを、向きに惑わされずに見抜く練習です。','「左右反転が混ざる」では、反転した手が出たら左手で出します。一覧に「反転・左手」と残るので答え合わせに使えます。'],
   arrow:['はじめは「かんたん」で、色だけ・向きだけのどちらか一つに絞ります。','慣れたら「両方」にして、色を声で言いながら同時に腕で向きを指します。','「交互」は矢印ごとに上の指示が「いろ」か「むき」に変わり、判断の切り替えを鍛えます。','「反対ルール」は矢印と逆の向きを指します。間違えやすいので声かけで修正を。','終わったら「表示した順番」の一覧を見せて、どこで遅れたか、迷ったかを一緒に振り返りましょう。']
 };
 
@@ -313,7 +323,9 @@ function handBody(col,g){
   }
   return s;
 }
-const svgHand=(col,g,rot=0,mir=false)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${rot} 50 50)${mir?' translate(100 0) scale(-1 1)':''}">${handBody(col,g)}</g></svg>`;
+const handG=(col,g,rot=0,mir=false)=>`<g transform="rotate(${rot} 50 50)${mir?' translate(100 0) scale(-1 1)':''}">${handBody(col,g)}</g>`;
+const svgHand=(col,g,rot=0,mir=false)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${handG(col,g,rot,mir)}</svg>`;
+const svgPair=(cl,gl,rl,cr,gr,rr)=>`<svg viewBox="0 0 212 100" aria-hidden="true">${handG(cl,gl,rl,true)}<g transform="translate(112 0)">${handG(cr,gr,rr,false)}</g></svg>`;
 
 $('sh-hand').insertAdjacentHTML('afterbegin',svgHand('#4fa84a','f2'));
 $('sh-arrow').insertAdjacentHTML('afterbegin',svgArrow('#f07a00',0,10));
@@ -322,13 +334,17 @@ $('colors').innerHTML=COLORS.map(c=>`<label><input type="checkbox" value="${c.id
 const K=()=>!!S.kana;
 const TASKH={num:'ほんすうをこたえる',gest:'おなじゆびをだす',dir:'むきをうでで',color:'いろをこたえる',alt:'こうご'};
 const BOTHH={hand:'いろはこえ・ゆびをだす',arrow:'いろはこえ・むきはうでで'};
-const HON=['ゼロ','いっぽん','にほん','さんぼん','よんほん','ごほん'];
+const HON=['ゼロ','いっぽん','にほん','さんぼん','よんほん','ごほん','ろっぽん','ななほん','はっぽん','きゅうほん','じゅっぽん'];
+const HANDS=()=>S.hands||'right';
+const HN={right:['右手','みぎて'],left:['左手','ひだりて']};
+const handName=h=>HN[h][K()?1:0];
+const other=h=>h==='left'?'right':'left';
 const gName=id=>{const g=GESTS.find(x=>x.id===id);return K()?g.h:g.n};
 const dName=id=>K()?DIRH[id]:DIRS[id].n;
 const numName=n=>K()?HON[n]:n+'本';
 const T=(kanji,kana)=>K()?kana:kanji;
 function taskLabel(t){return t==='both'?(K()?BOTHH:BOTHN)[S.shape]:(K()?TASKH:TASKN)[t]}
-function drawGests(){$('gests').innerHTML=GESTS.map(g=>`<label><input type="checkbox" value="${g.id}" id="g-${g.id}">${svgHand('#3b3838',g.id)}${K()?g.h:g.n}（${countG(g.id)}）</label>`).join('')}
+function drawGests(){$('gests').innerHTML=GESTS.map(g=>`<label><input type="checkbox" value="${g.id}" id="g-${g.id}">${svgHand('#3b3838',g.id,0,HANDS()==='left')}${K()?g.h:g.n}（${countG(g.id)}）</label>`).join('')}
 drawGests();
 function render(){
   const c=C(),sh=S.shape;
@@ -348,6 +364,13 @@ function render(){
   COLORS.forEach(x=>$('c-'+x.id).checked=c.colors.includes(x.id));
   GESTS.forEach(g=>$('g-'+g.id).checked=(c.gests||[]).includes(g.id));
   ruleEl.textContent=sh==='arrow'&&S.rev?T('反対ルール：矢印と逆の向きを指す','はんたいルール：やじるしとぎゃくのむきをさす'):sh==='hand'&&c.mir?T('反転した手は左手で出す','はんてんしたては ひだりてでだす'):'';
+  const hs=HANDS();
+  document.querySelectorAll('#handsSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===hs));
+  document.querySelectorAll('[data-hands]').forEach(el=>el.hidden=sh!=='hand'||(el.dataset.hands==='both'?hs!=='both':hs==='both'));
+  $('same').checked=!!c.same;
+  $('gNote').textContent=hs==='both'?'両手を手の甲の側から見た形です。左に左手、右に右手が出ます。本数は左右の合計で答えます。':`${hs==='left'?'左手':'右手'}を手の甲の側から見た形です。自分の${hs==='left'?'左手':'右手'}を顔の前に出したときと同じ向きになります。`;
+  if(sh==='hand'&&c.mir&&hs!=='both')ruleEl.textContent=T(`反転した手は${HN[other(hs)][0]}で出す`,`はんてんしたては ${HN[other(hs)][1]}でだす`);
+  if(sh==='hand'&&hs==='both')ruleEl.textContent='';
   document.querySelectorAll('#kanaSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='1')===K()));
   $('mode').textContent=taskLabel(S.task[sh]);
   $('tips').innerHTML=TIPS[sh].map(t=>`<li>${t}</li>`).join('');
@@ -392,26 +415,36 @@ function nextItem(prev){
   const forms=hand?c.gests:DSETS[c.dirs];let it,guard=0;
   // 同じ形・同じ色が続かないようにする
   const nc=new Set(forms.map(countG)).size;
-  do{it={d:pick(forms),c:pick(c.colors)}}while(prev&&(it.d===prev.d||it.c===prev.c||(hand&&run.task==='num'&&nc>1&&countG(it.d)===countG(prev.d)))&&guard++<50);
+  const two=hand&&run.hands==='both';
+  const tot=x=>countG(x.d)+(two?countG(x.d2):0);
+  do{it={d:pick(forms),c:pick(c.colors)};if(two){it.d2=pick(forms);it.c2=c.same?it.c:pick(c.colors)}}
+  while(prev&&((two?(it.d===prev.d&&it.d2===prev.d2):it.d===prev.d)||it.c===prev.c||(hand&&run.task==='num'&&(two||nc>1)&&tot(it)===tot(prev)))&&guard++<50);
   it.rot=hand&&c.rot?pick([0,90,180,270]):0;
-  it.mir=hand&&c.mir?Math.random()<.35:false;
+  if(two)it.rot2=c.rot?pick([0,90,180,270]):0;
+  it.mir=hand&&!two&&c.mir?Math.random()<.35:false;
   it.scale=c.vary?0.4+Math.random()*0.6:1;
-  if(c.move){const m=18+it.scale*14;it.x=m+Math.random()*(100-2*m);it.y=m+Math.random()*(100-2*m)}else{it.x=50;it.y=run.shape==='hand'?50:55}
+  if(c.move){const m=18+it.scale*14,mx=two?25+it.scale*22:m;it.x=mx+Math.random()*(100-2*mx);it.y=m+Math.random()*(100-2*m)}else{it.x=50;it.y=run.shape==='hand'?50:55}
   it.cue=run.task==='alt'?pick(['いろ',hand?'ゆび':'むき']):'';
   return it;
 }
 const colOf=id=>COLORS.find(c=>c.id===id);
-const figSvg=(it,small)=>run.shape==='hand'?svgHand(colOf(it.c).c,it.d,it.rot,it.mir):svgArrow(colOf(it.c).c,DIRS[it.d].a,small?11:9);
+const figSvg=(it,small)=>run.shape==='hand'?(run.hands==='both'?svgPair(colOf(it.c2).c,it.d2,it.rot2,colOf(it.c).c,it.d,it.rot):svgHand(colOf(it.c).c,it.d,it.rot,(run.hands==='left')!==!!it.mir)):svgArrow(colOf(it.c).c,DIRS[it.d].a,small?11:9);
 function show(it){
   figEl.style.left=it.x+'%';figEl.style.top=it.y+'%';
-  figEl.style.width=(it.scale*(run.shape==='hand'?40:60))+'%';
+  figEl.style.width=(it.scale*(run.shape==='hand'?(run.hands==='both'?78:40):60))+'%';
   figEl.innerHTML=figSvg(it);
   cueEl.textContent=it.cue;
 }
 function addLog(it,i){
   const c=colOf(it.c);let txt;
   if(run.shape==='hand'){
-    txt=`${c.n}・${gName(it.d)}（${numName(countG(it.d))}）${it.rot?`・${it.rot}°${T('回転','かいてん')}`:''}${it.mir?T('・反転（左手）','・はんてん（ひだりて）'):''}`;
+    const rt=r=>r?`・${r}°${T('回転','かいてん')}`:'';
+    if(run.hands==='both'){
+      const c2=colOf(it.c2);
+      txt=`${handName('left')}：${c2.n}・${gName(it.d2)}${rt(it.rot2)}／${handName('right')}：${c.n}・${gName(it.d)}${rt(it.rot)}（${T('合計','ごうけい')}${numName(countG(it.d)+countG(it.d2))}）`;
+    }else{
+      txt=`${c.n}・${gName(it.d)}（${numName(countG(it.d))}）${rt(it.rot)}${it.mir?`・${T('反転','はんてん')}（${handName(other(run.hands))}）`:''}`;
+    }
   }else{
     txt=`${c.n}・${dName(it.d)}${S.rev?`（${T('指す','さす')}：${dName(OPP[it.d])}）`:''}`;
   }
@@ -435,9 +468,16 @@ function say(t,force){
 }
 const stopSay=()=>{try{TTS&&speechSynthesis.cancel()}catch(e){}};
 function answerOf(it){
-  const col=colOf(it.c).n,hand=run.shape==='hand';
-  const form=hand?gName(it.d)+(it.mir?T('（左手）','（ひだりて）'):''):dName(S.rev?OPP[it.d]:it.d);
+  const hand=run.shape==='hand',two=hand&&run.hands==='both';
   const t=run.task==='alt'?(it.cue==='いろ'?'color':'form'):run.task;
+  if(two){
+    const L=handName('left'),Rh=handName('right'),c1=colOf(it.c2).n,c2=colOf(it.c).n;
+    const col=it.c===it.c2?c1:`${L} ${c1}、${Rh} ${c2}`;
+    const form=`${L} ${gName(it.d2)}、${Rh} ${gName(it.d)}`;
+    return t==='color'?col:t==='num'?numName(countG(it.d)+countG(it.d2)):t==='both'?`${col}／${form}`:form;
+  }
+  const col=colOf(it.c).n;
+  const form=hand?gName(it.d)+(it.mir?`（${handName(other(run.hands))}）`:''):dName(S.rev?OPP[it.d]:it.d);
   return t==='color'?col:t==='num'?numName(countG(it.d)):t==='both'?`${col}・${form}`:form;
 }
 function step(){
@@ -473,7 +513,7 @@ function start(){
   if(run&&run.paused){resume();return}
   if(run)return;
   $('log').innerHTML='';figEl.innerHTML='';cueEl.textContent='';bar.style.width='0';
-  run={i:0,items:[],paused:false,shape:S.shape,task:S.task[S.shape],cfg:{...C()}};
+  run={i:0,items:[],paused:false,shape:S.shape,hands:HANDS(),task:S.task[S.shape],cfg:{...C()}};
   $('go').textContent='一時停止';
   countIn(3);
 }
@@ -502,6 +542,8 @@ function reset(){
   bigEl.hidden=false;bigMsg();
   $('go').textContent='スタート';
 }
+$('handsSeg').onclick=e=>{const b=e.target.closest('button');if(!b||run)return;S.hands=b.dataset.h;drawGests();render()};
+$('same').onchange=e=>{C().same=e.target.checked;render()};
 $('kanaSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.kana=b.dataset.k==='1';drawGests();render();if(!run)bigMsg()};
 $('spAt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.spAt=b.dataset.a;render()};
 $('spTest').onclick=()=>{if(!TTS){$('spNote').textContent='この端末のブラウザは読み上げに対応していません。';return}say('みどり、あか、むらさき',true);setTimeout(()=>{if(!jaVoice())$('spNote').textContent='日本語の声が見つかりませんでした。端末の設定で日本語の読み上げ音声を入れると読めるようになります。'},600)};
