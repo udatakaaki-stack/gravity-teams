@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>矢印と指サインのビジョントレーニング</title>
-<meta name="claude:search" content="矢印や指を1本立てた手のサインを、一定の間隔で一つずつ大きく表示するビジョントレーニング用のページ。参加者は見えたサインと同じ指を出したり、色を声で言ったり、矢印の向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、速さ、色の数、大きさや位置の変化、回転、左右反転、短い表示を切り替えられる。終わったあとに出た順番を一覧で確認できる。">
+<meta name="claude:search" content="矢印や指を1本立てた手のサインを、一定の間隔で一つずつ大きく表示するビジョントレーニング用のページ。参加者は見えたサインと同じ指を出したり、色を声で言ったり、矢印の向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、速さ、色の数、大きさや位置の変化、回転、左右反転、短い表示を切り替えられる。正解を画面に表示したり、色の名前を声で読み上げたりでき、終わったあとに出た順番を一覧で確認できる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -161,8 +161,19 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <label class="chk" data-only="hand"><input type="checkbox" id="rot"><span>手が回転する<small>横向きや逆さまでも、同じ指を出します</small></span></label>
       <label class="chk" data-only="hand"><input type="checkbox" id="mir"><span>左右反転が混ざる<small>反転した手が出たら左手で出すルール</small></span></label>
       <label class="chk" data-only="arrow"><input type="checkbox" id="rev"><span>反対ルール<small>矢印と逆の向きを指します</small></span></label>
-      <label class="chk"><input type="checkbox" id="ans1"><span>答えを表示する<small>間隔の後半に正解（色の名前など）が出ます。一人で練習するときの答え合わせに</small></span></label>
       <label class="chk"><input type="checkbox" id="beep"><span>切り替わりの合図音</span></label>
+    </div>
+
+    <div>
+      <h2>答えの確認</h2>
+      <label class="chk"><input type="checkbox" id="ans1"><span>答えを表示する<small>間隔の後半に正解（色の名前など）が出ます</small></span></label>
+      <label class="chk"><input type="checkbox" id="speak"><span>答えを声で読み上げる<small>「色を答える」なら色の名前を読み上げます。カウントダウンも声になります</small></span></label>
+      <div class="seg two" id="spAt" style="margin-top:6px">
+        <button data-a="after">少し後に読む</button>
+        <button data-a="now">出たらすぐ読む</button>
+      </div>
+      <p class="note" id="spNote"></p>
+      <div class="row" style="margin-top:8px"><button id="spTest">読み上げを試す</button></div>
     </div>
 
     <div>
@@ -296,7 +307,10 @@ function render(){
   $('iv').value=c.iv;$('ivO').textContent=Number(c.iv).toFixed(1)+'秒';
   $('cnt').value=c.cnt;$('cntO').textContent=c.cnt+'個';
   ['vary','move','flash','rot','mir'].forEach(k=>$(k).checked=!!c[k]);
-  $('rev').checked=!!S.rev;$('ans1').checked=!!S.ans;$('beep').checked=!!S.beep;
+  $('rev').checked=!!S.rev;$('ans1').checked=!!S.ans;$('speak').checked=!!S.speak;
+  document.querySelectorAll('#spAt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===(S.spAt||'after')));
+  $('spAt').hidden=!S.speak;
+  $('spNote').textContent=!TTS?'この端末のブラウザは読み上げに対応していません。':(S.spAt||'after')==='now'?'サインが出ると同時に読みます。見ながら色の名前を覚える段階向けです。':'自分で答えたあとに正解を読みます。答え合わせ向けです。';$('beep').checked=!!S.beep;
   COLORS.forEach(x=>$('c-'+x.id).checked=c.colors.includes(x.id));
   GESTS.forEach(g=>$('g-'+g.id).checked=(c.gests||[]).includes(g.id));
   ruleEl.textContent=sh==='arrow'&&S.rev?'反対ルール：矢印と逆の向きを指す':sh==='hand'&&c.mir?'反転した手は左手で出す':'';
@@ -313,7 +327,7 @@ document.querySelectorAll('#dirsSeg button').forEach(b=>b.onclick=()=>{C().dirs=
 $('iv').oninput=e=>{C().iv=+e.target.value;custom();render()};
 $('cnt').oninput=e=>{C().cnt=+e.target.value;custom();render()};
 ['vary','move','flash','rot','mir'].forEach(k=>$(k).onchange=e=>{C()[k]=e.target.checked;custom();render()});
-['rev','beep','ans'].forEach(k=>$(k==='ans'?'ans1':k).onchange=e=>{S[k]=e.target.checked;render()});
+['rev','beep','ans','speak'].forEach(k=>$(k==='ans'?'ans1':k).onchange=e=>{S[k]=e.target.checked;render()});
 $('colors').onchange=e=>{
   const ids=ALLC.filter(id=>$('c-'+id).checked);
   if(ids.length<2){e.target.checked=true;return}
@@ -368,6 +382,19 @@ function addLog(it,i){
   $('log').append(li);
 }
 const ansEl=$('ans');
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const jaVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))}catch(e){return null}};
+function say(t,force){
+  if(!TTS||(!S.speak&&!force))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';
+    const v=jaVoice();if(v)u.voice=v;
+    u.rate=run&&run.cfg?Math.min(1.8,Math.max(1,1.4/run.cfg.iv)):1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const stopSay=()=>{try{TTS&&speechSynthesis.cancel()}catch(e){}};
 function answerOf(it){
   const col=colOf(it.c).n,hand=run.shape==='hand';
   const form=hand?GESTS.find(x=>x.id===it.d).n+(it.mir?'（左手）':''):DIRS[S.rev?OPP[it.d]:it.d].n;
@@ -385,7 +412,12 @@ function step(){
   bar.style.width=(run.i/c.cnt*100)+'%';
   const ms=c.iv*1000;
   clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;
-  if(S.ans)run.ansTimer=setTimeout(()=>{ansEl.textContent=answerOf(it);ansEl.hidden=false},Math.max(300,ms*0.55));
+  const now=(S.spAt||'after')==='now';
+  if(S.speak&&now)say(answerOf(it));
+  if(S.ans||(S.speak&&!now))run.ansTimer=setTimeout(()=>{
+    if(S.ans){ansEl.textContent=answerOf(it);ansEl.hidden=false}
+    if(S.speak&&!now)say(answerOf(it));
+  },Math.max(300,ms*0.55));
   if(c.flash)run.hideTimer=setTimeout(()=>{figEl.innerHTML='';cueEl.textContent=''},Math.max(250,ms*0.45));
   run.t0=performance.now();run.left=ms;
   run.timer=setTimeout(step,ms);
@@ -395,7 +427,7 @@ function countIn(n){
   bigEl.hidden=false;
   if(n===0){bigEl.hidden=true;step();return}
   bigEl.innerHTML=`<div><b>${n}</b><span>${taskLabel(run.task)}</span></div>`;
-  beep(n===1?660:520,.09);
+  beep(n===1?660:520,.09);say(['','いち','に','さん'][n]);
   run.timer=setTimeout(()=>countIn(n-1),800);
 }
 function start(){
@@ -408,7 +440,7 @@ function start(){
 }
 function pause(){
   if(!run||run.paused)return;
-  run.paused=true;clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;
+  run.paused=true;clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;stopSay();
   if(run.i===0){reset();return}
   run.left=Math.max(200,run.cfg.iv*1000-(performance.now()-run.t0));
   bigEl.hidden=false;bigEl.innerHTML='<div><b>Ⅱ</b><span>一時停止中。タップで再開</span></div>';
@@ -420,17 +452,19 @@ function resume(){
   run.timer=setTimeout(step,run.left);
 }
 function finish(){
-  clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;run=null;
+  clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;stopSay();run=null;
   figEl.innerHTML='';cueEl.textContent='';
   bigEl.hidden=false;bigEl.innerHTML='<div><b>おわり</b><span>下の一覧で答え合わせをしましょう</span></div>';
   $('go').textContent='もう一度';beep(440,.25);
 }
 function reset(){
-  if(run){clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer)}ansEl.hidden=true;
+  if(run){clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer)}ansEl.hidden=true;stopSay();
   run=null;figEl.innerHTML='';cueEl.textContent='';bar.style.width='0';$('count').textContent='';
   bigEl.hidden=false;bigEl.innerHTML='<div><b>▶</b><span>スタートを押すか、ここをタップ</span></div>';
   $('go').textContent='スタート';
 }
+$('spAt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.spAt=b.dataset.a;render()};
+$('spTest').onclick=()=>{if(!TTS){$('spNote').textContent='この端末のブラウザは読み上げに対応していません。';return}say('みどり、あか、むらさき',true);setTimeout(()=>{if(!jaVoice())$('spNote').textContent='日本語の声が見つかりませんでした。端末の設定で日本語の読み上げ音声を入れると読めるようになります。'},600)};
 const toggle=()=>{if(run&&!run.paused)pause();else start()};
 $('go').onclick=toggle;
 $('stop').onclick=reset;
