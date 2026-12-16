@@ -79,6 +79,9 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
 .bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:#eee8dc;z-index:2}
 .bar i{display:block;height:100%;width:0;background:var(--main)}
 #area{position:absolute;left:0;right:0;top:66px;bottom:10px}
+.g9{position:absolute;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));border-top:3px dashed #6f6a60;border-left:3px dashed #6f6a60}
+.g9 i{border-right:3px dashed #6f6a60;border-bottom:3px dashed #6f6a60}
+.g9 i.now{background:#fff4d6}
 .card{position:absolute;display:flex;flex-direction:column;align-items:center;width:calc(min(44vw,52vh) * var(--s,1));transition:none}
 .card svg.feet{width:100%;height:auto;display:block}
 .cmd{display:flex;align-items:center;gap:.25em;font-weight:800;font-size:calc(min(44vw,52vh) * var(--s,1) * .2);line-height:1;margin-bottom:.15em}
@@ -143,7 +146,8 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
       </div>
       <div class="row">
         <div class="checks">
-          <label class="chk"><input type="checkbox" id="randPos" checked> 画面のいろいろな場所に出す</label>
+          <label class="chk"><input type="checkbox" id="grid"> 9マスモード（真ん中から指示どおりにマスを移動）</label>
+          <label class="chk"><input type="checkbox" id="randPos" checked> 画面のいろいろな場所に出す（9マスモードでないとき）</label>
           <label class="chk"><input type="checkbox" id="blank"> 切りかわりの間に白い画面をはさむ</label>
           <label class="chk"><input type="checkbox" id="sound" checked> 切りかわりの合図の音</label>
         </div>
@@ -177,6 +181,7 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
           <li>ほとんどまちがえずにできるようになったら、速さを少しずつ上げるか、次のレベルへすすみます。</li>
           <li>「画面のいろいろな場所に出す」をオンにすると、目で足あとをさがす動きが加わります。</li>
           <li>足あとを小さくすると、形を見分けるのがむずかしくなります。</li>
+          <li>9マスモードでは、床にテープなどで同じ3×3のマスを作ると、画面と床の位置が対応して分かりやすくなります。最初は真ん中のマスから始まり、矢印の指示のたびに足あとがとなりのマスへ移ります（マスの外へ出る指示は出ません）。</li>
           <li>前後左右に動くレベルでは、まわりの人や物にぶつからない広さをとってください。</li>
         </ul>
       </div>
@@ -211,7 +216,7 @@ const POSES=[
   {id:'rf',name:'右足が前',L:[100,162,0],R:[160,78,0]}
 ];
 const DIRS=[
-  {k:'前',r:'まえ',rot:0},{k:'後',r:'うしろ',rot:180},{k:'右',r:'みぎ',rot:90},{k:'左',r:'ひだり',rot:270}
+  {k:'前',r:'まえ',rot:0,dr:-1,dc:0},{k:'後',r:'うしろ',rot:180,dr:1,dc:0},{k:'右',r:'みぎ',rot:90,dr:0,dc:1},{k:'左',r:'ひだり',rot:270,dr:0,dc:-1}
 ];
 const COLORS=[
   {n:'あか',c:'#e60012'},{n:'あお',c:'#0068b7'},{n:'みどり',c:'#009944'},{n:'きいろ',c:'#f2b600'},
@@ -238,7 +243,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ---------- settings ----------
 const KEY='footstep-training-v1';
-let S={level:1,size:100,speed:2.5,count:20,randPos:true,blank:false,sound:true,poses:POSES.map(p=>p.id)};
+let S={level:1,size:100,speed:2.5,count:20,randPos:true,grid:false,blank:false,sound:true,poses:POSES.map(p=>p.id)};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
@@ -263,7 +268,7 @@ $('poses').addEventListener('change',e=>{
 });
 const syncOut=()=>{$('sizeOut').textContent=S.size+'%';$('speedOut').textContent=(+S.speed).toFixed(1)+'秒'};
 $('size').value=S.size;$('speed').value=S.speed;$('count').value=String(S.count);
-['randPos','blank','sound'].forEach(k=>{$(k).checked=S[k];$(k).addEventListener('change',()=>{S[k]=$(k).checked;save()})});
+['randPos','grid','blank','sound'].forEach(k=>{$(k).checked=S[k];$(k).addEventListener('change',()=>{S[k]=$(k).checked;save()})});
 $('size').addEventListener('input',()=>{S.size=+$('size').value;syncOut();save()});
 $('speed').addEventListener('input',()=>{S.speed=+$('speed').value;syncOut();save()});
 $('count').addEventListener('change',()=>{S.count=+$('count').value;save()});
@@ -295,28 +300,58 @@ function makeCard(){
   let p=pick(pool);
   if(pool.length>1)while(p===run.lastPose)p=pick(pool);
   run.lastPose=p;
-  let fill='#231815';
+  let fill='#231815',red=false;
   if(l.color){
     let c;
     if(l.rule&&Math.random()<.35)c=COLORS[0];
     else{do{c=pick(COLORS)}while(c===run.lastColor&&!l.rule)}
-    run.lastColor=c;fill=c.c;
+    run.lastColor=c;fill=c.c;red=l.rule&&c===COLORS[0];
   }
-  let cmd='<div class="cmd hide"></div>';
-  if(l.dir){
-    let d=pick(DIRS);
+  const useDir=l.dir||S.grid;
+  let d=null;
+  if(S.grid){
+    // 9マス：最初は真ん中、その後は指示どおりに動いた先のマスへ
+    if(run.i===1){run.pos={r:1,c:1}}
+    else{
+      const ok=DIRS.filter(x=>{const m=red?-1:1,r=run.pos.r+x.dr*m,c=run.pos.c+x.dc*m;return r>=0&&r<3&&c>=0&&c<3});
+      d=pick(ok);
+      if(ok.length>1&&Math.random()<.6)while(d===run.lastDir)d=pick(ok);
+      const m=red?-1:1;run.pos={r:run.pos.r+d.dr*m,c:run.pos.c+d.dc*m};
+    }
+  }else if(useDir){
+    d=pick(DIRS);
     if(Math.random()<.6)while(d===run.lastDir)d=pick(DIRS);
-    run.lastDir=d;
-    cmd=`<div class="cmd" style="color:${l.color?fill:'#231815'}">${arrowSVG(d.rot,l.color?fill:'#231815')}<ruby>${d.k}<rt>${d.r}</rt></ruby></div>`;
   }
-  area.innerHTML=`<div class="card" id="card">${l.dir?cmd:''}${feetSVG(p,fill,'feet')}</div>`;
+  if(d)run.lastDir=d;
+  const ink=l.color?fill:'#231815';
+  const cmd=d?`<div class="cmd" style="color:${ink}">${arrowSVG(d.rot,ink)}<ruby>${d.k}<rt>${d.r}</rt></ruby></div>`
+    :(useDir?'<div class="cmd hide">　<ruby>　<rt>　</rt></ruby></div>':'');
+  if(S.grid){
+    if(!$('g9')){area.innerHTML='<div class="g9" id="g9">'+'<i></i>'.repeat(9)+'</div>'}
+    const old=$('card');old&&old.remove();
+    [...$('g9').children].forEach((x,i)=>x.classList.toggle('now',i===run.pos.r*3+run.pos.c));
+    area.insertAdjacentHTML('beforeend',`<div class="card" id="card">${cmd}${feetSVG(p,fill,'feet')}</div>`);
+  }else{
+    area.innerHTML=`<div class="card" id="card">${cmd}${feetSVG(p,fill,'feet')}</div>`;
+  }
   place();
 }
 
 function place(){
   const c=$('card');if(!c)return;
   c.style.setProperty('--s',S.size/100);
-  const W=area.clientWidth,H=area.clientHeight,w=c.offsetWidth,h=c.offsetHeight;
+  const W=area.clientWidth,H=area.clientHeight;
+  if(S.grid&&run&&run.pos){
+    const side=Math.min(W,H)-16,cell=side/3,gx=(W-side)/2,gy=(H-side)/2,g=$('g9');
+    if(g){g.style.cssText=`left:${gx}px;top:${gy}px;width:${side}px;height:${side}px`}
+    const fit=cell*.92/1.3,w=Math.min(fit,fit*S.size/100);
+    c.style.width=w+'px';
+    const cm=c.querySelector('.cmd');if(cm)cm.style.fontSize=(w*.26)+'px';
+    const h=c.offsetHeight;
+    c.style.left=(gx+cell*run.pos.c+(cell-w)/2)+'px';c.style.top=(gy+cell*run.pos.r+(cell-h)/2)+'px';
+    return;
+  }
+  const w=c.offsetWidth,h=c.offsetHeight;
   let x=(W-w)/2,y=(H-h)/2;
   if(S.randPos&&!c.dataset.fixed){
     x=Math.max(0,W-w)*Math.random();y=Math.max(0,H-h)*Math.random();
@@ -348,7 +383,7 @@ function tick(t){
     }else if(run.phase==='show'){
       bar.style.width=(100*(1-run.left/run.dur))+'%';
       if(run.left<=0){
-        if(S.blank){run.phase='blank';run.left=400;area.innerHTML='';bar.style.width='0'}
+        if(S.blank){run.phase='blank';run.left=400;const cc=$('card');cc&&cc.remove();bar.style.width='0'}
         else next();
       }
     }else if(run.phase==='blank'&&run.left<=0)next();
