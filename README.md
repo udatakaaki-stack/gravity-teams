@@ -1,6 +1,6 @@
 # gravity-teams
 
-## 足あとまねっこトレーニング
+## ステップビジョントレーニング
 
 `footstep-training/index.html` をブラウザで開くと使えます（インストール不要、1ファイル）。
 
