@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>矢印ビジョントレーニング</title>
+<meta name="claude:search" content="色と向きが一定の間隔で切り替わる矢印を一つずつ大きく表示するビジョントレーニング用のページ。見えた矢印の色を声で言ったり、向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、間隔、色の数、斜めを含む8方向、大きさや位置の変化、短い表示、反対ルールを切り替えられる。白い紙のような大きな表示面と、終わったあとに出た順番を確認できる一覧がある。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#15181c);--panel:light-dark(#ffffff,#1f2328);--ink:light-dark(#16181b,#eceef1);--sub:light-dark(#5b626b,#a4abb4);--line:light-dark(#d6dae0,#353b43);--acc:#1d4fd8;--acc2:light-dark(#e3eaff,#1d2a4d);--paper:#fbfbf8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:20px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:0;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:12px max(4vw,16px) 40px;max-width:1240px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stageWrap{display:flex;flex-direction:column;gap:12px}
+#stage{position:relative;background:var(--paper);border-radius:14px;aspect-ratio:4/3;max-height:78vh;width:100%;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 30px -18px rgba(0,0,0,.35);user-select:none;cursor:pointer}
+#stage.big{position:fixed;inset:0;max-height:none;aspect-ratio:auto;border-radius:0;z-index:50}
+#stage:fullscreen{max-height:none;aspect-ratio:auto;border-radius:0}
+#arrow{position:absolute;left:50%;top:50%;width:60%;transform:translate(-50%,-50%);transition:none}
+#arrow svg{display:block;width:100%;height:auto;overflow:visible}
+#cue,#rule{position:absolute;left:0;right:0;text-align:center;font-weight:900;color:#16181b;pointer-events:none}
+#cue{top:6%;font-size:clamp(22px,5vw,56px)}
+#rule{bottom:4%;font-size:clamp(14px,2.2vw,22px);color:#c2185b}
+#big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#16181b;pointer-events:none;padding:16px}
+#big b{display:block;font-size:clamp(60px,16vw,180px);line-height:1;font-weight:900}
+#big span{font-size:clamp(16px,2.4vw,24px);color:#4a5058}
+#hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:14px;color:#6a7079;pointer-events:none}
+#close{position:absolute;top:10px;right:10px;display:none;z-index:2;background:#fff;color:#16181b}
+#stage.big #close{display:block}
+#stage.big #hud{right:80px}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:var(--acc);width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;padding:0 26px}
+button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);font-weight:700}
+.keys{color:var(--sub);font-size:14px;margin-left:auto}
+aside{background:var(--panel);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:18px;align-self:start}
+aside h2{font-size:17px;margin:0 0 8px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{padding:0 6px;font-size:15px}
+.field{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:6px 0}
+.field output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;border-radius:8px}
+.chk input{width:22px;height:22px;accent-color:var(--acc);margin:0}
+.chk small{color:var(--sub);font-size:13px;display:block;line-height:1.3}
+#colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#colors label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;cursor:pointer;font-size:15px}
+#colors input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+#colors i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}
+.note{color:var(--sub);font-size:13px;margin:6px 0 0}
+#logBox{background:var(--panel);border-radius:14px;padding:16px 18px}
+#logBox h2{font-size:17px;margin:0 0 10px}
+#log{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+#log li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px}
+#log li em{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;min-width:1.6em;text-align:right}
+#log svg{width:26px;height:26px;background:var(--paper);border-radius:50%}
+#log:empty::before{content:"スタートすると、表示した矢印がここに順番に並びます。答え合わせに使えます。";color:var(--sub);font-size:14px}
+.guide{background:var(--panel);border-radius:14px;padding:16px 18px}
+.guide h2{font-size:17px;margin:0 0 6px}
+.guide ol{margin:0;padding-left:1.4em}
+.guide li{margin:2px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>矢印ビジョントレーニング</h1>
+  <p>矢印が一つずつ切り替わります。色は声で、向きは腕で答えましょう。</p>
+</header>
+<main>
+  <div id="stageWrap">
+    <div id="stage" tabindex="0" aria-label="矢印の表示面。クリックでスタートと一時停止">
+      <div id="hud"><span id="count"></span><span id="mode"></span></div>
+      <div id="cue"></div>
+      <div id="arrow"></div>
+      <div id="rule"></div>
+      <div id="big"><div><b>▶</b><span>スタートを押すか、ここをタップ</span></div></div>
+      <div id="bar"></div>
+      <button id="close" aria-label="元の大きさに戻す">✕</button>
+    </div>
+    <div class="row">
+      <button class="main" id="go">スタート</button>
+      <button id="stop">リセット</button>
+      <button id="full">大きく表示</button>
+      <span class="keys">スペース：開始/一時停止　F：大きく表示　Esc：戻る</span>
+    </div>
+    <section id="logBox">
+      <h2>表示した順番</h2>
+      <ol id="log"></ol>
+    </section>
+    <section class="guide">
+      <h2>指導のポイント</h2>
+      <ol>
+        <li>はじめは「かんたん」で、色だけ・向きだけのどちらか一つに絞ります。</li>
+        <li>慣れたら「両方」にして、色を声で言いながら同時に腕で向きを指します。</li>
+        <li>「交互」は矢印ごとに上の指示が「いろ」か「むき」に変わり、判断の切り替えを鍛えます。</li>
+        <li>「反対ルール」は矢印と逆の向きを指します。間違えやすいので声かけで修正を。</li>
+        <li>終わったら「表示した順番」の一覧を見せて、どこで遅れたか、迷ったかを一緒に振り返りましょう。</li>
+      </ol>
+    </section>
+  </div>
+
+  <aside>
+    <div>
+      <h2>レベル</h2>
+      <div class="seg" id="levels">
+        <button data-lv="easy">かんたん</button>
+        <button data-lv="normal">ふつう</button>
+        <button data-lv="hard">ハード</button>
+      </div>
+      <p class="note" id="lvNote"></p>
+    </div>
+
+    <div>
+      <h2>答え方</h2>
+      <div class="seg two" id="tasks">
+        <button data-t="color">色を声で</button>
+        <button data-t="dir">向きを腕で</button>
+        <button data-t="both">両方</button>
+        <button data-t="alt">交互</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>矢印の向き</h2>
+      <div class="seg" id="dirsSeg">
+        <button data-d="cross">上下左右</button>
+        <button data-d="diag">ななめ</button>
+        <button data-d="all">8方向</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>テンポ</h2>
+      <div class="field"><label for="iv">切り替え間隔</label><input type="range" id="iv" min="0.5" max="5" step="0.1"><output id="ivO"></output></div>
+      <div class="field"><label for="cnt">矢印の数</label><input type="range" id="cnt" min="5" max="100" step="5"><output id="cntO"></output></div>
+    </div>
+
+    <div>
+      <h2>難しさの追加</h2>
+      <label class="chk"><input type="checkbox" id="vary"><span>大きさが変わる<small>小さい矢印ほど見落としやすくなります</small></span></label>
+      <label class="chk"><input type="checkbox" id="move"><span>位置が変わる<small>目を動かして探す練習</small></span></label>
+      <label class="chk"><input type="checkbox" id="flash"><span>一瞬だけ表示<small>間隔の前半だけ見えて消えます</small></span></label>
+      <label class="chk"><input type="checkbox" id="rev"><span>反対ルール<small>矢印と逆の向きを指します</small></span></label>
+      <label class="chk"><input type="checkbox" id="beep"><span>切り替わりの合図音</span></label>
+    </div>
+
+    <div>
+      <h2>使う色</h2>
+      <div id="colors"></div>
+      <p class="note">似た色（オレンジと赤など）を混ぜるほど難しくなります。2色以上を選んでください。</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const COLORS=[
+  {id:'orange',n:'オレンジ',c:'#f07a00'},
+  {id:'purple',n:'むらさき',c:'#7a3ec8'},
+  {id:'pink',n:'ピンク',c:'#ec4c95'},
+  {id:'black',n:'くろ',c:'#1b1b1b'},
+  {id:'brown',n:'ちゃいろ',c:'#8b5a2b'},
+  {id:'teal',n:'エメラルド',c:'#00a38c'},
+  {id:'red',n:'あか',c:'#e0262b'},
+  {id:'blue',n:'あお',c:'#1f5fe0'},
+  {id:'green',n:'みどり',c:'#3f9a2c'},
+  {id:'yellow',n:'きいろ',c:'#e8c400'}
+];
+const DIRS={
+  up:{n:'上',a:-90},down:{n:'下',a:90},left:{n:'左',a:180},right:{n:'右',a:0},
+  ur:{n:'右上',a:-45},ul:{n:'左上',a:-135},dr:{n:'右下',a:45},dl:{n:'左下',a:135}
+};
+const DSETS={cross:['up','down','left','right'],diag:['ur','ul','dr','dl'],all:Object.keys(DIRS)};
+const OPP={up:'down',down:'up',left:'right',right:'left',ur:'dl',dl:'ur',ul:'dr',dr:'ul'};
+const PRESETS={
+  easy:{iv:2.0,cnt:20,dirs:'cross',vary:false,move:false,flash:false,colors:['orange','purple','pink','black'],note:'4色・上下左右・2秒。まずは見て答える流れを覚えます。'},
+  normal:{iv:1.5,cnt:30,dirs:'diag',vary:true,move:false,flash:false,colors:['orange','purple','pink','black','brown','teal'],note:'6色・ななめ・1.5秒・大きさが変化。'},
+  hard:{iv:1.0,cnt:40,dirs:'all',vary:true,move:true,flash:true,colors:COLORS.map(c=>c.id),note:'10色・8方向・1秒・大きさと位置が変化し、一瞬で消えます。'}
+};
+const TASKN={color:'色を声で',dir:'向きを腕で',both:'色は声・向きは腕',alt:'交互'};
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'),arrowEl=$('arrow'),cueEl=$('cue'),ruleEl=$('rule'),bigEl=$('big'),bar=$('bar');
+
+let S={lv:'easy',task:'dir',beep:true,rev:false,...PRESETS.easy};
+try{const s=JSON.parse(localStorage.getItem('arrowTrainer.v1')||'null');if(s)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('arrowTrainer.v1',JSON.stringify(S))}catch(e){}};
+
+const svgArrow=(col,ang,sw=9)=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(${ang})" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="butt" stroke-linejoin="miter"><path d="M-40 0H38"/><path d="M14 -24L40 0L14 24"/></g></svg>`;
+
+$('colors').innerHTML=COLORS.map(c=>`<label><input type="checkbox" value="${c.id}" id="c-${c.id}"><i style="background:${c.c}"></i>${c.n}</label>`).join('');
+
+function render(){
+  document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===S.lv));
+  document.querySelectorAll('#tasks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.task));
+  document.querySelectorAll('#dirsSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.dirs));
+  $('lvNote').textContent=S.lv==='custom'?'カスタム設定中。レベルを押すと初期値に戻ります。':PRESETS[S.lv].note;
+  $('iv').value=S.iv;$('ivO').textContent=Number(S.iv).toFixed(1)+'秒';
+  $('cnt').value=S.cnt;$('cntO').textContent=S.cnt+'個';
+  ['vary','move','flash','rev','beep'].forEach(k=>$(k).checked=!!S[k]);
+  COLORS.forEach(c=>$('c-'+c.id).checked=S.colors.includes(c.id));
+  ruleEl.textContent=S.rev?'反対ルール：矢印と逆の向きを指す':'';
+  $('mode').textContent=TASKN[S.task];
+  save();
+}
+const custom=()=>{if(S.lv!=='custom')S.lv='custom'};
+
+document.querySelectorAll('#levels button').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.lv];S={...S,...p,lv:b.dataset.lv,colors:[...p.colors]};render()});
+document.querySelectorAll('#tasks button').forEach(b=>b.onclick=()=>{S.task=b.dataset.t;render()});
+document.querySelectorAll('#dirsSeg button').forEach(b=>b.onclick=()=>{S.dirs=b.dataset.d;custom();render()});
+$('iv').oninput=e=>{S.iv=+e.target.value;custom();render()};
+$('cnt').oninput=e=>{S.cnt=+e.target.value;custom();render()};
+['vary','move','flash'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;custom();render()});
+['rev','beep'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;render()});
+$('colors').onchange=e=>{
+  const ids=COLORS.map(c=>c.id).filter(id=>$('c-'+id).checked);
+  if(ids.length<2){e.target.checked=true;return}
+  S.colors=ids;custom();render();
+};
+
+// 再生
+let run=null; // {i,items,timer,paused,hideTimer,t0}
+let ac=null;
+function beep(f=880,d=.07){
+  if(!S.beep)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d);}catch(e){}
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function nextItem(prev){
+  const ds=DSETS[S.dirs],cs=S.colors;let it,guard=0;
+  do{it={d:pick(ds),c:pick(cs)}}while(prev&&(it.d===prev.d||it.c===prev.c)&&guard++<50);
+  // 同じ向き・同じ色が続かないようにする
+  it.scale=S.vary?0.4+Math.random()*0.6:1;
+  if(S.move){const m=18+it.scale*14;it.x=m+Math.random()*(100-2*m);it.y=m+Math.random()*(100-2*m)}else{it.x=50;it.y=55}
+  it.cue=S.task==='alt'?pick(['いろ','むき']):'';
+  return it;
+}
+function show(it){
+  const col=COLORS.find(c=>c.id===it.c).c;
+  arrowEl.style.left=it.x+'%';arrowEl.style.top=it.y+'%';
+  arrowEl.style.width=(it.scale*60)+'%';
+  arrowEl.innerHTML=svgArrow(col,DIRS[it.d].a);
+  cueEl.textContent=it.cue;
+}
+function addLog(it,i){
+  const c=COLORS.find(x=>x.id===it.c),d=DIRS[it.d];
+  const ans=S.rev?`（指す：${DIRS[OPP[it.d]].n}）`:'';
+  const li=document.createElement('li');
+  li.innerHTML=`<em>${i}</em>${svgArrow(c.c,d.a,11)}`;
+  li.append(`${c.n}・${d.n}${it.cue?'／'+it.cue:''}${ans}`);
+  $('log').append(li);
+}
+function step(){
+  if(!run||run.paused)return;
+  if(run.i>=S.cnt){finish();return}
+  const it=nextItem(run.items[run.items.length-1]);
+  run.items.push(it);run.i++;
+  show(it);addLog(it,run.i);beep();
+  $('count').textContent=`${run.i} / ${S.cnt}`;
+  bar.style.width=(run.i/S.cnt*100)+'%';
+  const ms=S.iv*1000;
+  clearTimeout(run.hideTimer);
+  if(S.flash)run.hideTimer=setTimeout(()=>{arrowEl.innerHTML='';cueEl.textContent=''},Math.max(250,ms*0.45));
+  run.t0=performance.now();run.left=ms;
+  run.timer=setTimeout(step,ms);
+}
+function countIn(n){
+  if(!run)return;
+  bigEl.hidden=false;
+  if(n===0){bigEl.hidden=true;step();return}
+  bigEl.innerHTML=`<div><b>${n}</b><span>${TASKN[S.task]}${S.rev?'・反対ルール':''}</span></div>`;
+  beep(n===1?660:520,.09);
+  run.timer=setTimeout(()=>countIn(n-1),800);
+}
+function start(){
+  if(run&&run.paused){resume();return}
+  if(run)return;
+  $('log').innerHTML='';arrowEl.innerHTML='';cueEl.textContent='';bar.style.width='0';
+  run={i:0,items:[],paused:false};
+  $('go').textContent='一時停止';
+  countIn(3);
+}
+function pause(){
+  if(!run||run.paused)return;
+  run.paused=true;clearTimeout(run.timer);clearTimeout(run.hideTimer);
+  if(run.i===0){reset();return}
+  run.left=Math.max(200,S.iv*1000-(performance.now()-run.t0));
+  bigEl.hidden=false;bigEl.innerHTML='<div><b>Ⅱ</b><span>一時停止中。タップで再開</span></div>';
+  $('go').textContent='再開';
+}
+function resume(){
+  run.paused=false;bigEl.hidden=true;$('go').textContent='一時停止';
+  run.t0=performance.now()-(S.iv*1000-run.left);
+  run.timer=setTimeout(step,run.left);
+}
+function finish(){
+  clearTimeout(run.timer);clearTimeout(run.hideTimer);run=null;
+  arrowEl.innerHTML='';cueEl.textContent='';
+  bigEl.hidden=false;bigEl.innerHTML='<div><b>おわり</b><span>下の一覧で答え合わせをしましょう</span></div>';
+  $('go').textContent='もう一度';beep(440,.25);
+}
+function reset(){
+  if(run){clearTimeout(run.timer);clearTimeout(run.hideTimer)}
+  run=null;arrowEl.innerHTML='';cueEl.textContent='';bar.style.width='0';$('count').textContent='';
+  bigEl.hidden=false;bigEl.innerHTML='<div><b>▶</b><span>スタートを押すか、ここをタップ</span></div>';
+  $('go').textContent='スタート';
+}
+const toggle=()=>{if(run&&!run.paused)pause();else start()};
+$('go').onclick=toggle;
+$('stop').onclick=reset;
+stage.onclick=toggle;
+
+function setBig(on){
+  if(on){
+    const done=()=>{};
+    if(stage.requestFullscreen){stage.requestFullscreen().then(done).catch(()=>stage.classList.add('big'))}else stage.classList.add('big');
+  }else{
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    stage.classList.remove('big');
+  }
+}
+const isBig=()=>!!document.fullscreenElement||stage.classList.contains('big');
+$('close').onclick=e=>{e.stopPropagation();setBig(false)};
+$('full').onclick=()=>setBig(!isBig());
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type==='range')return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  else if(e.key==='f'||e.key==='F'){setBig(!isBig())}
+  else if(e.key==='Escape'){if(isBig())setBig(false);else pause()}
+});
+
+render();
+}
+</script>
+</body>
+</html>
