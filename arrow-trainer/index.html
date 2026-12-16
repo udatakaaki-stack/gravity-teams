@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>矢印と指サインのビジョントレーニング</title>
-<meta name="claude:search" content="矢印や指を1本立てた手のサインを、一定の間隔で一つずつ大きく表示するビジョントレーニング用のページ。参加者は見えたサインと同じ指を出したり、色や立っている指の本数（1〜5）を声で言ったり、矢印の向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、速さ、色の数、大きさや位置の変化、回転、左右反転、短い表示を切り替えられる。正解を画面に表示したり、色の名前を声で読み上げたりでき、終わったあとに出た順番を一覧で確認できる。">
+<meta name="claude:search" content="矢印や指を1本立てた手のサインを、一定の間隔で一つずつ大きく表示するビジョントレーニング用のページ。参加者は見えた右手のサインと同じ指を出したり、色や立っている指の本数（1〜5）を声で言ったり、矢印の向きを腕で指したりして反応する。かんたん・ふつう・ハードの段階があり、速さ、色の数、大きさや位置の変化、回転、左右反転、短い表示を切り替えられる。正解を画面に表示したり、色の名前を声で読み上げたりでき、終わったあとに出た順番を一覧で確認できる。指の名前や指示をひらがなで表示することもできる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <body>
 <header>
   <h1>矢印と指サインのビジョントレーニング</h1>
-  <p>サインが一つずつ切り替わります。見えたらすぐ、同じ形を出しましょう。</p>
+  <p>サインが一つずつ切り替わります。見えたらすぐ、右手で同じ形を出しましょう。</p>
 </header>
 <main>
   <div id="stageWrap">
@@ -118,6 +118,15 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     </div>
 
     <div>
+      <h2>文字の表記</h2>
+      <div class="seg two" id="kanaSeg">
+        <button data-k="0">漢字</button>
+        <button data-k="1">ひらがな</button>
+      </div>
+      <p class="note">画面の指示、答えの表示と読み上げ、指の名前、一覧がひらがなになります。</p>
+    </div>
+
+    <div>
       <h2>レベル</h2>
       <div class="seg" id="levels">
         <button data-lv="easy">かんたん</button>
@@ -145,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <h2>使う指サイン</h2>
       <div class="row" style="margin-bottom:8px"><button id="numSet">1〜5本の基本セット</button><button id="allSet">ぜんぶ選ぶ</button></div>
       <div class="picks" id="gests"></div>
-      <p class="note">親指以外は、立っている指の位置を左はしから1本目、2本目と数えます。（ ）の数字は立っている指の本数です。2種類以上を選んでください。</p>
+      <p class="note">右手を手の甲の側から見た形です。自分の右手を顔の前に出したときと同じ向きになります。（ ）の数字は立っている指の本数です。2種類以上を選んでください。</p>
     </div>
 
     <div>
@@ -206,39 +215,41 @@ const DIRS={
   up:{n:'上',a:-90},down:{n:'下',a:90},left:{n:'左',a:180},right:{n:'右',a:0},
   ur:{n:'右上',a:-45},ul:{n:'左上',a:-135},dr:{n:'右下',a:45},dl:{n:'左下',a:135}
 };
+const DIRH={up:'うえ',down:'した',left:'ひだり',right:'みぎ',ur:'みぎうえ',ul:'ひだりうえ',dr:'みぎした',dl:'ひだりした'
+};
 const DSETS={cross:['up','down','left','right'],diag:['ur','ul','dr','dl'],all:Object.keys(DIRS)};
 const OPP={up:'down',down:'up',left:'right',right:'left',ur:'dl',dl:'ur',ul:'dr',dr:'ul'};
 const GESTS=[
-  {id:'f1',n:'1本目'},
-  {id:'f2',n:'2本目'},
-  {id:'f3',n:'3本目'},
-  {id:'f4',n:'4本目'},
-  {id:'side',n:'横に出す'},
-  {id:'f12',n:'1本目と2本目'},
-  {id:'f23',n:'2本目と3本目'},
-  {id:'f34',n:'3本目と4本目'},
-  {id:'f14',n:'両はし'},
-  {id:'f123',n:'1〜3本目'},
-  {id:'f234',n:'2〜4本目'},
-  {id:'f1234',n:'4本ぜんぶ'},
-  {id:'f0',n:'グー'},
-  {id:'t',n:'親指だけ'},
-  {id:'tf1',n:'親指と1本目'},
-  {id:'tf4',n:'親指と4本目'},
-  {id:'tf12',n:'親指と1・2本目'},
-  {id:'tf123',n:'親指と1〜3本目'},
-  {id:'tf1234',n:'5本ぜんぶ（パー）'}
+  {id:'t',n:'親指',h:'おやゆび'},
+  {id:'f1',n:'人差し指',h:'ひとさしゆび'},
+  {id:'f2',n:'中指',h:'なかゆび'},
+  {id:'f3',n:'薬指',h:'くすりゆび'},
+  {id:'f4',n:'小指',h:'こゆび'},
+  {id:'side',n:'親指を横に',h:'おやゆびをよこに'},
+  {id:'f12',n:'人差し指と中指',h:'ひとさしゆびとなかゆび'},
+  {id:'f23',n:'中指と薬指',h:'なかゆびとくすりゆび'},
+  {id:'f34',n:'薬指と小指',h:'くすりゆびとこゆび'},
+  {id:'f14',n:'人差し指と小指',h:'ひとさしゆびとこゆび'},
+  {id:'tf1',n:'親指と人差し指',h:'おやゆびとひとさしゆび'},
+  {id:'tf4',n:'親指と小指',h:'おやゆびとこゆび'},
+  {id:'f123',n:'人差し指・中指・薬指',h:'ひとさしゆび・なかゆび・くすりゆび'},
+  {id:'f234',n:'中指・薬指・小指',h:'なかゆび・くすりゆび・こゆび'},
+  {id:'tf12',n:'親指・人差し指・中指',h:'おやゆび・ひとさしゆび・なかゆび'},
+  {id:'f1234',n:'親指以外の4本',h:'おやゆびいがいの4ほん'},
+  {id:'tf123',n:'小指以外の4本',h:'こゆびいがいの4ほん'},
+  {id:'tf1234',n:'5本ぜんぶ（パー）',h:'5ほんぜんぶ（パー）'},
+  {id:'f0',n:'グー',h:'グー'}
 ];
 const parseG=g=>{const t=g[0]==='t',r=g.replace(/^t/,'');return {t,ups:r[0]==='f'?r.slice(1).split('').filter(c=>c!=='0').map(n=>+n-1):[]}};
 const countG=g=>g==='side'?1:(p=>p.ups.length+(p.t?1:0))(parseG(g));
 const NUMG=['f1','f12','f123','f1234','tf1234'];
-const BASICG=['f1','f2','f3','f4','side'];
-const MIDG=[...BASICG,'f12','f14','f1234','f0','t','tf1234'];
+const BASICG=['t','f1','f2','f3','f4'];
+const MIDG=[...BASICG,'f12','f14','tf1','f1234','tf1234','f0'];
 const ALLG=GESTS.map(g=>g.id);
 const PRESETS={
   hand:{
-    easy:{iv:2.0,cnt:20,vary:false,move:false,flash:false,rot:false,mir:false,gests:[...BASICG],colors:['green','yellow','black'],note:'3色・指1本の5種類・2秒。まずは見て答える流れを覚えます。'},
-    normal:{iv:1.5,cnt:30,vary:true,move:false,flash:false,rot:false,mir:false,gests:[...MIDG],colors:['green','yellow','black','red','blue','purple'],note:'6色・11種類（2本指、両はし、4本、グー、親指、パーが加わる）・1.5秒・大きさが変化。'},
+    easy:{iv:2.0,cnt:20,vary:false,move:false,flash:false,rot:false,mir:false,gests:[...BASICG],colors:['green','yellow','black'],note:'3色・指1本の5種類（親指〜小指）・2秒。まずは見て答える流れを覚えます。'},
+    normal:{iv:1.5,cnt:30,vary:true,move:false,flash:false,rot:false,mir:false,gests:[...MIDG],colors:['green','yellow','black','red','blue','purple'],note:'6色・11種類（ピース、パー、グーなどが加わる）・1.5秒・大きさが変化。'},
     hard:{iv:1.0,cnt:40,vary:true,move:true,flash:true,rot:true,mir:true,gests:[...ALLG],colors:[...ALLC],note:'12色・19種類・1秒・大きさ、位置、向きが変わり、左右反転も混ざって一瞬で消えます。'}
   },
   arrow:{
@@ -280,9 +291,9 @@ const svgArrow=(col,ang,sw=9)=>`<svg viewBox="-50 -50 100 100" aria-hidden="true
 function handBody(col,g){
   if(g==='side'){
     const bw=(60-7.5)/4;let s='';
-    for(let i=0;i<4;i++)s+=`<rect x="${6+i*(bw+2.5)}" y="27" width="${bw}" height="17" fill="${col}"/>`;
+    for(let i=0;i<4;i++)s+=`<rect x="${6+i*(bw+2.5)}" y="27" width="${bw}" height="17" rx="3" fill="${col}"/>`;
     s+=`<path d="M6 47H70V56H92A6 6 0 0 1 92 68H66A18 18 0 0 1 48 86H24A18 18 0 0 1 6 68Z" fill="${col}"/>`;
-    return s;
+    return `<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
   }
   const {t,ups}=parseG(g),x0=24,bw=(66-7.5)/4,tops=[12,5,9,18];let s='';
   for(let i=0;i<4;i++){
@@ -307,9 +318,18 @@ const svgHand=(col,g,rot=0,mir=false)=>`<svg viewBox="0 0 100 100" aria-hidden="
 $('sh-hand').insertAdjacentHTML('afterbegin',svgHand('#4fa84a','f2'));
 $('sh-arrow').insertAdjacentHTML('afterbegin',svgArrow('#f07a00',0,10));
 $('colors').innerHTML=COLORS.map(c=>`<label><input type="checkbox" value="${c.id}" id="c-${c.id}"><i style="background:${c.c}"></i>${c.n}</label>`).join('');
-$('gests').innerHTML=GESTS.map(g=>`<label><input type="checkbox" value="${g.id}" id="g-${g.id}">${svgHand('#3b3838',g.id)}${g.n}（${countG(g.id)}）</label>`).join('');
 
-function taskLabel(t){return t==='both'?BOTHN[S.shape]:TASKN[t]}
+const K=()=>!!S.kana;
+const TASKH={num:'ほんすうをこたえる',gest:'おなじゆびをだす',dir:'むきをうでで',color:'いろをこたえる',alt:'こうご'};
+const BOTHH={hand:'いろはこえ・ゆびをだす',arrow:'いろはこえ・むきはうでで'};
+const HON=['ゼロ','いっぽん','にほん','さんぼん','よんほん','ごほん'];
+const gName=id=>{const g=GESTS.find(x=>x.id===id);return K()?g.h:g.n};
+const dName=id=>K()?DIRH[id]:DIRS[id].n;
+const numName=n=>K()?HON[n]:n+'本';
+const T=(kanji,kana)=>K()?kana:kanji;
+function taskLabel(t){return t==='both'?(K()?BOTHH:BOTHN)[S.shape]:(K()?TASKH:TASKN)[t]}
+function drawGests(){$('gests').innerHTML=GESTS.map(g=>`<label><input type="checkbox" value="${g.id}" id="g-${g.id}">${svgHand('#3b3838',g.id)}${K()?g.h:g.n}（${countG(g.id)}）</label>`).join('')}
+drawGests();
 function render(){
   const c=C(),sh=S.shape;
   document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sh));
@@ -327,7 +347,8 @@ function render(){
   $('spNote').textContent=!TTS?'この端末のブラウザは読み上げに対応していません。':(S.spAt||'after')==='now'?'サインが出ると同時に読みます。見ながら色の名前を覚える段階向けです。':'自分で答えたあとに正解を読みます。答え合わせ向けです。';$('beep').checked=!!S.beep;
   COLORS.forEach(x=>$('c-'+x.id).checked=c.colors.includes(x.id));
   GESTS.forEach(g=>$('g-'+g.id).checked=(c.gests||[]).includes(g.id));
-  ruleEl.textContent=sh==='arrow'&&S.rev?'反対ルール：矢印と逆の向きを指す':sh==='hand'&&c.mir?'反転した手は左手で出す':'';
+  ruleEl.textContent=sh==='arrow'&&S.rev?T('反対ルール：矢印と逆の向きを指す','はんたいルール：やじるしとぎゃくのむきをさす'):sh==='hand'&&c.mir?T('反転した手は左手で出す','はんてんしたては ひだりてでだす'):'';
+  document.querySelectorAll('#kanaSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='1')===K()));
   $('mode').textContent=taskLabel(S.task[sh]);
   $('tips').innerHTML=TIPS[sh].map(t=>`<li>${t}</li>`).join('');
   save();
@@ -390,10 +411,9 @@ function show(it){
 function addLog(it,i){
   const c=colOf(it.c);let txt;
   if(run.shape==='hand'){
-    const g=GESTS.find(x=>x.id===it.d).n;
-    txt=`${c.n}・${g}（${countG(it.d)}本）${it.rot?`・${it.rot}°回転`:''}${it.mir?'・反転（左手）':''}`;
+    txt=`${c.n}・${gName(it.d)}（${numName(countG(it.d))}）${it.rot?`・${it.rot}°${T('回転','かいてん')}`:''}${it.mir?T('・反転（左手）','・はんてん（ひだりて）'):''}`;
   }else{
-    txt=`${c.n}・${DIRS[it.d].n}${S.rev?`（指す：${DIRS[OPP[it.d]].n}）`:''}`;
+    txt=`${c.n}・${dName(it.d)}${S.rev?`（${T('指す','さす')}：${dName(OPP[it.d])}）`:''}`;
   }
   const li=document.createElement('li');
   li.innerHTML=`<em>${i}</em>${figSvg(it,true)}`;
@@ -416,9 +436,9 @@ function say(t,force){
 const stopSay=()=>{try{TTS&&speechSynthesis.cancel()}catch(e){}};
 function answerOf(it){
   const col=colOf(it.c).n,hand=run.shape==='hand';
-  const form=hand?GESTS.find(x=>x.id===it.d).n+(it.mir?'（左手）':''):DIRS[S.rev?OPP[it.d]:it.d].n;
+  const form=hand?gName(it.d)+(it.mir?T('（左手）','（ひだりて）'):''):dName(S.rev?OPP[it.d]:it.d);
   const t=run.task==='alt'?(it.cue==='いろ'?'color':'form'):run.task;
-  return t==='color'?col:t==='num'?`${countG(it.d)}本`:t==='both'?`${col}・${form}`:form;
+  return t==='color'?col:t==='num'?numName(countG(it.d)):t==='both'?`${col}・${form}`:form;
 }
 function step(){
   if(!run||run.paused)return;
@@ -462,7 +482,7 @@ function pause(){
   run.paused=true;clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;stopSay();
   if(run.i===0){reset();return}
   run.left=Math.max(200,run.cfg.iv*1000-(performance.now()-run.t0));
-  bigEl.hidden=false;bigEl.innerHTML='<div><b>Ⅱ</b><span>一時停止中。タップで再開</span></div>';
+  bigEl.hidden=false;bigEl.innerHTML=`<div><b>Ⅱ</b><span>${T('一時停止中。タップで再開','いちじていし。タップでさいかい')}</span></div>`;
   $('go').textContent='再開';
 }
 function resume(){
@@ -473,17 +493,19 @@ function resume(){
 function finish(){
   clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;stopSay();run=null;
   figEl.innerHTML='';cueEl.textContent='';
-  bigEl.hidden=false;bigEl.innerHTML='<div><b>おわり</b><span>下の一覧で答え合わせをしましょう</span></div>';
+  bigEl.hidden=false;bigEl.innerHTML=`<div><b>おわり</b><span>${T('下の一覧で答え合わせをしましょう','したのいちらんで こたえあわせをしよう')}</span></div>`;
   $('go').textContent='もう一度';beep(440,.25);
 }
 function reset(){
   if(run){clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer)}ansEl.hidden=true;stopSay();
   run=null;figEl.innerHTML='';cueEl.textContent='';bar.style.width='0';$('count').textContent='';
-  bigEl.hidden=false;bigEl.innerHTML='<div><b>▶</b><span>スタートを押すか、ここをタップ</span></div>';
+  bigEl.hidden=false;bigMsg();
   $('go').textContent='スタート';
 }
+$('kanaSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.kana=b.dataset.k==='1';drawGests();render();if(!run)bigMsg()};
 $('spAt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.spAt=b.dataset.a;render()};
 $('spTest').onclick=()=>{if(!TTS){$('spNote').textContent='この端末のブラウザは読み上げに対応していません。';return}say('みどり、あか、むらさき',true);setTimeout(()=>{if(!jaVoice())$('spNote').textContent='日本語の声が見つかりませんでした。端末の設定で日本語の読み上げ音声を入れると読めるようになります。'},600)};
+function bigMsg(){if(run)return;bigEl.innerHTML=`<div><b>▶</b><span>${T('スタートを押すか、ここをタップ','スタートをおすか、ここをタップ')}</span></div>`}
 const toggle=()=>{if(run&&!run.paused)pause();else start()};
 $('go').onclick=toggle;
 $('stop').onclick=reset;
