@@ -28,6 +28,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:12p
 #cue,#rule{position:absolute;left:0;right:0;text-align:center;font-weight:900;color:#16181b;pointer-events:none}
 #cue{top:6%;font-size:clamp(22px,5vw,56px)}
 #rule{bottom:4%;font-size:clamp(14px,2.2vw,22px);color:#c2185b}
+#ans{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);background:#16181b;color:#fff;font-weight:900;font-size:clamp(20px,4vw,44px);padding:.15em .8em;border-radius:999px;white-space:nowrap;pointer-events:none}
 #big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#16181b;pointer-events:none;padding:16px}
 #big b{display:block;font-size:clamp(60px,16vw,180px);line-height:1;font-weight:900}
 #big span{font-size:clamp(16px,2.4vw,24px);color:#4a5058}
@@ -86,6 +87,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <div id="cue"></div>
       <div id="fig"></div>
       <div id="rule"></div>
+      <div id="ans" hidden></div>
       <div id="big"><div><b>▶</b><span>スタートを押すか、ここをタップ</span></div></div>
       <div id="bar"></div>
       <button id="close" aria-label="元の大きさに戻す">✕</button>
@@ -159,6 +161,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
       <label class="chk" data-only="hand"><input type="checkbox" id="rot"><span>手が回転する<small>横向きや逆さまでも、同じ指を出します</small></span></label>
       <label class="chk" data-only="hand"><input type="checkbox" id="mir"><span>左右反転が混ざる<small>反転した手が出たら左手で出すルール</small></span></label>
       <label class="chk" data-only="arrow"><input type="checkbox" id="rev"><span>反対ルール<small>矢印と逆の向きを指します</small></span></label>
+      <label class="chk"><input type="checkbox" id="ans1"><span>答えを表示する<small>間隔の後半に正解（色の名前など）が出ます。一人で練習するときの答え合わせに</small></span></label>
       <label class="chk"><input type="checkbox" id="beep"><span>切り替わりの合図音</span></label>
     </div>
 
@@ -198,14 +201,24 @@ const GESTS=[
   {id:'f2',n:'2本目'},
   {id:'f3',n:'3本目'},
   {id:'f4',n:'4本目'},
-  {id:'side',n:'横に出す'}
+  {id:'side',n:'横に出す'},
+  {id:'f12',n:'1本目と2本目'},
+  {id:'f23',n:'2本目と3本目'},
+  {id:'f34',n:'3本目と4本目'},
+  {id:'f14',n:'両はし'},
+  {id:'f123',n:'1〜3本目'},
+  {id:'f234',n:'2〜4本目'},
+  {id:'f1234',n:'4本ぜんぶ'},
+  {id:'f0',n:'グー'}
 ];
+const BASICG=['f1','f2','f3','f4','side'];
+const MIDG=[...BASICG,'f12','f14','f1234','f0'];
 const ALLG=GESTS.map(g=>g.id);
 const PRESETS={
   hand:{
-    easy:{iv:2.0,cnt:20,vary:false,move:false,flash:false,rot:false,mir:false,gests:[...ALLG],colors:['green','yellow','black'],note:'3色・5種類・2秒。まずは見て同じ指を出す流れを覚えます。'},
-    normal:{iv:1.5,cnt:30,vary:true,move:false,flash:false,rot:false,mir:false,gests:[...ALLG],colors:['green','yellow','black','red','blue','purple'],note:'6色・1.5秒・大きさが変化。'},
-    hard:{iv:1.0,cnt:40,vary:true,move:true,flash:true,rot:true,mir:true,gests:[...ALLG],colors:[...ALLC],note:'12色・1秒・大きさ、位置、向きが変わり、左右反転も混ざって一瞬で消えます。'}
+    easy:{iv:2.0,cnt:20,vary:false,move:false,flash:false,rot:false,mir:false,gests:[...BASICG],colors:['green','yellow','black'],note:'3色・指1本の5種類・2秒。まずは見て答える流れを覚えます。'},
+    normal:{iv:1.5,cnt:30,vary:true,move:false,flash:false,rot:false,mir:false,gests:[...MIDG],colors:['green','yellow','black','red','blue','purple'],note:'6色・9種類（2本指、両はし、4本ぜんぶ、グーが加わる）・1.5秒・大きさが変化。'},
+    hard:{iv:1.0,cnt:40,vary:true,move:true,flash:true,rot:true,mir:true,gests:[...ALLG],colors:[...ALLC],note:'12色・13種類・1秒・大きさ、位置、向きが変わり、左右反転も混ざって一瞬で消えます。'}
   },
   arrow:{
     easy:{iv:2.0,cnt:20,dirs:'cross',vary:false,move:false,flash:false,colors:['orange','purple','pink','black'],note:'4色・上下左右・2秒。まずは見て答える流れを覚えます。'},
@@ -214,13 +227,13 @@ const PRESETS={
   }
 };
 const TASKS={
-  hand:{gest:'同じ指を出す',color:'色を声で',both:'両方',alt:'交互'},
+  hand:{color:'色を答える',gest:'同じ指を出す',both:'両方',alt:'交互'},
   arrow:{dir:'向きを腕で',color:'色を声で',both:'両方',alt:'交互'}
 };
-const TASKN={gest:'同じ指を出す',dir:'向きを腕で',color:'色を声で',both:'両方',alt:'交互'};
+const TASKN={gest:'同じ指を出す',dir:'向きを腕で',color:'色を答える',both:'両方',alt:'交互'};
 const BOTHN={hand:'色は声・指を出す',arrow:'色は声・向きは腕'};
 const TIPS={
-  hand:['はじめは「かんたん」で、「同じ指を出す」だけに絞ります。','慣れたら「両方」にして、色を声で言いながら同時に同じ指を出します。','「交互」はサインごとに上の指示が「いろ」か「ゆび」に変わり、判断の切り替えを鍛えます。','「手が回転する」では横向きや逆さまの手が出ます。どの位置の指が立っているかを、向きに惑わされずに見抜く練習です。','「左右反転が混ざる」では、反転した手が出たら左手で出します。一覧に「反転・左手」と残るので答え合わせに使えます。'],
+  hand:['はじめは「かんたん」で、「色を答える」だけに絞ります。形は気にせず、色の名前をはっきり声に出します。','色が言えるようになったら「同じ指を出す」、次に「両方」で色を言いながら同時に同じ指を出します。','「ふつう」からは2本指、両はし、4本ぜんぶ、グーなど指の形が増えます。形が似ているものほど見間違えやすいので、迷ったものを一覧で確認しましょう。','「交互」はサインごとに上の指示が「いろ」か「ゆび」に変わり、判断の切り替えを鍛えます。','「手が回転する」では横向きや逆さまの手が出ます。どの位置の指が立っているかを、向きに惑わされずに見抜く練習です。','「左右反転が混ざる」では、反転した手が出たら左手で出します。一覧に「反転・左手」と残るので答え合わせに使えます。'],
   arrow:['はじめは「かんたん」で、色だけ・向きだけのどちらか一つに絞ります。','慣れたら「両方」にして、色を声で言いながら同時に腕で向きを指します。','「交互」は矢印ごとに上の指示が「いろ」か「むき」に変わり、判断の切り替えを鍛えます。','「反対ルール」は矢印と逆の向きを指します。間違えやすいので声かけで修正を。','終わったら「表示した順番」の一覧を見せて、どこで遅れたか、迷ったかを一緒に振り返りましょう。']
 };
 
@@ -229,7 +242,7 @@ const stage=$('stage'),figEl=$('fig'),cueEl=$('cue'),ruleEl=$('rule'),bigEl=$('b
 const PAPER='#fbfbf8';
 
 // 設定（以前の矢印だけの保存データも読み込む）
-let S={shape:'hand',task:{hand:'gest',arrow:'dir'},beep:true,rev:false,
+let S={shape:'hand',task:{hand:'color',arrow:'dir'},beep:true,rev:false,
   cfg:{hand:{lv:'easy',...PRESETS.hand.easy},arrow:{lv:'easy',...PRESETS.arrow.easy}}};
 try{
   const v2=JSON.parse(localStorage.getItem('arrowTrainer.v2')||'null');
@@ -250,15 +263,17 @@ function handBody(col,g){
     s+=`<path d="M6 47H70V56H92A6 6 0 0 1 92 68H66A18 18 0 0 1 48 86H24A18 18 0 0 1 6 68Z" fill="${col}"/>`;
     return s;
   }
-  const up=+g.slice(1)-1,bw=(80-7.5)/4;let s='';
+  const ups=g.slice(1).split('').map(n=>+n-1),bw=(80-7.5)/4;let s='';
   for(let i=0;i<4;i++){
     const x=10+i*(bw+2.5);
-    if(i===up){const fx=x+bw/2-6.5;s+=`<rect x="${fx}" y="5" width="13" height="56" rx="6.5" fill="${col}"/>`}
+    if(ups.includes(i)){const fx=x+bw/2-6.5;s+=`<rect x="${fx}" y="5" width="13" height="56" rx="6.5" fill="${col}"/>`}
     else s+=`<rect x="${x}" y="34" width="${bw}" height="18" fill="${col}"/>`;
   }
   s+=`<path d="M10 55H90V77A18 18 0 0 1 72 95H28A18 18 0 0 1 10 77Z" fill="${col}"/>`;
-  const lx=up===0?10+bw/2+8:10+up*(bw+2.5)+bw/2-8;
-  s+=`<path d="M${lx} 52V64" stroke="${PAPER}" stroke-width="2.6"/>`;
+  for(const up of ups){
+    const lx=up===0?10+bw/2+8:10+up*(bw+2.5)+bw/2-8;
+    s+=`<path d="M${lx} 52V64" stroke="${PAPER}" stroke-width="2.6"/>`;
+  }
   s+=`<path d="M49 55V63Q49 67 53 67H66V86" fill="none" stroke="${PAPER}" stroke-width="3"/>`;
   return s;
 }
@@ -281,7 +296,7 @@ function render(){
   $('iv').value=c.iv;$('ivO').textContent=Number(c.iv).toFixed(1)+'秒';
   $('cnt').value=c.cnt;$('cntO').textContent=c.cnt+'個';
   ['vary','move','flash','rot','mir'].forEach(k=>$(k).checked=!!c[k]);
-  $('rev').checked=!!S.rev;$('beep').checked=!!S.beep;
+  $('rev').checked=!!S.rev;$('ans1').checked=!!S.ans;$('beep').checked=!!S.beep;
   COLORS.forEach(x=>$('c-'+x.id).checked=c.colors.includes(x.id));
   GESTS.forEach(g=>$('g-'+g.id).checked=(c.gests||[]).includes(g.id));
   ruleEl.textContent=sh==='arrow'&&S.rev?'反対ルール：矢印と逆の向きを指す':sh==='hand'&&c.mir?'反転した手は左手で出す':'';
@@ -298,7 +313,7 @@ document.querySelectorAll('#dirsSeg button').forEach(b=>b.onclick=()=>{C().dirs=
 $('iv').oninput=e=>{C().iv=+e.target.value;custom();render()};
 $('cnt').oninput=e=>{C().cnt=+e.target.value;custom();render()};
 ['vary','move','flash','rot','mir'].forEach(k=>$(k).onchange=e=>{C()[k]=e.target.checked;custom();render()});
-['rev','beep'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;render()});
+['rev','beep','ans'].forEach(k=>$(k==='ans'?'ans1':k).onchange=e=>{S[k]=e.target.checked;render()});
 $('colors').onchange=e=>{
   const ids=ALLC.filter(id=>$('c-'+id).checked);
   if(ids.length<2){e.target.checked=true;return}
@@ -352,6 +367,13 @@ function addLog(it,i){
   li.append(txt+(it.cue?'／'+it.cue:''));
   $('log').append(li);
 }
+const ansEl=$('ans');
+function answerOf(it){
+  const col=colOf(it.c).n,hand=run.shape==='hand';
+  const form=hand?GESTS.find(x=>x.id===it.d).n+(it.mir?'（左手）':''):DIRS[S.rev?OPP[it.d]:it.d].n;
+  const t=run.task==='alt'?(it.cue==='いろ'?'color':'form'):run.task;
+  return t==='color'?col:t==='both'?`${col}・${form}`:form;
+}
 function step(){
   if(!run||run.paused)return;
   const c=run.cfg;
@@ -362,7 +384,8 @@ function step(){
   $('count').textContent=`${run.i} / ${c.cnt}`;
   bar.style.width=(run.i/c.cnt*100)+'%';
   const ms=c.iv*1000;
-  clearTimeout(run.hideTimer);
+  clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;
+  if(S.ans)run.ansTimer=setTimeout(()=>{ansEl.textContent=answerOf(it);ansEl.hidden=false},Math.max(300,ms*0.55));
   if(c.flash)run.hideTimer=setTimeout(()=>{figEl.innerHTML='';cueEl.textContent=''},Math.max(250,ms*0.45));
   run.t0=performance.now();run.left=ms;
   run.timer=setTimeout(step,ms);
@@ -385,7 +408,7 @@ function start(){
 }
 function pause(){
   if(!run||run.paused)return;
-  run.paused=true;clearTimeout(run.timer);clearTimeout(run.hideTimer);
+  run.paused=true;clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;
   if(run.i===0){reset();return}
   run.left=Math.max(200,run.cfg.iv*1000-(performance.now()-run.t0));
   bigEl.hidden=false;bigEl.innerHTML='<div><b>Ⅱ</b><span>一時停止中。タップで再開</span></div>';
@@ -397,13 +420,13 @@ function resume(){
   run.timer=setTimeout(step,run.left);
 }
 function finish(){
-  clearTimeout(run.timer);clearTimeout(run.hideTimer);run=null;
+  clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer);ansEl.hidden=true;run=null;
   figEl.innerHTML='';cueEl.textContent='';
   bigEl.hidden=false;bigEl.innerHTML='<div><b>おわり</b><span>下の一覧で答え合わせをしましょう</span></div>';
   $('go').textContent='もう一度';beep(440,.25);
 }
 function reset(){
-  if(run){clearTimeout(run.timer);clearTimeout(run.hideTimer)}
+  if(run){clearTimeout(run.timer);clearTimeout(run.hideTimer);clearTimeout(run.ansTimer)}ansEl.hidden=true;
   run=null;figEl.innerHTML='';cueEl.textContent='';bar.style.width='0';$('count').textContent='';
   bigEl.hidden=false;bigEl.innerHTML='<div><b>▶</b><span>スタートを押すか、ここをタップ</span></div>';
   $('go').textContent='スタート';
