@@ -1,6 +1,6 @@
 # gravity-teams
 
-## ステップビジョントレーニング
+## フットステップトレーニング
 
 `step-vision-training/index.html` をブラウザで開くと使えます（インストール不要、1ファイル）。
 
