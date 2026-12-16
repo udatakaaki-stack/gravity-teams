@@ -146,7 +146,7 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
       </div>
       <div class="row">
         <div class="checks">
-          <label class="chk"><input type="checkbox" id="grid"> 9マスモード（真ん中から指示どおりにマスを移動）</label>
+          <label class="chk"><input type="checkbox" id="grid"> 9マスモード（真ん中から1歩ステップして、真ん中にもどる）</label>
           <label class="chk"><input type="checkbox" id="randPos" checked> 画面のいろいろな場所に出す（9マスモードでないとき）</label>
           <label class="chk"><input type="checkbox" id="blank"> 切りかわりの間に白い画面をはさむ</label>
           <label class="chk"><input type="checkbox" id="sound" checked> 切りかわりの合図の音</label>
@@ -181,7 +181,7 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
           <li>ほとんどまちがえずにできるようになったら、速さを少しずつ上げるか、次のレベルへすすみます。</li>
           <li>「画面のいろいろな場所に出す」をオンにすると、目で足あとをさがす動きが加わります。</li>
           <li>足あとを小さくすると、形を見分けるのがむずかしくなります。</li>
-          <li>9マスモードでは、床にテープなどで同じ3×3のマスを作ると、画面と床の位置が対応して分かりやすくなります。最初は真ん中のマスから始まり、矢印の指示のたびに足あとがとなりのマスへ移ります（マスの外へ出る指示は出ません）。</li>
+          <li>9マスモードでは、床にテープなどで同じ3×3のマスを作ると、画面と床の位置が対応して分かりやすくなります。真ん中のマスから始まり、矢印の方向のマスへ1歩ステップしたら、次の「もどる」で真ん中へもどります。レベル4では、赤い足あとのときだけ矢印と反対のマスへステップします。</li>
           <li>前後左右に動くレベルでは、まわりの人や物にぶつからない広さをとってください。</li>
         </ul>
       </div>
@@ -294,14 +294,14 @@ function info(){
   $('info').innerHTML=`レベル${l.n} ${l.name}　${cnt}<small>大きさ ${S.size}%・${(+S.speed).toFixed(1)}秒</small>`;
 }
 
-function makeCard(){
+function makeCard(back=false){
   const l=LEVELS[S.level-1];
   const pool=POSES.filter(p=>S.poses.includes(p.id));
   let p=pick(pool);
   if(pool.length>1)while(p===run.lastPose)p=pick(pool);
   run.lastPose=p;
   let fill='#231815',red=false;
-  if(l.color){
+  if(l.color&&!back){
     let c;
     if(l.rule&&Math.random()<.35)c=COLORS[0];
     else{do{c=pick(COLORS)}while(c===run.lastColor&&!l.rule)}
@@ -310,13 +310,12 @@ function makeCard(){
   const useDir=l.dir||S.grid;
   let d=null;
   if(S.grid){
-    // 9マス：最初は真ん中、その後は指示どおりに動いた先のマスへ
-    if(run.i===1){run.pos={r:1,c:1}}
+    // 9マス：毎回真ん中から1歩出て、次のカードで真ん中にもどる（赤は矢印と反対のマスへ）
+    if(back||run.i===1){run.pos={r:1,c:1}}
     else{
-      const ok=DIRS.filter(x=>{const m=red?-1:1,r=run.pos.r+x.dr*m,c=run.pos.c+x.dc*m;return r>=0&&r<3&&c>=0&&c<3});
-      d=pick(ok);
-      if(ok.length>1&&Math.random()<.6)while(d===run.lastDir)d=pick(ok);
-      const m=red?-1:1;run.pos={r:run.pos.r+d.dr*m,c:run.pos.c+d.dc*m};
+      d=pick(DIRS);
+      if(Math.random()<.6)while(d===run.lastDir)d=pick(DIRS);
+      const m=red?-1:1;run.pos={r:1+d.dr*m,c:1+d.dc*m};
     }
   }else if(useDir){
     d=pick(DIRS);
@@ -324,7 +323,7 @@ function makeCard(){
   }
   if(d)run.lastDir=d;
   const ink=l.color?fill:'#231815';
-  const cmd=d?`<div class="cmd" style="color:${ink}">${arrowSVG(d.rot,ink)}<ruby>${d.k}<rt>${d.r}</rt></ruby></div>`
+  const cmd=back?'<div class="cmd" style="color:#231815"><span style="font-size:.8em">● もどる</span></div>':d?`<div class="cmd" style="color:${ink}">${arrowSVG(d.rot,ink)}<ruby>${d.k}<rt>${d.r}</rt></ruby></div>`
     :(useDir?'<div class="cmd hide">　<ruby>　<rt>　</rt></ruby></div>':'');
   if(S.grid){
     if(!$('g9')){area.innerHTML='<div class="g9" id="g9">'+'<i></i>'.repeat(9)+'</div>'}
@@ -366,8 +365,13 @@ function place(){
 function bigMsg(html){area.innerHTML=`<div class="big" style="inset:0">${html}</div>`}
 
 function next(){
-  if(run.total&&run.i>=run.total){finish();return}
-  run.i++;info();makeCard();beep(880);
+  if(S.grid&&run.needBack){
+    run.needBack=false;makeCard(true);beep(520);
+  }else{
+    if(run.total&&run.i>=run.total){finish();return}
+    run.i++;info();makeCard();beep(880);
+    run.needBack=S.grid&&run.i>1;
+  }
   run.phase='show';run.dur=S.speed*1000;run.left=run.dur;
 }
 
