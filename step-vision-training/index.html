@@ -84,7 +84,7 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
 .g9 i.now{background:#fff4d6}
 .card{position:absolute;display:flex;flex-direction:column;align-items:center;width:calc(min(44vw,52vh) * var(--s,1));transition:none}
 .card svg.feet{width:100%;height:auto;display:block}
-.cmd{display:flex;align-items:center;gap:.25em;font-weight:800;font-size:calc(min(44vw,52vh) * var(--s,1) * .2);line-height:1;margin-bottom:.15em}
+.cmd{white-space:nowrap;flex-wrap:nowrap;display:flex;align-items:center;gap:.25em;font-weight:800;font-size:calc(min(44vw,52vh) * var(--s,1) * .2);line-height:1;margin-bottom:.15em}
 .cmd svg{width:1em;height:1em}
 .cmd rt{font-size:.3em;font-weight:500}
 .cmd.hide{visibility:hidden}
@@ -98,6 +98,7 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
 .paused{position:absolute;inset:66px 0 10px;display:none;place-items:center;background:rgba(255,255,255,.85);font-size:clamp(28px,6vw,52px);font-weight:800;z-index:1;text-align:center}
 .paused small{display:block;font-size:18px;font-weight:500;color:#5d5850;margin-top:8px}
 #stage.pause .paused{display:grid}
+@media(max-height:500px){.hud{padding:4px 8px;gap:4px}.hud button{min-height:36px;padding:0 8px;font-size:14px}.hud .info{font-size:14px}.hud .grp span{display:none}}
 @media(max-width:600px){.hud .grp span{display:none}.hud .info small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -337,6 +338,8 @@ function makeCard(back=false){
 }
 
 function place(){
+  // 上のボタン欄の高さに合わせて表示エリアを下げる（スマホで2〜3段になるため）
+  const hh=document.querySelector('.hud').offsetHeight;area.style.top=hh+'px';
   const c=$('card');if(!c)return;
   c.style.setProperty('--s',S.size/100);
   const W=area.clientWidth,H=area.clientHeight;
@@ -345,7 +348,11 @@ function place(){
     if(g){g.style.cssText=`left:${gx}px;top:${gy}px;width:${side}px;height:${side}px`}
     const fit=cell*.92/1.3,w=Math.min(fit,fit*S.size/100);
     c.style.width=w+'px';
-    const cm=c.querySelector('.cmd');if(cm)cm.style.fontSize=(w*.26)+'px';
+    const cm=c.querySelector('.cmd');
+    if(cm){ // マスの幅に収まるまで文字を小さくする
+      let fs=w*.26;cm.style.fontSize=fs+'px';
+      while(cm.scrollWidth>cell*.9&&fs>8){fs*=.92;cm.style.fontSize=fs+'px'}
+    }
     const h=c.offsetHeight;
     c.style.left=(gx+cell*run.pos.c+(cell-w)/2)+'px';c.style.top=(gy+cell*run.pos.r+(cell-h)/2)+'px';
     return;
