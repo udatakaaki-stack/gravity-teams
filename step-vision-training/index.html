@@ -52,6 +52,8 @@ select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:2px soli
 .chk input{width:20px;height:20px;accent-color:var(--main)}
 .poses .chk{flex-direction:column;gap:2px;padding:6px;width:calc(20% - 7px);min-width:86px;text-align:center;font-size:13px;line-height:1.3}
 .poses .chk svg{width:54px;height:50px;background:#fff;border-radius:8px}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.mini{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:44px;padding:0 14px;font-weight:800}
 .start{display:block;width:100%;margin-top:20px;background:var(--main);color:var(--mainInk);border:0;border-radius:16px;font-size:24px;font-weight:800;padding:16px;min-height:60px;box-shadow:0 5px 0 #c23a08}
 .start:active{transform:translateY(3px);box-shadow:0 2px 0 #c23a08}
 .note{color:var(--sub);font-size:14px;margin:8px 0 0}
@@ -147,7 +149,16 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
         </select>
       </div>
       <div class="row">
-        <label class="t" for="redRate">赤い足あとが出る割合（レベル5） <output id="redOut"></output></label>
+        <label class="t">レベル5で出す色</label>
+        <div class="checks" id="actColors"></div>
+        <div class="checks" style="margin-top:8px">
+          <button type="button" class="mini" id="allCol">すべての色</button>
+          <button type="button" class="mini" id="redOnly">赤だけ</button>
+          <label class="chk"><input type="checkbox" id="withBlack"> 黒い足あとも出す</label>
+        </div>
+      </div>
+      <div class="row" id="rateRow">
+        <label class="t" for="redRate">色つきの足あとが出る割合（黒い足あとも出すとき） <output id="redOut"></output></label>
         <input type="range" id="redRate" min="10" max="60" step="5" value="30">
       </div>
       <div class="row">
@@ -186,7 +197,7 @@ kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;paddi
           <li>はじめは「大きく・ゆっくり（3秒以上）」で、ポーズの形をおぼえることから始めます。</li>
           <li>ほとんどまちがえずにできるようになったら、速さを少しずつ上げるか、次のレベルへすすみます。</li>
           <li>「画面のいろいろな場所に出す」をオンにすると、目で足あとをさがす動きが加わります。</li>
-          <li>レベル5の「赤でアクション」では、赤のときにする動きを始める前に口で伝えます。例として手をたたく、バンザイなど。画面には出ないので、同じプログラムのまま動きを入れかえて何度でも使えます。慣れてきたら、途中で動きを変えるのも一つの方法です。</li>
+          <li>レベル5の「色でアクション」では、色ごとの動きを始める前に口で伝えます（例：赤は手をたたく、青はバンザイ）。はじめは赤だけ＋黒い足あとで1つの動きから始め、慣れたら色を2つ、3つと増やします。「すべての色」をえらび「黒い足あとも出す」をはずすと、毎回いろいろな色が出る、いちばん忙しいモードになります。動きは画面に出ないので、同じ設定のまま何通りでも入れかえられます。</li>
           <li>足あとを小さくすると、形を見分けるのがむずかしくなります。</li>
           <li>9マスモードでは、床にテープなどで同じ3×3のマスを作ると、画面と床の位置が対応して分かりやすくなります。真ん中のマスから始まり、矢印の方向のマスへ1歩ステップしたら、次の「もどる」で真ん中へもどります。レベル4では、赤い足あとのときだけ矢印と反対のマスへステップします。</li>
           <li>前後左右に動くレベルでは、まわりの人や物にぶつからない広さをとってください。</li>
@@ -238,8 +249,8 @@ const LEVELS=[
    how:'中級の動きに加えて、足あとの色を声に出して言います（例：「あお！」）。'},
   {n:4,name:'達人',desc:'赤い足あとのときは反対へ動く',dir:true,color:true,rule:true,
    how:'色つきの足あとで、赤のときだけ矢印と反対の方向へ動きます（前なら後ろへ）。'},
-  {n:5,name:'赤でアクション',desc:'ときどき赤い足あと。赤のときは先生が決めた動きも',dir:false,color:false,rule:false,redTask:true,
-   how:'黒い足あとの中に、ランダムで赤い足あとが出ます。赤のときは、ポーズに加えて先生が口で伝えた動き（手をたたく、バンザイなど）をします。画面には動きの内容は出ません。'}
+  {n:5,name:'色でアクション',desc:'色ごとに先生が決めた動きをする（色はえらべる）',dir:false,color:false,rule:false,redTask:true,
+   how:'えらんだ色の足あとがランダムに出ます。ポーズに加えて、その色に先生が口で決めた動き（例：赤は手をたたく、青はバンザイ）をします。画面には動きの内容は出ません。'}
 ];
 const ARROW='M0,-42 L34,-4 H13 V42 H-13 V-4 H-34 Z';
 
@@ -252,13 +263,13 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // ---------- settings ----------
 const KEY='footstep-training-v1';
-let S={level:1,size:100,speed:2.5,count:20,randPos:true,redRate:30,grid:false,blank:false,sound:true,poses:POSES.map(p=>p.id)};
+let S={level:1,size:100,speed:2.5,count:20,randPos:true,redRate:30,actColors:[0],withBlack:true,grid:false,blank:false,sound:true,poses:POSES.map(p=>p.id)};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S={...S,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ---------- setup UI ----------
 $('hero').innerHTML=`${shoe(POSES[3].L,'#fff')}${shoe(POSES[3].R,'#fff')}`;
-const sample={1:[POSES[0],'#231815',null],2:[POSES[1],'#231815',DIRS[0]],3:[POSES[3],'#0068b7',DIRS[2]],4:[POSES[2],'#e60012',DIRS[0]],5:[POSES[4],'#e60012',null]};
+const sample={1:[POSES[0],'#231815',null],2:[POSES[1],'#231815',DIRS[0]],3:[POSES[3],'#0068b7',DIRS[2]],4:[POSES[2],'#e60012',DIRS[0]],5:[POSES[4],'#0068b7',null]};
 $('levels').innerHTML=LEVELS.map(l=>{
   const [p,c,d]=sample[l.n];
   return `<button class="lv" data-lv="${l.n}" aria-pressed="${S.level===l.n}"><span class="pic">${feetSVG(p,c)}</span><span><b>レベル${l.n}　${l.name}</b><small>${l.desc}</small></span></button>`;
@@ -280,7 +291,21 @@ $('size').value=S.size;$('speed').value=S.speed;$('count').value=String(S.count)
 ['randPos','grid','blank','sound'].forEach(k=>{$(k).checked=S[k];$(k).addEventListener('change',()=>{S[k]=$(k).checked;save()})});
 $('size').addEventListener('input',()=>{S.size=+$('size').value;syncOut();save()});
 $('speed').addEventListener('input',()=>{S.speed=+$('speed').value;syncOut();save()});
-$('redRate').value=S.redRate;$('redRate').addEventListener('input',()=>{S.redRate=+$('redRate').value;syncOut();save()});
+$('redRate').value=S.redRate;
+const drawCols=()=>{
+  $('actColors').innerHTML=COLORS.map((c,i)=>`<label class="chk"><input type="checkbox" value="${i}" ${S.actColors.includes(i)?'checked':''}><span class="dot" style="background:${c.c}"></span>${c.n}</label>`).join('');
+  $('withBlack').checked=S.withBlack;$('rateRow').style.display=S.withBlack?'':'none';
+};
+drawCols();
+$('actColors').addEventListener('change',e=>{
+  const on=[...document.querySelectorAll('#actColors input:checked')].map(i=>+i.value);
+  if(!on.length){e.target.checked=true;return}
+  S.actColors=on;save();
+});
+$('allCol').addEventListener('click',()=>{S.actColors=COLORS.map((c,i)=>i);save();drawCols()});
+$('redOnly').addEventListener('click',()=>{S.actColors=[0];save();drawCols()});
+$('withBlack').addEventListener('change',()=>{S.withBlack=$('withBlack').checked;save();drawCols()});
+$('redRate').addEventListener('input',()=>{S.redRate=+$('redRate').value;syncOut();save()});
 $('count').addEventListener('change',()=>{S.count=+$('count').value;save()});
 syncOut();
 
@@ -311,7 +336,12 @@ function makeCard(back=false){
   if(pool.length>1)while(p===run.lastPose)p=pick(pool);
   run.lastPose=p;
   let fill='#231815',red=false;
-  if(l.redTask&&!back&&Math.random()<S.redRate/100){fill=COLORS[0].c}
+  if(l.redTask&&!back&&(!S.withBlack||Math.random()<S.redRate/100)){
+    // えらんだ色からランダム（2色以上なら同じ色が続かないように）
+    const cs=S.actColors.map(i=>COLORS[i]);
+    let c=pick(cs);if(cs.length>1)while(c===run.lastColor)c=pick(cs);
+    run.lastColor=c;fill=c.c;
+  }
   if(l.color&&!back){
     let c;
     if(l.rule&&Math.random()<.35)c=COLORS[0];
