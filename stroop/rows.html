@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色のトレーニングシート（1行ずつ・15枚）</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    background: #fafafa; color: #222;
+  }
+  .bar { display: flex; gap: 12px; align-items: center; margin: 0 auto 12px; max-width: 900px; }
+  .bar button {
+    font: inherit; font-size: 15px; padding: 8px 16px; border: 1px solid #888;
+    background: #fff; border-radius: 6px; cursor: pointer;
+  }
+  .bar span { font-size: 13px; color: #555; }
+  .row {
+    margin: 0 auto 28px; border-collapse: collapse; width: 100%; max-width: 1000px;
+    table-layout: fixed; background: #fff;
+  }
+  .row td { border: 2px solid #222; text-align: center; vertical-align: middle; height: 120px; }
+  td.cell { font-size: 72px; font-weight: 900; line-height: 1;
+    -webkit-text-stroke: 10px #fff; paint-order: stroke fill; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .bar { display: none; }
+    .page { height: 186mm; display: flex; align-items: center; break-after: page; }
+    .page:last-child { break-after: auto; }
+    .row { max-width: none; margin: 0; }
+    .row td { height: 55mm; }
+    td.cell { font-size: 66pt; -webkit-text-stroke: 9px #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="regen" type="button">並びを作り直す</button>
+  <button type="button" onclick="window.print()">印刷する</button>
+</div>
+<div id="sheet"></div>
+
+<script>
+  // 文字の色（インク）
+  const INK = {
+    "赤": "#c8372d",
+    "黒": "#1e1e1e",
+    "緑": "#1f6b35",
+    "黄": "#d9b800",
+    "青": "#2f5fc4",
+    "茶": "#7a4a1f"
+  };
+  // マスの塗りつぶし（瞬時に色名が言える、はっきりした色）
+  const FILL = {
+    "赤": "#e53935",
+    "黒": "#2b2b2b",
+    "緑": "#2e9e4f",
+    "黄": "#ffd400",
+    "青": "#1f66d1",
+    "茶": "#8d5a2b"
+  };
+  const NAMES = Object.keys(INK);
+  const ROWS = 15, COLS = 6;
+
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  function makeCell(prev) {
+    // 漢字・文字色・塗りつぶしの3つがすべて別の色になるまで選び直す
+    // さらに左隣のマスと漢字・文字色が重ならないようにする
+    for (;;) {
+      const kanji = pick(NAMES);
+      const ink = pick(NAMES.filter(n => n !== kanji));
+      const fill = pick(NAMES.filter(n => n !== kanji && n !== ink));
+      if (prev && (prev.kanji === kanji || prev.ink === ink || prev.fill === fill)) continue;
+      return { kanji, ink, fill };
+    }
+  }
+
+  function build() {
+    const sheet = document.getElementById("sheet");
+    sheet.innerHTML = "";
+    for (let r = 0; r < ROWS; r++) {
+      const page = document.createElement("div");
+      page.className = "page";
+      const table = document.createElement("table");
+      table.className = "row";
+      const tr = document.createElement("tr");
+      let prev = null;
+      for (let c = 0; c < COLS; c++) {
+        const cell = makeCell(prev);
+        const td = document.createElement("td");
+        td.className = "cell";
+        td.textContent = cell.kanji;
+        td.style.color = INK[cell.ink];
+        td.style.background = FILL[cell.fill];
+        tr.appendChild(td);
+        prev = cell;
+      }
+      table.appendChild(tr);
+      page.appendChild(table);
+      sheet.appendChild(page);
+    }
+  }
+
+  document.getElementById("regen").addEventListener("click", build);
+  build();
+</script>
+</body>
+</html>
