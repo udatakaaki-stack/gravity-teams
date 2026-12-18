@@ -24,13 +24,14 @@
   }
   td { border: 2px solid #222; text-align: center; vertical-align: middle; height: 58px; }
   td.label { width: 14%; font-size: 20px; font-weight: 500; background: #fff; color: #222; }
-  td.cell { font-size: 38px; font-weight: 900; line-height: 1; }
+  td.cell { font-size: 40px; font-weight: 900; line-height: 1;
+    -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
   @media print {
     body { background: #fff; padding: 0; }
     .bar { display: none; }
     table { max-width: none; }
     td { height: 17.2mm; }
-    td.cell { font-size: 30pt; }
+    td.cell { font-size: 32pt; -webkit-text-stroke: 5px #fff; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
@@ -53,14 +54,14 @@
     "青": "#2f5fc4",
     "茶": "#7a4a1f"
   };
-  // マスの塗りつぶし（文字が読めるよう淡い色。どの色名に当たるかを明示）
+  // マスの塗りつぶし（瞬時に色名が言える、はっきりした色）
   const FILL = {
-    "赤": "#f7c9c4",
-    "黒": "#cfcfcf",
-    "緑": "#c6e6c9",
-    "黄": "#fbf1a8",
-    "青": "#c7d8f6",
-    "茶": "#e3cfb6"
+    "赤": "#e53935",
+    "黒": "#2b2b2b",
+    "緑": "#2e9e4f",
+    "黄": "#ffd400",
+    "青": "#1f66d1",
+    "茶": "#8d5a2b"
   };
   const NAMES = Object.keys(INK);
   const ROWS = 15, COLS = 6;
