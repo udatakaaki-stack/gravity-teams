@@ -78,7 +78,7 @@ ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px}
 <label>問題<select id="src"><option value="r">毎回ランダム</option><option value="RRLRLR">動画の1問目</option><option value="RRLLRL">動画の2問目</option></select></label>
 <label>リズム音<select id="beat"><option value="full">にぎやか</option><option value="click">拍だけ</option><option value="off">音なし</option></select></label>
 <label>&nbsp;<button id="try" style="width:100%;display:block">試し聞き</button></label></div>
-<div class="two"><button class="go" id="start">床でステップ</button><button class="go" id="startT">画面でタッチ</button></div>
+<div class="two"><button class="go" id="start">床でステップ</button><button class="go" id="startT">指でタッチ</button></div>
 <p class="note" id="today" style="margin-top:10px"></p>
 <div class="card"><h3>細かい設定</h3><div class="f">
 <label>段数<select id="n"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
@@ -127,7 +127,7 @@ ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px}
 <h2>1本の流れ</h2>
 <ul><li>選手はスタートに立ち、係が「床でステップ」を押します。5カウントで構えます。</li><li>ルートが一瞬出ます。○が正解のマス、どくろがドボンのマスです。位置は毎回ランダムに変わります。1段目はいちばん下です。</li><li>ルートが消え、3カウントのあいだ待ちます。</li><li>音に合わせて、正解だと思うマスへ1段ずつステップします。ドボンを踏んでも止まらず、ゴールまで進みます。</li><li>答えが出たら、係がドボンを踏んだ段を押して保存します。次の選手に自動で替わります。</li></ul>
 <h2>画面だけで行うとき</h2>
-<p>「画面でタッチ」を押すと、スマホやタブレットだけで練習できます。ルートを覚え、音に合わせて画面の左半分か右半分をタッチします。段は音に合わせて自動で進みます。パソコンでは左右の矢印キーも使えます。</p><p>ゴールすると、各段の正解とドボン、音とのずれが自動で出ます。床の練習とは体の負担が違うため、レベルの判定と1日の着地回数には数えません。</p>
+<p>「指でタッチ」を押すと、スマホやタブレットだけで練習できます。ルートを覚え、音に合わせて画面の左半分か右半分をタッチします。段は音に合わせて自動で進みます。パソコンでは左右の矢印キーも使えます。</p><p>ゴールすると、各段の正解とドボン、音とのずれが自動で出ます。床の練習とは体の負担が違うため、レベルの判定と1日の着地回数には数えません。</p>
 <p class="note">途中で止めるときは「中止」かEscキー。画面を切り替えたときも自動で止まります。</p>
 </section>
 </main>
@@ -276,12 +276,12 @@ function draw(){
   const m={};a.forEach(x=>x.miss.forEach(i=>m[i]=(m[i]||0)+1));const top=Object.entries(m).sort((p,q)=>q[1]-p[1])[0];
   let j='',c='';if(!l)j='床でのレベル1から6の記録はまだありません。';else if(b.length<8)j=`あと${8-b.length}本で判定します。`;
   else if(ok>=6&&!rough){j=l<6?`レベル${l+1}へ上げる`:'最高レベルで安定';c='up'}else if(ok>=6)j='正解数は足りています。着地を整えてから上げる';else if(ok>=4)j='このレベルを続ける';else{j=l>1?`レベル${l-1}へ下げる`:'見せる時間を長くする';c='down'}
-  return `<div class="card"><h3>${esc(w)}</h3>${l?`<p>レベル${l}の直近${b.length}本で、全段正解は${ok}本。</p>`:''}<p class="${c}">${j}</p><p class="note">${top?`間違いが多いのは${top[0]}段目（${top[1]}回）。`:a.length?'床ではまだ間違いがありません。':''}</p>${tc.length?`<p class="note">画面タッチは${tc.length}本、全段正解は${tc.filter(x=>!x.miss.length).length}本。</p>`:''}</div>`}).join('')+'</div>':'<p>練習を1本保存すると、ここに判定が出ます。</p>';
+  return `<div class="card"><h3>${esc(w)}</h3>${l?`<p>レベル${l}の直近${b.length}本で、全段正解は${ok}本。</p>`:''}<p class="${c}">${j}</p><p class="note">${top?`間違いが多いのは${top[0]}段目（${top[1]}回）。`:a.length?'床ではまだ間違いがありません。':''}</p>${tc.length?`<p class="note">指でタッチは${tc.length}本、全段正解は${tc.filter(x=>!x.miss.length).length}本。</p>`:''}</div>`}).join('')+'</div>':'<p>練習を1本保存すると、ここに判定が出ます。</p>';
  $('log').innerHTML=recs.length?'<table class="stack"><thead><tr><th>選手</th><th>日付</th><th>レベル</th><th>間違えた段</th><th>気づき</th><th></th></tr></thead><tbody>'+recs.map((x,i)=>`<tr><td>${esc(x.who)}</td><td>${day(x.at)}</td><td>${lvName(x)}</td><td>${x.miss.length?x.miss.join('、')+'段目':'全段正解'}</td><td>${[x.late&&'音に遅れ',x.land&&'着地の乱れ',x.gap!=null&&`音とのずれ 平均${(x.gap/1000).toFixed(2)}秒`].filter(Boolean).join('、')}</td><td><button data-d="${i}">取り消す</button></td></tr>`).reverse().slice(0,50).join('')+'</tbody></table>'+(recs.length>50?'<p class="note">新しい50本を表示しています。コピーには全件が入ります。</p>':''):'<p>記録はまだありません。</p>';today()}
 $('log').onclick=e=>{const d=e.target.dataset.d;if(d!=null){recs.splice(+d,1);save('mj.recs',recs);draw()}};
 let arm=0;$('wipe').onclick=()=>{if(!recs.length)return;if(Date.now()-arm>5000){arm=Date.now();$('rmsg').textContent='元に戻せません。消す場合は5秒以内にもう一度押してください。';return}arm=0;recs=[];save('mj.recs',recs);draw();$('rmsg').textContent='記録を消しました。'};
 $('copy').onclick=async()=>{const cell=s=>{s=String(s).replace(/[\t\r\n]/g,' ');return /^[=+\-@]/.test(s)?"'"+s:s};
- const t=[['日付','選手','レベル','段数','見せた秒','待った秒','間隔秒','進む側','動き','正解ルート','間違えた段','音に遅れた','着地の乱れ','方法','音とのずれ平均秒'],...recs.map(x=>[day(x.at),x.who,lvName(x),x.n,x.flash,x.wait,x.tempo,x.mode==='flip'?'左右逆':'見た通り',x.foot,[...x.ans].map(c=>c==='L'?'左':'右').join(''),x.miss.join('・'),x.late?'はい':'',x.land?'はい':'',x.touch?'画面タッチ':'床',x.gap!=null?(x.gap/1000).toFixed(2):''])].map(r=>r.map(cell).join('\t')).join('\n');
+ const t=[['日付','選手','レベル','段数','見せた秒','待った秒','間隔秒','進む側','動き','正解ルート','間違えた段','音に遅れた','着地の乱れ','方法','音とのずれ平均秒'],...recs.map(x=>[day(x.at),x.who,lvName(x),x.n,x.flash,x.wait,x.tempo,x.mode==='flip'?'左右逆':'見た通り',x.foot,[...x.ans].map(c=>c==='L'?'左':'右').join(''),x.miss.join('・'),x.late?'はい':'',x.land?'はい':'',x.touch?'指でタッチ':'床',x.gap!=null?(x.gap/1000).toFixed(2):''])].map(r=>r.map(cell).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(t);$('rmsg').textContent=`${recs.length}本分をコピーしました。`}catch{$('rmsg').textContent='コピーできませんでした。ブラウザの許可を確認してください。'}};
 
 const tb=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
