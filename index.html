@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>記憶ステップ</title>
+<meta name="claude:search" content="一瞬だけ見せた左右のルートを覚え、隠れたドボンを避けながらリズムに合わせてステップし、ゴールを目指すトレーニングのアプリ。出題画面、レベル設定、選手ごとの記録、4週間の指導計画を収めている。白地に青とオレンジの2列レーン。memory step drill、認知と反応のトレーニング。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1626);--ink:light-dark(#14233a,#eaf1fb);--sub:light-dark(#4a5b73,#a9bad1);--card:light-dark(#eaf3fd,#16263d);--line:light-dark(#c3d6ec,#30455f);--blue:light-dark(#1560bd,#6fb0ff);--on:light-dark(#fff,#0c1626);--L:#1c6fd1;--R:#f08a1d;--ok:light-dark(#1b7f4b,#6fd6a0);--ng:light-dark(#b8480a,#ffa766)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+header{background:#1560bd;color:#fff;padding:14px 16px 0}
+header>div,main{max-width:1080px;margin:auto}
+h1{font-size:28px;line-height:1.2;margin:0 0 10px}
+h2{font-size:24px;line-height:1.35;margin:36px 0 12px;text-align:center;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:44em}
+nav{display:flex;gap:4px}
+nav a{flex:1;text-align:center;color:#fff;text-decoration:none;padding:10px 4px;min-height:44px;border-radius:10px 10px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--blue);font-weight:700}
+main{padding:20px 16px 60px}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px;padding:8px 14px;width:100%}
+button{cursor:pointer;width:auto}
+:focus-visible{outline:3px solid var(--R);outline-offset:2px}
+.go{background:#1560bd;color:#fff;border:0;font-weight:700;font-size:20px;width:100%;min-height:60px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.card{background:var(--card);border-radius:16px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+label{display:block;font-weight:500}
+.lv{display:grid;gap:8px}
+.lv button{text-align:left;width:100%;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lv button[aria-pressed=true]{background:#1560bd;color:#fff;border-color:#1560bd}
+.lv span{font-size:14px}
+.note{color:var(--sub);font-size:14px}
+.ic{width:44px;height:44px;border-radius:50%;background:#1560bd;color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin:0 0 16px}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--blue)}
+ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px}
+.up{color:var(--ok);font-weight:700}.down{color:var(--ng);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+#stage{position:fixed;inset:0;z-index:9;background:#0b1a30;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:12px;gap:10px;text-align:center}
+#msg{font-size:clamp(20px,5vmin,48px);font-weight:700;line-height:1.3;min-height:1.3em}
+#mid{position:relative;min-height:0;overflow:hidden}
+#lane{position:absolute;inset:0;width:min(100%,760px);margin:auto;display:grid;gap:5px}
+.r{display:grid;grid-template-columns:1fr 2.2em 1fr;gap:5px;align-items:stretch;font-size:min(clamp(18px,5vmin,44px),calc(42vh/var(--n,6)));font-weight:700;border-radius:10px;padding:2px;border:3px solid transparent;min-height:0}
+.r b{min-height:0;overflow:hidden;display:grid;place-items:center;border-radius:8px;line-height:1}
+.r b:first-child{background:#1c6fd1}.r b:last-child{background:#d97408}
+.r i{font-style:normal;display:grid;place-items:center}
+.r.now{border-color:#ffe14d;background:#ffe14d;color:#0b1a30}.r.now b{color:#fff}
+.r.miss{border-color:#ff6d5a}
+.r b.bad{background:#2b3444!important}
+.r b{position:relative}.r b svg{position:absolute;inset:7%;width:86%;height:86%}
+#big{position:absolute;inset:0;display:grid;place-items:center;font-size:min(46vmin,360px);font-weight:700;line-height:1;pointer-events:none;text-shadow:0 0 24px #0b1a30,0 0 60px #0b1a30}
+#stage button{background:#1c3557;border-color:#5d7ba3;color:#fff}
+#stage button[aria-pressed=true]{background:#b8480a;border-color:#ffb37a}
+#stage .go{background:#1b7f4b;width:auto;font-size:18px;min-height:52px}
+#ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-height:500px) and (orientation:landscape){#stage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#msg{grid-column:1/-1}#ctl{align-content:center;overflow-y:auto}#lane{gap:2px}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div:last-child{order:-1}}
+@media(max-width:600px){table{font-size:14px}nav a{font-size:14px}h1{font-size:24px}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:700;color:var(--blue)}}
+</style></head><body>
+<header><div><h1>記憶ステップ</h1><nav>
+<a href="#practice">練習</a><a href="#program">指導計画</a><a href="#records">記録</a><a href="#setup">準備</a></nav></div></header>
+<main>
+<section id="practice">
+<div class="cols"><div>
+<h3>レベル</h3><div class="lv" id="lv"></div>
+</div><div>
+<label for="players">選手（1行に1人）</label><textarea id="players" rows="3" placeholder="背番号や呼び名を入力"></textarea>
+<div class="f"><label>次の選手<select id="who"></select></label>
+<label>問題<select id="src"><option value="r">毎回ランダム</option><option value="RRLRLR">動画の1問目</option><option value="RRLLRL">動画の2問目</option></select></label>
+<label>リズム音<select id="beat"><option value="full">にぎやか</option><option value="click">拍だけ</option><option value="off">音なし</option></select></label>
+<label>&nbsp;<button id="try" style="width:100%;display:block">リズムを試し聞き</button></label></div>
+<button class="go" id="start">出題を始める</button>
+<p class="note" id="today" style="margin-top:10px"></p>
+<div class="card"><h3>細かい設定</h3><div class="f">
+<label>段数<select id="n"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label>見せる時間（秒）<input id="flash" type="number" min="0.1" max="10" step="0.1"></label>
+<label>隠してから動くまで（秒）<input id="wait" type="number" min="1" max="20" step="0.1"></label>
+<label>1段の間隔（秒）<input id="tempo" type="number" min="0.6" max="5" step="0.05"></label>
+<label>進む側<select id="mode"><option value="same">見た通り</option><option value="flip">左右逆</option></select></label>
+<label>動き<select id="foot"><option>ステップ</option><option>両足ジャンプ</option><option>右片足ジャンプ</option><option>左片足ジャンプ</option></select></label></div>
+<p class="note">数字を変えると、記録には「自由設定」として残ります。左右逆と片足ジャンプは、レベル4を安定してこなせる選手だけに使ってください。</p></div>
+</div></div>
+</section>
+
+<section id="program" hidden>
+<h2>見て、覚えて、ドボンを避けてリズムで進む</h2>
+<div class="grid" id="pts"></div>
+<h2>1回の練習は38分、4人1組で回す</h2>
+<table class="stack"><thead><tr><th>時間</th><th>内容</th><th>指導者が見るところ</th></tr></thead><tbody id="ses"></tbody></table>
+<h2>4週間の進め方（週2回、間に2日以上あける）</h2>
+<table class="stack"><thead><tr><th>週</th><th>主運動（1人あたり）</th><th>着地回数</th><th>その週のねらい</th></tr></thead><tbody id="wk"></tbody></table>
+<h2>レベルを動かす基準</h2>
+<div class="grid"><div class="card"><h3 class="up">上げる</h3><p>同じレベルの直近8本で、全段正解が6本以上。着地が止まっていることも条件です。</p></div>
+<div class="card"><h3>続ける</h3><p>直近8本で全段正解が4本か5本。どの段で間違えるかを記録で見て、声をかけます。</p></div>
+<div class="card"><h3 class="down">下げる</h3><p>直近8本で全段正解が3本以下。まず見せる時間を長くして、成功の感覚を戻します。</p></div></div>
+<h2>間違い方で、かける言葉を変える</h2>
+<table class="stack"><thead><tr><th>起きていること</th><th>声かけ</th><th>次の1本</th></tr></thead><tbody id="cue"></tbody></table>
+<h2>すぐに止める場面</h2>
+<ul><li>膝、足首、すね、腰のどこかに痛みがあるとき。</li><li>着地で膝が内側に入る、足音が急に大きくなる、止まれなくなるとき。疲れた着地を重ねないよう、残りの本数があっても終えます。</li><li>床が濡れている、テープがはがれているとき。</li><li>けがからの復帰中の選手は、医師や理学療法士の許可が出るまで、リズムを使わず歩いて行います。</li></ul>
+<h2>この計画で、わかっていないこと</h2>
+<p>動画から読み取れたのは、出題の流れと時間、2人の動き方だけです。この練習で競技の成績がどれだけ伸びるかを示す研究は確認していません。週の回数、着地回数、レベルを動かす基準は、この計画のために決めた設定値です。選手の様子を見て、指導者の判断で減らしてください。</p>
+</section>
+
+<section id="records" hidden>
+<h2>選手ごとの現在地</h2><div id="sum"></div>
+<h2>1本ごとの記録</h2><div id="log"></div>
+<div class="row"><button id="copy">記録を表計算用にコピー</button><button id="wipe">記録をすべて消す</button><span id="rmsg" role="status"></span></div>
+<p class="note">記録はこの端末のブラウザの中だけに残ります。ほかの端末とは共有されず、ブラウザのデータを消すとなくなります。練習後にコピーして表計算ソフトへ貼り付けておくと安心です。</p>
+</section>
+
+<section id="setup" hidden>
+<h2>テープと画面があれば始められる</h2>
+<div class="grid">
+<div class="card"><div class="ic">1</div><h3>レーンを作る</h3><p>滑りにくい床に、左右2列、前に6段のマスをテープで作ります。手前にスタート、奥にゴール。1マスは縦横50cmから始め、体の小さい選手は40cmにします。動画のマスの寸法はわからないため、これは本計画の設定値です。</p></div>
+<div class="card"><div class="ic">2</div><h3>画面を置く</h3><p>ゴールの向こう側、選手の目の高さに画面を置きます。左が青、右がオレンジ。床のテープも同じ色にすると、見たものと足元がつながります。スタート位置から見えるか、必ず確かめます。</p></div>
+<div class="card"><div class="ic">3</div><h3>周りを空ける</h3><p>ゴールの先は3m以上、左右は1m以上空けます。待つ選手はレーンの横ではなく、スタートの後ろに並びます。</p></div>
+<div class="card"><div class="ic">4</div><h3>音を出す</h3><p>音量を上げて一度試します。高い音が鳴るたびに1段進みます。1段は4拍（速いレベルは2拍）なので、「トン、パン、トン、パン」と体で刻みます。無線スピーカーは音が遅れることがあるため、画面の光とずれるときは有線でつなぎます。画面では段の番号だけが光り、左右の答えは最後まで出ません。</p></div></div>
+<h2>1本の流れ</h2>
+<ul><li>選手はスタートに立ち、係が「出題を始める」を押します。5カウントで構えます。</li><li>ルートが一瞬出ます。○が正解のマス、どくろがドボンのマスです。位置は毎回ランダムに変わります。1段目はいちばん下です。</li><li>ルートが消え、3カウントのあいだ待ちます。</li><li>音に合わせて、正解だと思うマスへ1段ずつステップします。ドボンを踏んでも止まらず、ゴールまで進みます。</li><li>答えが出たら、係がドボンを踏んだ段を押して保存します。次の選手に自動で替わります。</li></ul>
+<p class="note">途中で止めるときは「中止」かEscキー。画面を切り替えたときも自動で止まります。</p>
+</section>
+</main>
+
+<div id="stage" role="dialog" aria-label="出題画面" hidden><div id="msg" aria-live="polite"></div><div id="mid"><div id="lane"></div><div id="big"></div></div><div id="ctl"></div></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+// n:段数 flash:見せる秒 wait:隠してから動くまで tempo:1段の間隔
+const LV=[
+ {n:4,flash:3,wait:2,tempo:2,t:'覚えて正しく進む'},
+ {n:4,flash:1.5,wait:3,tempo:1.75,t:'短く見て覚える'},
+ {n:6,flash:1,wait:3.7,tempo:1.75,t:'6段に伸ばす'},
+ {n:6,flash:.3,wait:3.7,tempo:1.75,t:'動画とほぼ同じ条件'},
+ {n:6,flash:.3,wait:3.7,tempo:1.2,t:'テンポを上げる'},
+ {n:8,flash:.3,wait:5,tempo:1.2,t:'8段を記憶だけで'}];
+const F=['n','flash','wait','tempo'];
+let recs=load('mj.recs',[]),run=null,set=load('mj.set',{});
+if(!Array.isArray(recs))recs=[];
+
+$('lv').innerHTML=LV.map((l,i)=>`<button data-i="${i}"><strong>レベル${i+1}　${l.t}</strong><span>${l.n}段・見る${l.flash}秒・間隔${l.tempo}秒</span></button>`).join('');
+const level=()=>{const i=LV.findIndex(l=>F.every(k=>+$(k).value===l[k]));return i>=0&&$('mode').value==='same'&&['ステップ','両足ジャンプ'].includes($('foot').value)?i+1:0};
+const mark=()=>{const l=level();document.querySelectorAll('#lv button').forEach((b,i)=>b.setAttribute('aria-pressed',i+1===l))};
+const setLv=i=>{F.forEach(k=>$(k).value=LV[i][k]);$('mode').value='same';$('foot').value='ステップ'};
+const names=()=>{const a=[...new Set($('players').value.split('\n').map(s=>s.trim()).filter(Boolean))];return a.length?a:['選手1']};
+const day=d=>{d=new Date(d);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
+function today(){const w=$('who').value,r=recs.filter(x=>x.who===w&&day(x.at)===day(Date.now()));
+ $('today').textContent=`${w} の今日の本数 ${r.length}本、着地 ${r.reduce((a,x)=>a+x.n,0)}回。計画の目安は1日48回までです。`}
+function fillWho(v){const a=names();$('who').innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join('');if(a.includes(v))$('who').value=v;today()}
+const IDS=['players','src','beat','mode','foot',...F];
+const keep=()=>{const o={who:$('who').value};IDS.forEach(k=>o[k]=$(k).value);save('mj.set',o);mark()};
+setLv(0);IDS.forEach(k=>{if(set[k]!=null)$(k).value=set[k]});fillWho(set.who);mark();
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){setLv(+b.dataset.i);keep()}};
+IDS.forEach(k=>$(k).addEventListener('input',()=>{if(k==='players')fillWho($('who').value);keep()}));
+$('who').onchange=()=>{today();keep()};
+
+// 同じ側は3回まで。左右の切り替えを2回以上入れて、覚える必要のある問題だけを出す
+function make(n){for(;;){const s=Array.from({length:n},()=>Math.random()<.5?'L':'R').join('');
+ if(!/(.)\1{3}/.test(s)&&[...s].filter((c,i)=>i&&c!==s[i-1]).length>=2)return s}}
+
+let ac,bus,nz;
+// 音はすべて開始時に時刻を決めて予約する。画面が重くてもリズムは揺れない
+function tone(t,f,ms,v,type='sine',to){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+ms/1000);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g);g.connect(bus);o.start(t);o.stop(t+ms/1000)}
+function hit(t,ms,v,hz){if(!nz){nz=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;q.type='highpass';q.frequency.value=hz;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);s.connect(q);q.connect(g);g.connect(bus);s.start(t);s.stop(t+ms/1000)}
+const drum=t=>tone(t,150,170,.6,'sine',45),clap=t=>hit(t,130,.28,1200),hat=(t,v=.09)=>hit(t,45,v,6500);
+// 1段を2拍か4拍に割る。1拍が動画の約0.44秒に近くなるほうを選ぶ
+const beats=T=>T/4>=.38?4:2;
+const BASS=[110,110,146.8,146.8,164.8,164.8,146.8,164.8];
+function hush(){if(bus){try{bus.disconnect()}catch{}bus=null}}
+// t0:開始時刻 P:出題 H:隠す G:1段目（t0からの秒）
+function music(t0,c,P,H,G){
+ hush();const kind=$('beat').value;if(!ac||kind==='off')return;
+ bus=ac.createGain();bus.gain.value=.62;bus.connect(ac.destination);
+ const T=c.tempo,k=beats(T),b=T/k,full=kind==='full',end=G+c.n*T;
+ for(let i=5;i>0;i--)if(P-i>=0)tone(t0+P-i,520,90,.25,'triangle');
+ if(P>0)[784,1047].forEach((f,i)=>tone(t0+P+i*.07,f,180,.25,'triangle'));
+ for(let i=3;i>0;i--)if(G-i>=H&&G-i>=0&&P>0)tone(t0+G-i,660,120,.3,'triangle');
+ if(full&&P>0){for(let t=G-b;t>H+.1;t-=b){hat(t0+t);if(G-t<b*2.5)clap(t0+t)}}
+ for(let i=0;i<c.n;i++){const s=t0+G+i*T;
+  tone(s,880,160,.32,'triangle');
+  if(!full){for(let j=1;j<k;j++)tone(s+j*b,400,50,.12);continue}
+  tone(s,1318.5,220,.14,'triangle');
+  for(let j=0;j<k;j++){const t=s+j*b;j%2?clap(t):drum(t);hat(t);hat(t+b/2,.06);
+   const f=BASS[i%8];tone(t,f,b*620,.17,'triangle');tone(t+b/2,j===k-1?f*1.5:f*2,b*350,.1,'triangle')}
+ }
+ if(full){drum(t0+end);[523.3,659.3,784,1046.5].forEach((f,i)=>tone(t0+end+i*.1,f,i===3?700:160,.24,'triangle'))}else tone(t0+end,700,300,.3);
+}
+async function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,600))])}catch{}}
+const OK='<svg viewBox="0 0 40 40" role="img" aria-label="正解"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-width="7"/></svg>',BAD='<svg viewBox="0 0 40 40" role="img" aria-label="ドボン"><path fill="#fff" d="M20 3C10 3 4 10 4 18c0 6 3 9 6 11v7h20v-7c3-2 6-5 6-11C36 10 30 3 20 3z"/><g fill="#0b1a30"><circle cx="13" cy="18" r="4.5"/><circle cx="27" cy="18" r="4.5"/><path d="M20 22l-3 5h6zM15 31h2v5h-2zM23 31h2v5h-2z"/></g></svg>';
+function lane(n,s){let h='';for(let i=n;i>=1;i--){const c=s?s[i-1]:'';
+ h+=`<div class="r" data-r="${i}" data-s="${c}"><b class="${c==='R'?'bad':''}">${c?(c==='L'?OK:BAD):''}</b><i>${i}</i><b class="${c==='L'?'bad':''}">${c?(c==='R'?OK:BAD):''}</b></div>`}
+ $('lane').innerHTML=h;$('lane').style.setProperty('--n',n);$('lane').style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`}
+const now=i=>document.querySelectorAll('.r').forEach(e=>e.classList.toggle('now',+e.dataset.r===i));
+const num=(k,lo,hi,d)=>{const v=parseFloat($(k).value);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+
+function begin(again){
+ const c=again||{who:$('who').value,n:+$('n').value,flash:num('flash',.1,10,1),wait:num('wait',1,20,3),tempo:num('tempo',.6,5,1.75),mode:$('mode').value,foot:$('foot').value,lv:level()};
+ if(!again){const v=$('src').value;if(v!=='r'){c.shown=v;if(c.n!==6){c.n=6;c.lv=0}}else c.shown=make(c.n);
+  c.ans=c.mode==='flip'?[...c.shown].map(x=>x==='L'?'R':'L').join(''):c.shown}
+ $('stage').hidden=false;lane(c.n);$('big').textContent='';
+ $('ctl').innerHTML='<button id="stop">中止</button>';$('stop').onclick=()=>stop();$('stop').focus();
+ try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}
+ const say=(m,b='')=>{$('msg').textContent=m;$('big').textContent=b},ev=[],P=5000,H=P+c.flash*1000,G=H+c.wait*1000,T=c.tempo*1000;
+ const how=(c.mode==='flip'?'左右逆へ進む・':'')+c.foot;
+ for(let k=5;k>0;k--)ev.push([P-k*1000,()=>{say(`${c.who}　${how}　出題まで`,k)}]);
+ ev.push([P,()=>{say('覚える');lane(c.n,c.shown)}],[H,()=>{say('そのまま待つ');lane(c.n)}]);
+ for(let k=3;k>0;k--)if(G-k*1000>=H)ev.push([G-k*1000,()=>{say('スタートまで',k)}]);
+ for(let i=1;i<=c.n;i++)ev.push([G+(i-1)*T,()=>{say(`${i}段目`);now(i)}]);
+ ev.push([G+c.n*T,()=>{run=null;result(c)}]);ev.sort((a,b)=>a[0]-b[0]);
+ let t0;const me=run={};
+ const tick=()=>{if(run!==me)return;const t=performance.now()-t0;while(ev.length&&ev[0][0]<=t){ev.shift()[1]()}if(run===me)requestAnimationFrame(tick)};
+ wake().then(()=>{if(run!==me)return;t0=performance.now()+150;if(ac)music(ac.currentTime+.15,c,P/1000,H/1000,G/1000);requestAnimationFrame(tick)});
+}
+function stop(){run=null;hush();$('stage').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}$('start').focus()}
+function result(c){
+ lane(c.n,c.ans);$('big').textContent='';$('msg').textContent='答え合わせ　ドボンを踏んだ段を押す';
+ const miss=new Set(),t={};
+ $('ctl').innerHTML=Array.from({length:c.n},(_,i)=>`<button data-m="${i+1}" aria-pressed="false">${i+1}段</button>`).join('')+
+ '<button data-t="late" aria-pressed="false">音に遅れた</button><button data-t="land" aria-pressed="false">着地が乱れた</button><button class="go" id="ok">全段正解で保存</button><button id="re">同じ問題をもう一度</button><button id="no">保存せず閉じる</button>';
+ $('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m||b.dataset.t){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+   if(b.dataset.t)t[b.dataset.t]=on;else{const m=+b.dataset.m;on?miss.add(m):miss.delete(m);document.querySelector(`.r[data-r="${m}"]`).classList.toggle('miss',on)}
+   $('ok').textContent=miss.size?`ドボン${miss.size}段で保存`:'全段正解で保存';return}
+  if(b.id==='no'){$('ctl').onclick=null;stop();return}
+  if(b.id==='re'){$('ctl').onclick=null;begin({...c,lv:0,rep:1});return}
+  if(b.id==='ok'){$('ctl').onclick=null;
+   recs.push({at:Date.now(),who:c.who,lv:c.lv,n:c.n,flash:c.flash,wait:c.wait,tempo:c.tempo,mode:c.mode,foot:c.foot,rep:!!c.rep,ans:c.ans,miss:[...miss].sort((a,b)=>a-b),late:!!t.late,land:!!t.land});
+   const ok=save('mj.recs',recs),a=names();$('who').value=a[(a.indexOf(c.who)+1)%a.length];today();keep();draw();stop();
+   if(!ok)$('today').textContent='この端末には保存できませんでした。画面を閉じる前に記録をコピーしてください。'}}
+}
+$('start').onclick=()=>begin();
+$('try').onclick=async()=>{await wake();if(ac&&!run)music(ac.currentTime+.1,{n:4,tempo:num('tempo',.6,5,1.75)},0,0,0)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&run)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop()});
+
+const lvName=x=>x.lv?'レベル'+x.lv:x.rep?'同じ問題':'自由設定';
+function draw(){
+ const g={};recs.forEach(x=>{(g[x.who]??=[]).push(x)});
+ $('sum').innerHTML=recs.length?'<div class="grid">'+Object.entries(g).map(([w,a])=>{
+  const l=[...a].reverse().find(x=>x.lv)?.lv,b=l?a.filter(x=>x.lv===l).slice(-8):[],ok=b.filter(x=>!x.miss.length).length,rough=b.filter(x=>x.land).length;
+  const m={};a.forEach(x=>x.miss.forEach(i=>m[i]=(m[i]||0)+1));const top=Object.entries(m).sort((p,q)=>q[1]-p[1])[0];
+  let j='',c='';if(!l)j='レベル1から6の記録はまだありません。';else if(b.length<8)j=`あと${8-b.length}本で判定します。`;
+  else if(ok>=6&&!rough){j=l<6?`レベル${l+1}へ上げる`:'最高レベルで安定';c='up'}else if(ok>=6)j='正解数は足りています。着地を整えてから上げる';else if(ok>=4)j='このレベルを続ける';else{j=l>1?`レベル${l-1}へ下げる`:'見せる時間を長くする';c='down'}
+  return `<div class="card"><h3>${esc(w)}</h3>${l?`<p>レベル${l}の直近${b.length}本で、全段正解は${ok}本。</p>`:''}<p class="${c}">${j}</p><p class="note">${top?`間違いが多いのは${top[0]}段目（${top[1]}回）。`:'まだ間違いはありません。'}</p></div>`}).join('')+'</div>':'<p>練習を1本保存すると、ここに判定が出ます。</p>';
+ $('log').innerHTML=recs.length?'<table class="stack"><thead><tr><th>選手</th><th>日付</th><th>レベル</th><th>間違えた段</th><th>気づき</th><th></th></tr></thead><tbody>'+recs.map((x,i)=>`<tr><td>${esc(x.who)}</td><td>${day(x.at)}</td><td>${lvName(x)}</td><td>${x.miss.length?x.miss.join('、')+'段目':'全段正解'}</td><td>${[x.late&&'音に遅れ',x.land&&'着地の乱れ'].filter(Boolean).join('、')}</td><td><button data-d="${i}">取り消す</button></td></tr>`).reverse().slice(0,50).join('')+'</tbody></table>'+(recs.length>50?'<p class="note">新しい50本を表示しています。コピーには全件が入ります。</p>':''):'<p>記録はまだありません。</p>';today()}
+$('log').onclick=e=>{const d=e.target.dataset.d;if(d!=null){recs.splice(+d,1);save('mj.recs',recs);draw()}};
+let arm=0;$('wipe').onclick=()=>{if(!recs.length)return;if(Date.now()-arm>5000){arm=Date.now();$('rmsg').textContent='元に戻せません。消す場合は5秒以内にもう一度押してください。';return}arm=0;recs=[];save('mj.recs',recs);draw();$('rmsg').textContent='記録を消しました。'};
+$('copy').onclick=async()=>{const cell=s=>{s=String(s).replace(/[\t\r\n]/g,' ');return /^[=+\-@]/.test(s)?"'"+s:s};
+ const t=[['日付','選手','レベル','段数','見せた秒','待った秒','間隔秒','進む側','動き','正解ルート','間違えた段','音に遅れた','着地の乱れ'],...recs.map(x=>[day(x.at),x.who,lvName(x),x.n,x.flash,x.wait,x.tempo,x.mode==='flip'?'左右逆':'見た通り',x.foot,[...x.ans].map(c=>c==='L'?'左':'右').join(''),x.miss.join('・'),x.late?'はい':'',x.land?'はい':''])].map(r=>r.map(cell).join('\t')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('rmsg').textContent=`${recs.length}本分をコピーしました。`}catch{$('rmsg').textContent='コピーできませんでした。ブラウザの許可を確認してください。'}};
+
+const tb=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+$('pts').innerHTML=[['見る','全体を一目でとらえる','ルートが見えるのは約0.3秒。1段ずつ目で追う時間はありません。左右の並びを、ひとつの形としてつかみます。'],['待つ','3カウント、忘れずに保つ','ルートが消えてから動き出すまで約3.7秒。「右右左、右左右」のように3段ずつ区切り、心の中で繰り返します。'],['進む','リズムに乗って動く','約1.75秒ごとに1段。隠れたドボンを避け、音に合わせて正解のマスへ足を運びます。体を動かしながら記憶を使い続けるところが難所です。']].map(([a,b,c])=>`<div class="card"><div class="ic">${a}</div><h3>${b}</h3><p>${c}</p></div>`).join('');
+tb('ses',[['8分　準備運動','軽いジョグ、足首と股関節の動き、スクワット10回、音に合わせた足踏み20回。','痛みがないか、全員に声で確かめる。'],['6分　着地の練習','レーンで前、斜め右、斜め左へ1段だけステップし、2秒止まる。各3回。','膝とつま先が同じ向きか。足音が静かか。'],['14分　主運動','4人で順番に記憶ステップを8本ずつ。1本はおよそ25秒なので、待ち時間が休憩になる。','待つ3カウントのあいだに目線と姿勢が崩れないか。'],['6分　競技につなげる','ゴール後、指導者が指した左右どちらかへ3m走って止まる。各4本。','ゴールしてすぐ顔が上がるか。最初の一歩が合図の側へ出るか。'],['4分　整理と振り返り','ふくらはぎと太ももを伸ばす。どう覚えたかを1人ずつ話す。','うまくいった覚え方を、チームの言葉として残す。']]);
+tb('wk',[['1週目','レベル1を4本、レベル2を4本','32回','正しい着地と、音に合わせる感覚を身につける。'],['2週目','レベル2を4本、レベル3を4本','40回','3段ずつ区切る覚え方を試し、自分に合う方法を見つける。'],['3週目','レベル3を4本、レベル4を4本','48回','動画とほぼ同じ0.3秒に挑む。'],['4週目','レベル4を4本、レベル5を4本','48回','最後の回はレベル4を8本行い、1週目からの変化を確かめる。']]);
+tb('cue',[['1、2段目から間違える','「全部を見よう。1段目だけ見つめない」','見せる時間を1段階長くする。'],['5、6段目で間違える','「前の3つ、後ろの3つに分けて覚えよう」','待つあいだに、小さな声でルートを言う。'],['同じ側が続くと迷う','「右が2つ、と数で持っておこう」','動く前に指で左右を示してから行う。'],['音より早く動く','「止まってから、音を聞く」','間隔を0.25秒長くする。'],['着地が乱れる','「静かに降りて、膝を曲げて止まる」','記憶をなくし、答えを聞きながら進む。']]);
+
+const tabs=['practice','program','records','setup'];
+function route(){const h=tabs.includes(location.hash.slice(1))?location.hash.slice(1):'practice';tabs.forEach(t=>$(t).hidden=t!==h);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);route();draw();
+}</script></body></html>
